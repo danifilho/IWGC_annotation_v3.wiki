@@ -1,0 +1,17 @@
+**[Home](Home)**
+
+**Setup**
+- [Installation and setup](Installation-and-Setup)
+- [Configuration](Configuration)
+- [Running and outputs](Running-and-Outputs)
+
+**Pipelines**
+- [Structural pipeline](Structural-Pipeline)
+- [Functional pipeline](Functional-Pipeline)
+- [Functional GFF3](Functional-GFF3)
+
+**Reference**
+- [Troubleshooting](Troubleshooting)
+- [Validation](Validation)
+- [*P. minor* case study](Phalaris-minor-Case-Study)
+- [Changelog](Changelog)
