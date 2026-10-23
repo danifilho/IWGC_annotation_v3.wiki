@@ -8,7 +8,7 @@ Each entry says what we tried, why, the exact commands, where the files are, and
 
 | Topic | Started | Status |
 |---|---|---|
-| [*Amaranthus palmeri*: BRAKER4 setup and alignment tests](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | Running: alignment tests A and B |
+| [*Amaranthus palmeri*: BRAKER4 setup and alignment tests](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | Running: read QC/trimming, then alignment tests A and B |
 
 ## Closed topics
 

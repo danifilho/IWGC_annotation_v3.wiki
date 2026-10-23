@@ -2,7 +2,7 @@
 
 [← Figuring out](Figuring-Out)
 
-**Status (2026-10-23):** BRAKER4 is installed in scratch. The OrthoDB protein set has been downloaded. Two RNA-seq alignment tests (A and B) are queued or running on SLURM. A report job compares them when both finish.
+**Status (2026-10-23):** BRAKER4 is installed in scratch. The OrthoDB protein set has been downloaded. The Illumina reads are going through **QC + adapter trimming** (FastQC, fastp, MultiQC). After that, two RNA-seq alignment tests (A and B) run on the trimmed reads. A report job compares them when both finish.
 
 ---
 
@@ -11,6 +11,7 @@
 - [Where everything is](#where-everything-is)
 - [Input data](#input-data)
 - [Environment setup](#environment-setup)
+- [Read QC and trimming](#read-qc-and-trimming)
 - [Alignment tests A and B](#alignment-tests-a-and-b)
 - [Report](#report)
 - [Notes and things we noticed](#notes-and-things-we-noticed)
@@ -27,7 +28,7 @@ Re-annotate *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**, usin
 1. How is BRAKER4 different from BRAKER3?
 2. Illumina reads: does the alignment built into BRAKER4 work as well as one we run ourselves?
 3. How do we integrate the Iso-Seq reads?
-4. Compare BUSCO between the runs.
+5. Compare BUSCO between the runs.
 
 We start with **question 2**, because it does not need the softmasked genome or the Iso-Seq primers.
 
@@ -39,7 +40,7 @@ All work is in **scratch**. The `Weed_lab` research space is only **read** (inpu
 
 | What | Path |
 |---|---|
-| Inputs (read-only) | `/mnt/research/Weed_lab/Amaranthus/` |
+| Inputs (read-only) | `/mnt/research/Weed_lab/Amaranthus/` = real path **`/mnt/ufs18/rs-028/Weed_lab/Amaranthus/`** (use this one inside containers, see below) |
 | Work directory (`$A`) | `/mnt/gs21/scratch/dasilvaf/IWGC_annotation/Amaranthus/` |
 | BRAKER4 clone | `$A/BRAKER4` (commit `6a5ee16`) |
 | Python environment | `$A/envs/braker4` |
@@ -47,6 +48,7 @@ All work is in **scratch**. The `Weed_lab` research space is only **read** (inpu
 | Lab SLURM profile | `$A/BRAKER4/profiles/weedlab_slurm/config.yaml` |
 | Container images | `$A/singularity_images/` (cache in `$A/singularity_cache`) |
 | OrthoDB proteins | `$A/proteins/Viridiplantae.fa` |
+| QC and trimmed reads | `$A/qc_trim/` |
 | Test A | `$A/test_A_builtin_hisat2/` |
 | Test B | `$A/test_B_manual_hisat2/` |
 | Reports | `$A/reports/` |
@@ -128,6 +130,7 @@ default-resources:
 
 - The default profile only binds `/home`. Without `/mnt/research` and `/mnt/gs21`, the containers cannot see the inputs.
 - Without `cores`/`max-threads`, the dry-run on the dev node capped every job at **5 threads** (the dev node's limit). With them, the jobs get 16.
+- **`/mnt/research` does not work inside containers.** It is a symlink chain (`/mnt/research` → `/cvmfs/...` → `/gpfs/home/rs-028/...`) that does not exist in the container. The first index job failed with `Error: could not open /mnt/research/.../Amaranthus_palmeri.reference.genome.fasta`. Use the real path from `readlink -f`: `/mnt/ufs18/rs-028/Weed_lab/...`.
 - `tmpdir` in scratch is needed because `samtools sort` and `merge_hints` write large temporary files.
 
 ### Protein evidence: OrthoDB v12 Viridiplantae
@@ -144,6 +147,51 @@ Submitted as SLURM job `19709899` (4 min 51 s). Result: `$A/proteins/Viridiplant
 
 ---
 
+## Read QC and trimming
+
+**We first aligned raw reads. That was a mistake.** John: reads from the sequencing facility usually still carry adapters, so run them through **fastp** before alignment, and use **FastQC + MultiQC** to check depth and quality. The first A/B jobs were cancelled before any alignment ran.
+
+A check on the first 200,000 reads confirms it. The adapter is **Nextera**, and there is no TruSeq:
+
+| File | Reads with Nextera `CTGTCTCTTATACACATCT` | TruSeq `AGATCGGAAGAGC` | Mean length |
+|---|---|---|---|
+| AZ7650001-pairsR1 | 17.6 % | 0 | 96 |
+| AZ7650001-pairsR2 | 18.4 % | 0 | 99 |
+| AZ7650010-pairsR1 | **60.4 %** | 0 | 85 |
+| AZ7650001-singles | 9.1 % | 0 | 81 |
+
+Reads are already shorter than 100 bp, and pairs and singles are already split. So **some** processing was done before (probably quality trimming), but the adapters were not removed.
+
+### What runs
+
+`$A/qc_trim/qc_trim_array.sb`: array 1–21, 5 at a time × 16 CPUs. For each library:
+
+1. FastQC on the raw `pairsR1`, `pairsR2`, `singles` → `fastqc_raw/`
+2. fastp on the pairs → `trimmed/<LIB>-trim_R1.fq.gz`, `-trim_R2.fq.gz`, plus `-unpaired1/2.fq.gz` (reads whose mate was dropped)
+3. fastp on the singles → `trimmed/<LIB>-trim_singles.fq.gz`
+4. FastQC on the trimmed files → `fastqc_trimmed/`
+
+```bash
+NX=CTGTCTCTTATACACATCT
+fastp -w 16 -i <LIB>-pairsR1.fq.gz -I <LIB>-pairsR2.fq.gz \
+  -o trimmed/<LIB>-trim_R1.fq.gz -O trimmed/<LIB>-trim_R2.fq.gz \
+  --unpaired1 trimmed/<LIB>-unpaired1.fq.gz --unpaired2 trimmed/<LIB>-unpaired2.fq.gz \
+  --adapter_sequence $NX --adapter_sequence_r2 $NX --trim_poly_g --length_required 36 \
+  -j fastp/<LIB>.pairs.fastp.json -h fastp/<LIB>.pairs.fastp.html
+fastp -w 16 -i <LIB>-singles.fq.gz -o trimmed/<LIB>-trim_singles.fq.gz \
+  --adapter_sequence $NX --trim_poly_g --length_required 36 -j ... -h ...
+```
+
+- The adapter is given explicitly because we know it is Nextera.
+- `--trim_poly_g` removes the poly-G tails from 2-color instruments (NovaSeq/NextSeq).
+- `--length_required 36` drops very short reads.
+
+`$A/qc_trim/multiqc.sb` writes two reports: `multiqc/raw/AmaPa_raw.html` and `multiqc/trimmed/AmaPa_trimmed.html` (FastQC + fastp).
+
+Containers: `quay.io/biocontainers/fastp:1.4.0--h43da1c4_0`, `fastqc:0.12.1--hdfd78af_0`, `multiqc:1.35--pyhdfd78af_2` (saved as `.sif` in `$A/singularity_images/`).
+
+---
+
 ## Alignment tests A and B
 
 ### What is being compared
@@ -153,7 +201,7 @@ Both tests use **HISAT2 from the same container** (`teambraker/braker3:v3.1.1`, 
 | | **Test A: BRAKER4 aligns** | **Test B: we align** |
 |---|---|---|
 | Runs through | BRAKER4 rules `hisat2_index` + `hisat2_align` (Snakemake) | our own SLURM scripts |
-| Reads | pairs R1/R2 only (BRAKER4 has no input for singles) | pairs **+ singles** |
+| Reads (all trimmed by fastp) | trimmed pairs R1/R2 only (BRAKER4 has no input for singles) | trimmed pairs **+ singles + fastp unpaired reads** |
 | HISAT2 options | default + `--dta` | `--dta --max-intronlen 50000` |
 | Output | one sorted BAM + `.csi` per library | one sorted BAM + `.csi` per library |
 | Used in BRAKER by | automatic | the `bam_files` column of `samples.csv` (BRAKER4 then skips its own alignment) |
@@ -165,12 +213,16 @@ Both tests use **HISAT2 from the same container** (`teambraker/braker3:v3.1.1`, 
 
 ### SLURM jobs
 
+Current submission (the first one, `19710232`–`19710457`, was cancelled. It used raw reads, and its index failed on the `/mnt/research` path):
+
 | Job ID | Name | What it does | Depends on |
 |---|---|---|---|
-| `19710232` | `AmaPa_B_index` | pulls the BRAKER3 container to a `.sif`, builds the test B HISAT2 index | – |
-| `19710233` (array 1–21, `%5`) | `AmaPa_B_align` | test B alignments | `19710232` OK |
-| `19710234` | `AmaPa_testA` | test A Snakemake orchestrator | `19710232` OK (needs the `.sif`) |
-| `19710457` | `AmaPa_report` | builds the A vs B report | end of `19710233` and `19710234` |
+| `19711758` (array 1–21, `%5`) | `AmaPa_qc_trim` | FastQC + fastp per library | – |
+| `19711759` | `AmaPa_multiqc` | MultiQC raw vs trimmed | `19711758` OK |
+| `19711762` | `AmaPa_B_index` | test B HISAT2 index | – |
+| `19711763` (array 1–21, `%5`) | `AmaPa_B_align` | test B alignments | `19711758` + `19711762` OK |
+| `19711764` | `AmaPa_testA` | test A Snakemake orchestrator | `19711758` OK |
+| `19711765` | `AmaPa_report` | builds the A vs B report | end of `19711763` and `19711764` |
 
 A and B run **at the same time**, each limited to 80 CPUs.
 
@@ -180,7 +232,7 @@ A and B run **at the same time**, each limited to 80 CPUs.
 
 ```
 sample_name,genome,genome_masked,protein_fasta,bam_files,fastq_r1,fastq_r2,sra_ids,varus_genus,varus_species,isoseq_bam,isoseq_fastq,busco_lineage,reference_gtf
-AmaPa,<genome.fasta>,<genome.fasta>,,,<21 x -pairsR1.fq.gz, ':'-separated>,<21 x -pairsR2.fq.gz>,,,,,,embryophyta_odb12,
+AmaPa,<genome.fasta>,<genome.fasta>,,,<21 x $A/qc_trim/trimmed/<LIB>-trim_R1.fq.gz, ':'-separated>,<21 x ...-trim_R2.fq.gz>,,,,,,embryophyta_odb12,
 ```
 
 - `genome_masked` is set to the unmasked genome **on purpose**. Otherwise BRAKER4 would first run RepeatMasker, which we do not want for an alignment-only test.
@@ -193,10 +245,10 @@ source $A/braker4_env.sh
 cd $A/test_A_builtin_hisat2
 export BRAKER4_CONFIG=$PWD/config.ini
 snakemake -s $A/BRAKER4/Snakefile --workflow-profile $A/BRAKER4/profiles/weedlab_slurm --jobs 5 \
-    output/AmaPa/hisat2_aligned/AZ7650001-pairsR1.sorted.bam ...   # all 21 libraries
+    output/AmaPa/hisat2_aligned/AZ7650001-trim.sorted.bam ...   # all 21 libraries
 ```
 
-BRAKER4 derives the library ID from the R1 file name, so the outputs are called `AZ76500NN-pairsR1.sorted.bam`. The `R1` stays in the name because the file names have no `_R1` suffix.
+BRAKER4 derives the library ID from the R1 file name by removing `_R1`, so `AZ7650001-trim_R1.fq.gz` becomes `AZ7650001-trim.sorted.bam`.
 
 Outputs: `output/AmaPa/hisat2_aligned/*.sorted.bam`. Timing: `benchmarks/AmaPa/hisat2/`. HISAT2 summaries: `logs/AmaPa/hisat2/`.
 
@@ -213,7 +265,9 @@ Alignment (`align_array.sb`, array 1–21 with `%5`, 16 CPUs, 32 GB each):
 
 ```bash
 LIB=$(printf "AZ7650%03d" $SLURM_ARRAY_TASK_ID)
-hisat2 -x index/genome -1 $LIB-pairsR1.fq.gz -2 $LIB-pairsR2.fq.gz -U $LIB-singles.fq.gz \
+T=$A/qc_trim/trimmed
+hisat2 -x index/genome -1 $T/$LIB-trim_R1.fq.gz -2 $T/$LIB-trim_R2.fq.gz \
+  -U $T/$LIB-trim_singles.fq.gz,$T/$LIB-unpaired1.fq.gz,$T/$LIB-unpaired2.fq.gz \
   --dta --max-intronlen 50000 -p 12 --summary-file logs/$LIB.summary.txt \
   | samtools sort -@ 4 -m 2G -T $A/tmp/B_$LIB -o bam/$LIB.sorted.bam
 samtools index -c bam/$LIB.sorted.bam
@@ -238,7 +292,7 @@ Test A timing comes from the Snakemake `benchmarks/` files. Test B timing comes 
 
 ## Notes and things we noticed
 
-- **Adapters may still be in the reads.** The first read of `AZ7650001-pairsR1` contains the Nextera adapter `CTGTCTCTTATACACATCT`. HISAT2 soft-clips it, so alignment should not suffer much. **To ask John:** were the reads adapter-trimmed?
+- **Adapters were still in the reads** (Nextera, 9–60 % of reads). Now trimmed with fastp, see [Read QC and trimming](#read-qc-and-trimming).
 - **Singles are only in test B.** That alone gives B slightly more mapped reads. Keep it in mind when reading the report.
 - Read names look like `@AZ7650001:0` (renamed, no `/1` `/2`). HISAT2 pairs reads by file position, so this is fine.
 
@@ -250,20 +304,20 @@ Test A timing comes from the Snakemake `benchmarks/` files. Test B timing comes 
 |---|---|---|
 | Iso-Seq library kit / primer sequences | John | `lima` + `isoseq refine` on the raw CCS BAM |
 | EDTA softmasked genome (same sequence names) | John | the real BRAKER4 runs |
-| Were the Illumina reads adapter-trimmed? | John | interpreting the alignment results |
 
 ---
 
 ## Next steps
 
-1. Read the A vs B report and decide which BAMs to use.
-2. Iso-Seq: `lima` (with the kit primers) → `isoseq refine` → give BRAKER4 the FLNC reads (`isoseq_fastq`) or a BAM aligned with minimap2 (`isoseq_bam`).
-3. BRAKER4 runs with the softmasked genome:
+1. Read the MultiQC reports (depth, quality, adapter content before and after).
+2. Read the A vs B report and decide which BAMs to use.
+3. Iso-Seq: `lima` (with the kit primers) → `isoseq refine` → give BRAKER4 the FLNC reads (`isoseq_fastq`) or a BAM aligned with minimap2 (`isoseq_bam`).
+4. BRAKER4 runs with the softmasked genome:
    - Illumina only;
    - Iso-Seq only;
    - Illumina + Iso-Seq (BRAKER4 runs two GeneMark-ETP instances and merges them).
-4. Compare BUSCO (`embryophyta_odb12`) between runs, and against the MAKER annotation in `AmaPa_maker_out/`.
-5. Write down how BRAKER4 differs from BRAKER3 (question 1).
+5. Compare BUSCO (`embryophyta_odb12`) between runs, and against the MAKER annotation in `AmaPa_maker_out/`.
+6. Write down how BRAKER4 differs from BRAKER3 (question 1).
 
 ---
 
@@ -275,4 +329,7 @@ Test A timing comes from the Snakemake `benchmarks/` files. Test B timing comes 
 - Created the `weedlab_slurm` profile and fixed the 5-thread cap.
 - Downloaded OrthoDB v12 Viridiplantae (job `19709899`, 4 min 51 s, 12,325,022 proteins).
 - Chose BUSCO lineage `embryophyta_odb12` (`eudicots_odb12` does not exist).
-- Submitted alignment tests A and B (`19710232`, `19710233`, `19710234`) and the report (`19710457`).
+- Submitted alignment tests A and B (`19710232`, `19710233`, `19710234`) and the report (`19710457`) on the **raw** reads.
+- The index job failed after 30 min: the container could not open `/mnt/research/...` (symlink chain). Switched to the real path `/mnt/ufs18/rs-028/...`.
+- John: reads must be adapter-trimmed (fastp) and checked (FastQC + MultiQC) before alignment. We confirmed 9–60 % of reads carry the Nextera adapter. Cancelled the raw-read A/B jobs before any alignment ran.
+- Submitted QC/trimming (`19711758`), MultiQC (`19711759`), and A/B on trimmed reads (`19711762`–`19711764`) with the report (`19711765`).
