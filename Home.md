@@ -21,6 +21,7 @@ The short how-to is in the [README](https://github.com/danifilho/IWGC_annotation
 | [Validation](Validation) | how the pipeline and its outputs were tested |
 | [*Phalaris minor* case study](Phalaris-minor-Case-Study) | why an earlier BRAKER run failed; BRAKER3 vs MAKER |
 | [Changelog](Changelog) | what changed from v2 (MAKER, IWGC_Funcional) |
+| [**Figuring out**](Figuring-Out) | lab notebook: tests and work in progress (currently *Amaranthus palmeri* with BRAKER4) |
 
 ## Related repositories
 - [IWGC_Structural](https://github.com/danifilho/IWGC_Structural): MAKER-based v2 structural pipeline

@@ -15,3 +15,7 @@
 - [Validation](Validation)
 - [*P. minor* case study](Phalaris-minor-Case-Study)
 - [Changelog](Changelog)
+
+**Figuring out** (work in progress)
+- [Overview](Figuring-Out)
+- [*A. palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4)
