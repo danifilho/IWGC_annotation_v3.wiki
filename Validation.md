@@ -29,5 +29,16 @@ The test runs exposed bugs, all fixed and documented in [Troubleshooting](Troubl
 
 Result on the final v3 GFF3: **5/5 proteins identical**, and every field matches its source. The genes were PhaMiChr02Cg048480 (interferon-related developmental regulator), PhaMiChr05Cg147240 (DUF547 protein), PhaMiChr05Cg153610 (NAC domain protein), PhaMiChr01Cg000550 (receptor-like protein EIX2) and PhaMiChr05Cg153650 (MuDR transposase). Their MMseqs2 alignments cover 83–100 % of the protein, at 69–93 % identity.
 
-### Independent BLAST
-A remote `blastp` against NCBI nr of the 5 spot-check proteins is used as an independent check of the names. *(Result pending.)*
+### Independent BLAST (NCBI nr)
+
+Remote `blastp` (BLAST+ 2.14.1) of the spot-check proteins against NCBI **nr, restricted to Viridiplantae**, e-value ≤ 1e-10, top 5 hits. The NCBI remote queue took 5–7 h per protein. These 5 proteins come from the first spot check, which ran before the database repair; their GFF3 annotation is unchanged in the final version.
+
+| Gene | Functional GFF3 `Note` (best named hit, identity) | Top nr hits (identity) | Agreement |
+|---|---|---|---|
+| PhaMiChr04Cg125180 | myricetin 3-O-rhamnoside 1,2-glucosyltransferase UGT709G2-like [*Triticum dicoccoides*] (72.8 %) | unnamed protein [*Melica nutans*] (82.9 %); **myricetin 3-O-rhamnoside 1,2-glucosyltransferase UGT709G2** [*Aegilops tauschii*] (73.2 %); 7-deoxyloganetic acid glucosyl transferase-like [*Hordeum vulgare*] (72.7 %) | same protein name and family (UDP-glycosyltransferase) |
+| PhaMiChr01Cg001060 | disease resistance protein Pik-2-like [*T. dicoccoides*] (83.2 %); InterPro: virus X resistance protein-like, coiled-coil domain | unnamed / hypothetical proteins [*T. durum*, *T. aestivum*] (81.4 %); **disease resistance protein RGA5-like** [*Triticum urartu*] (83.6 %) | same class (coiled-coil NLR resistance protein); different homolog names, as usual in this family |
+| PhaMiChr05Bg392020 | ethylene-responsive transcription factor ERF094 [*Aegilops tauschii*] | *(running)* | |
+| PhaMiChr05Bg375680 | uncharacterized protein LOC119333627 [*T. dicoccoides*] | *(running)* | |
+| PhaMiChr05Bg391970 | ras-related protein RABA1f-like [*T. dicoccoides*] | *(running)* | |
+
+In nr, too, the raw best hit is often an **unnamed** protein ("unnamed protein product"). The pipeline's named-hit rule avoids exactly this ([Functional pipeline §3](Functional-Pipeline#3-mmseqs2--best_hits-homology)).
