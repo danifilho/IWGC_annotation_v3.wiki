@@ -125,7 +125,7 @@ latency-wait: 120
 default-resources:
   slurm_account: "general"
   slurm_partition: "general-long"
-  tmpdir: "<A>/tmp"
+  tmpdir: "'<A>/tmp'"   # inner quotes needed, see Log
 ```
 
 - The default profile only binds `/home`. Without `/mnt/research` and `/mnt/gs21`, the containers cannot see the inputs.
@@ -189,6 +189,44 @@ fastp -w 16 -i <LIB>-singles.fq.gz -o trimmed/<LIB>-trim_singles.fq.gz \
 `$A/qc_trim/multiqc.sb` writes two reports: `multiqc/raw/AmaPa_raw.html` and `multiqc/trimmed/AmaPa_trimmed.html` (FastQC + fastp).
 
 Containers: `quay.io/biocontainers/fastp:1.4.0--h43da1c4_0`, `fastqc:0.12.1--hdfd78af_0`, `multiqc:1.35--pyhdfd78af_2` (saved as `.sif` in `$A/singularity_images/`).
+
+### Results (2026-10-23)
+
+Runtime: 21 tasks, 6–12 min each (5 at a time). Everything was done in ~55 min (15:43 → 16:39). MultiQC took 4 min. Trimmed reads: 52 GB.
+
+**Total: 968.3 M read pairs in → 676.3 M pass (69.8 %).** Almost all the discarded reads are **adapter dimers**: pairs that are only adapter, with no plant sequence. Low quality, N and too-short reads are each ≤ 1.2 %.
+
+| Library | Pairs in (M) | Reads kept % | Adapter dimers % | Reads with adapter trimmed % | Duplication % | Q30 after % |
+|---|---|---|---|---|---|---|
+| AZ7650001 | 27.2 | 87.8 | 11.2 | 28.1 | 21.1 | 98.4 |
+| AZ7650002 | 34.7 | 89.3 | | 31.5 | 18.4 | 98.4 |
+| AZ7650003 | 53.6 | **57.3** | | 57.4 | 49.4 | 98.4 |
+| AZ7650004 | 38.8 | 73.2 | | 42.5 | 31.2 | 98.3 |
+| AZ7650005 | 45.1 | **57.1** | | 57.2 | 49.4 | 98.4 |
+| AZ7650006 | 41.9 | 76.2 | | 40.8 | 33.3 | 98.4 |
+| AZ7650007 | 48.3 | 69.8 | | 47.7 | 43.5 | 98.4 |
+| AZ7650008 | 45.8 | 66.4 | | 49.8 | 45.6 | 98.4 |
+| AZ7650009 | 35.8 | 83.4 | | 33.1 | 31.2 | 98.5 |
+| AZ7650010 | 52.8 | **41.4** | 57.6 | 70.1 | 61.2 | 98.4 |
+| AZ7650011 | 53.4 | **51.4** | | 60.3 | 53.2 | 98.4 |
+| AZ7650012 | 39.9 | 70.6 | | 46.1 | 36.6 | 98.4 |
+| AZ7650013 | 33.4 | 96.5 | | 20.4 | 11.7 | 98.4 |
+| AZ7650014 | 41.4 | 93.6 | | 26.3 | 20.5 | 98.4 |
+| AZ7650015 | 43.0 | 92.3 | | 26.9 | 16.6 | 98.4 |
+| AZ7650016 | 49.2 | 95.0 | | 20.1 | 14.1 | 98.4 |
+| AZ7650017 | 96.7 | **43.5** | 55.5 | 70.3 | 65.8 | 98.4 |
+| AZ7650018 | 32.7 | 95.3 | | 23.8 | 13.3 | 98.4 |
+| AZ7650019 | 35.5 | 83.8 | | 42.3 | 25.7 | 98.4 |
+| AZ7650020 | 84.4 | **47.3** | 51.5 | 64.3 | 66.4 | 98.4 |
+| AZ7650021 | 34.5 | 95.4 | | 22.9 | 17.7 | 98.4 |
+
+(Adapter dimer % was only extracted for 4 libraries so far. For the others it is ≈ 100 − kept %.)
+
+**What it means:**
+- Real adapter content is **20–70 % of reads**, much more than the quick 19-mer grep suggested (9–60 %).
+- Six libraries (03, 05, 10, 11, 17, 20) have **lots of adapter dimers and high duplication (49–66 %)**. That points to library prep with little input material. They lose about half their reads, but still keep 21–40 M pairs each.
+- Base quality is fine everywhere (Q30 ≈ 98.4 % after trimming).
+- Reports: `$A/qc_trim/multiqc/raw/AmaPa_raw.html`, `$A/qc_trim/multiqc/trimmed/AmaPa_trimmed.html`.
 
 ---
 
@@ -286,7 +324,13 @@ Outputs: `bam/*.sorted.bam`. HISAT2 summaries: `logs/*.summary.txt`.
 
 Test A timing comes from the Snakemake `benchmarks/` files. Test B timing comes from `sacct`.
 
-**Results:** _to be added when the report is done._
+**Results so far (test B only, test A rerunning):**
+
+- Test B: 21 alignments, 4.7–9.4 min each, **2.4 h CPU-wall total** (16:36 → 17:20 with 5 at a time). Index: 2 min 19 s. BAMs: 44 GB.
+- HISAT2 overall alignment rate: **61–80 %**. Most libraries are at 76–80 %. The lowest are AZ7650020 (60.9 %) and AZ7650017 (66.0 %), the same libraries with the most adapter dimers and duplication.
+- Test A first attempt failed: `tmpdir` in the profile needs inner quotes (`tmpdir: "'/path'"`). Snakemake evaluates resource strings as Python. Fixed and resubmitted as `19722316` (report `19722317`).
+
+_The full A vs B table will be added when the report is done._
 
 ---
 
@@ -333,3 +377,4 @@ Test A timing comes from the Snakemake `benchmarks/` files. Test B timing comes 
 - The index job failed after 30 min: the container could not open `/mnt/research/...` (symlink chain). Switched to the real path `/mnt/ufs18/rs-028/...`.
 - John: reads must be adapter-trimmed (fastp) and checked (FastQC + MultiQC) before alignment. We confirmed 9–60 % of reads carry the Nextera adapter. Cancelled the raw-read A/B jobs before any alignment ran.
 - Submitted QC/trimming (`19711758`), MultiQC (`19711759`), and A/B on trimmed reads (`19711762`–`19711764`) with the report (`19711765`).
+- QC/trimming done in ~55 min: 968 M → 676 M pairs (69.8 %), the loss is almost all adapter dimers. Test B done (61–80 % alignment). Test A failed on profile `tmpdir` quoting, fixed, resubmitted (`19722316`, report `19722317`).
