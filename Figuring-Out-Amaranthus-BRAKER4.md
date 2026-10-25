@@ -367,16 +367,23 @@ John put the EDTA outputs in `Weed_lab/Amaranthus/EDTA_out/` (2026-10-24):
 
 **The `MAKER.masked` genome cannot be used for BRAKER.** It has 0 % lowercase and 18.9 % N (the original has 5.0 % N in gaps). So it is **hard-masked**, and only partially: EDTA's MAKER file masks with a low threshold, mostly long TEs. BRAKER needs a **softmasked** genome: repeats in lowercase, sequence kept.
 
-So we built one from the original genome + `TEanno.gff3`:
+So we built one from the original genome + `TEanno.gff3`, with **`bedtools maskfasta -soft`**. That is the standard tool for this: it lowercases every interval of the GFF3 and leaves the rest of the sequence unchanged.
+
+Job `$A/genome/softmask_bedtools.sb` (SLURM `19808647`, 2 CPUs, 8 GB, **42 s**), container `quay.io/biocontainers/bedtools:2.31.1--h13024bc_3`:
 
 ```bash
-python3 $A/genome/softmask_from_gff.py <Amaranthus_palmeri.reference.genome.fasta> \
-    <EDTA_out/...TEanno.gff3> $A/genome/AmaPa.EDTA.softmasked.fa
+singularity exec -B /mnt bedtools_2.31.1.sif bedtools maskfasta -soft \
+    -fi /mnt/ufs18/rs-028/Weed_lab/Amaranthus/Amaranthus_palmeri.reference.genome.fasta \
+    -bed /mnt/ufs18/rs-028/Weed_lab/Amaranthus/EDTA_out/Amaranthus_palmeri.reference.genome.fasta.mod.EDTA.TEanno.gff3 \
+    -fo $A/genome/AmaPa.EDTA.softmasked.fa
 ```
 
-- The script lowercases every interval of the GFF3 and keeps the original sequence order (EDTA puts `Chr00A` first; the original genome has it last).
-- Result: `$A/genome/AmaPa.EDTA.softmasked.fa`, 384,100,299 bp, 18 sequences, **46.6 % lowercase** (consistent with 48.4 % of the non-N length in the `.sum`).
-- Checked: same sequence names, and the same sequence as the original, ignoring case.
+Result: **`$A/genome/AmaPa.EDTA.softmasked.fa`** (md5 `2e64824710cfcd0f51c82c1883de669f`), 384,100,299 bp, 18 sequences, **46.63 % lowercase**. That is consistent with the 48.4 % TE of the non-N length in the `.sum`.
+
+Checks (in the same job):
+- same 18 sequence names, **in the same order** as the original genome (EDTA's own files put `Chr00A` first);
+- same sequence as the original, ignoring case: no base changed;
+- byte-identical (same md5) to a first version we made with a small Python script (`softmask_from_gff.py`). bedtools is kept as the official method.
 
 ---
 
@@ -426,4 +433,4 @@ python3 $A/genome/softmask_from_gff.py <Amaranthus_palmeri.reference.genome.fast
 
 **2026-10-24**
 - Test A finished (52 min). The A vs B report shows the alignments are practically identical (properly paired equal to 0.01 %, alignment rate 77.6 vs 77.2 %). B costs ~50 % more CPU. Proposed: use BRAKER4's built-in alignment.
-- John added the EDTA outputs. `MAKER.masked` is hard-masked (N), so we built a softmasked genome from `TEanno.gff3`: `$A/genome/AmaPa.EDTA.softmasked.fa` (46.6 % softmasked).
+- John added the EDTA outputs. `MAKER.masked` is hard-masked (N), so we built a softmasked genome from `TEanno.gff3`: `$A/genome/AmaPa.EDTA.softmasked.fa` (46.6 % softmasked). First made with a Python script, then redone with `bedtools maskfasta -soft` (job `19808647`, 42 s): byte-identical. bedtools is the official method.
