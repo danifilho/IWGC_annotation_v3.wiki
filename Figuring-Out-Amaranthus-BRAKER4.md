@@ -2,7 +2,7 @@
 
 [← Figuring out](Figuring-Out)
 
-**Status (2026-10-23):** BRAKER4 is installed in scratch. The OrthoDB protein set has been downloaded. The Illumina reads are going through **QC + adapter trimming** (FastQC, fastp, MultiQC). After that, two RNA-seq alignment tests (A and B) run on the trimmed reads. A report job compares them when both finish.
+**Status (2026-10-24):** BRAKER4 is installed in scratch. Reads are QC'd and adapter-trimmed. **Alignment tests A and B are done: the results are practically identical.** The EDTA softmasked genome has been built. Next: the Iso-Seq primers, then the first BRAKER4 runs.
 
 ---
 
@@ -14,6 +14,7 @@
 - [Read QC and trimming](#read-qc-and-trimming)
 - [Alignment tests A and B](#alignment-tests-a-and-b)
 - [Report](#report)
+- [Softmasked genome (EDTA)](#softmasked-genome-edta)
 - [Notes and things we noticed](#notes-and-things-we-noticed)
 - [Waiting on](#waiting-on)
 - [Next steps](#next-steps)
@@ -51,6 +52,7 @@ All work is in **scratch**. The `Weed_lab` research space is only **read** (inpu
 | QC and trimmed reads | `$A/qc_trim/` |
 | Test A | `$A/test_A_builtin_hisat2/` |
 | Test B | `$A/test_B_manual_hisat2/` |
+| Softmasked genome | `$A/genome/AmaPa.EDTA.softmasked.fa` |
 | Reports | `$A/reports/` |
 | Download logs | `$A/logs/` |
 
@@ -324,13 +326,57 @@ Outputs: `bam/*.sorted.bam`. HISAT2 summaries: `logs/*.summary.txt`.
 
 Test A timing comes from the Snakemake `benchmarks/` files. Test B timing comes from `sacct`.
 
-**Results so far (test B only, test A rerunning):**
+**Results (2026-10-23).** Report: `$A/reports/alignment_test_A_vs_B.md` and `.tsv` (per library).
 
-- Test B: 21 alignments, 4.7–9.4 min each, **2.4 h CPU-wall total** (16:36 → 17:20 with 5 at a time). Index: 2 min 19 s. BAMs: 44 GB.
-- HISAT2 overall alignment rate: **61–80 %**. Most libraries are at 76–80 %. The lowest are AZ7650020 (60.9 %) and AZ7650017 (66.0 %), the same libraries with the most adapter dimers and duplication.
-- Test A first attempt failed: `tmpdir` in the profile needs inner quotes (`tmpdir: "'/path'"`). Snakemake evaluates resource strings as Python. Fixed and resubmitted as `19722316` (report `19722317`).
+| | Test A (BRAKER4 built-in) | Test B (manual) |
+|---|---|---|
+| HISAT2 index | 2 min | 2 min |
+| Wall time, all 21 alignments (5 at a time) | 52 min (incl. Snakemake overhead) | 45 min |
+| Sum of wall time per library | 2.5 h | 2.4 h |
+| Sum of CPU time | **15.2 h** | **22.4 h** |
+| Max RAM per job | 8.0 GB | 10.1 GB |
+| Input reads (HISAT2: pairs + unpaired) | 676 M pairs | 676 M pairs + 39 M unpaired |
+| Overall alignment rate (mean of 21) | 77.6 % | 77.2 % |
+| Properly paired (per library) | 56–75 % | **same to 0.01 %** |
+| BAM total | 45.3 GB | 46.2 GB |
+| Libraries OK | 21/21 | 21/21 |
 
-_The full A vs B table will be added when the report is done._
+**Conclusion: the two alignments are practically the same.**
+- Properly paired % is identical in every library. Adding singles + unpaired reads (B) adds ~6 % more reads, but they are single-end and do not change the paired alignments.
+- A's overall rate is 0.3–0.8 points higher only because the single-end reads in B align a bit worse and pull the mean down.
+- `--max-intronlen 50000` made no visible difference.
+- B used ~50 % more CPU time (more reads).
+- **Decision (proposed): use BRAKER4's built-in alignment on the trimmed reads.** It is simpler, cheaper, and the BAMs are equivalent. Either set of BAMs can be reused in later runs via `bam_files`.
+- Lowest libraries in both tests: AZ7650020 (61 %) and AZ7650017 (66–67 %), the same ones with the most adapter dimers.
+- Note: the `mapped_reads` column in the report is from `samtools flagstat` "mapped", which counts **alignment records** (both mates + secondary alignments). That is why it is larger than the input read count. Use `overall_align_rate` and `properly_paired_pct` to compare.
+
+Test A's first attempt failed: `tmpdir` in the profile needs inner quotes (`tmpdir: "'/path'"`), because Snakemake evaluates resource strings as Python. Fixed and resubmitted as `19722316` (52 min); the report was `19722317`.
+
+---
+
+## Softmasked genome (EDTA)
+
+John put the EDTA outputs in `Weed_lab/Amaranthus/EDTA_out/` (2026-10-24):
+
+| File | What it is |
+|---|---|
+| `...fasta.mod.EDTA.TEanno.gff3` | all annotated TEs (535,669 elements) |
+| `...fasta.mod.EDTA.TEanno.sum` | summary: **48.4 % of the genome is TE** (helitron 10.9 %, Copia 8.0 %, Mutator 6.1 %, Gypsy 5.7 %, …) |
+| `...fasta.mod.EDTA.TElib.fa` | TE library (11 MB) |
+| `...fasta.mod.MAKER.masked` | **hard-masked** genome (TEs replaced by `N`), for MAKER |
+
+**The `MAKER.masked` genome cannot be used for BRAKER.** It has 0 % lowercase and 18.9 % N (the original has 5.0 % N in gaps). So it is **hard-masked**, and only partially: EDTA's MAKER file masks with a low threshold, mostly long TEs. BRAKER needs a **softmasked** genome: repeats in lowercase, sequence kept.
+
+So we built one from the original genome + `TEanno.gff3`:
+
+```bash
+python3 $A/genome/softmask_from_gff.py <Amaranthus_palmeri.reference.genome.fasta> \
+    <EDTA_out/...TEanno.gff3> $A/genome/AmaPa.EDTA.softmasked.fa
+```
+
+- The script lowercases every interval of the GFF3 and keeps the original sequence order (EDTA puts `Chr00A` first; the original genome has it last).
+- Result: `$A/genome/AmaPa.EDTA.softmasked.fa`, 384,100,299 bp, 18 sequences, **46.6 % lowercase** (consistent with 48.4 % of the non-N length in the `.sum`).
+- Checked: same sequence names, and the same sequence as the original, ignoring case.
 
 ---
 
@@ -347,14 +393,13 @@ _The full A vs B table will be added when the report is done._
 | What | From | Needed for |
 |---|---|---|
 | Iso-Seq library kit / primer sequences | John | `lima` + `isoseq refine` on the raw CCS BAM |
-| EDTA softmasked genome (same sequence names) | John | the real BRAKER4 runs |
 
 ---
 
 ## Next steps
 
-1. Read the MultiQC reports (depth, quality, adapter content before and after).
-2. Read the A vs B report and decide which BAMs to use.
+1. ~~Read the A vs B report and decide which BAMs to use.~~ Done: equivalent, use the built-in alignment.
+2. Look through the MultiQC reports.
 3. Iso-Seq: `lima` (with the kit primers) → `isoseq refine` → give BRAKER4 the FLNC reads (`isoseq_fastq`) or a BAM aligned with minimap2 (`isoseq_bam`).
 4. BRAKER4 runs with the softmasked genome:
    - Illumina only;
@@ -378,3 +423,7 @@ _The full A vs B table will be added when the report is done._
 - John: reads must be adapter-trimmed (fastp) and checked (FastQC + MultiQC) before alignment. We confirmed 9–60 % of reads carry the Nextera adapter. Cancelled the raw-read A/B jobs before any alignment ran.
 - Submitted QC/trimming (`19711758`), MultiQC (`19711759`), and A/B on trimmed reads (`19711762`–`19711764`) with the report (`19711765`).
 - QC/trimming done in ~55 min: 968 M → 676 M pairs (69.8 %), the loss is almost all adapter dimers. Test B done (61–80 % alignment). Test A failed on profile `tmpdir` quoting, fixed, resubmitted (`19722316`, report `19722317`).
+
+**2026-10-24**
+- Test A finished (52 min). The A vs B report shows the alignments are practically identical (properly paired equal to 0.01 %, alignment rate 77.6 vs 77.2 %). B costs ~50 % more CPU. Proposed: use BRAKER4's built-in alignment.
+- John added the EDTA outputs. `MAKER.masked` is hard-masked (N), so we built a softmasked genome from `TEanno.gff3`: `$A/genome/AmaPa.EDTA.softmasked.fa` (46.6 % softmasked).
