@@ -70,7 +70,7 @@ Classification (`scripts/compare_swissprot.py`, then `scripts/manual_review.py`)
 - **same family**: same family, different member or paralog number (e.g. receptor-like protein 3 vs 2, bHLH94 vs bHLH96, ABCG6 vs ABCG16).
 - **different**: different function.
 
-The automatic first pass was **reviewed by hand**, including every non-exact match and the "same" matches made by substring (2 of these were paralog numbers, e.g. dirigent protein 22 vs 2, and were moved to "same family"). Every decision is in [`validation/swissprot_comparison.reviewed.tsv`](https://github.com/danifilho/IWGC_annotation_v3/wiki/validation/swissprot_comparison.reviewed.tsv), with a note for each override.
+The automatic first pass was **reviewed by hand**, including every non-exact match and the "same" matches made by substring (2 of these were paralog numbers, e.g. dirigent protein 22 vs 2, and were moved to "same family"). Every decision is in [`validation/swissprot_comparison.reviewed.tsv`](https://raw.githubusercontent.com/wiki/danifilho/IWGC_annotation_v3/validation/swissprot_comparison.reviewed.tsv) (per-gene technical checks: [`validation/consistency.tsv`](https://raw.githubusercontent.com/wiki/danifilho/IWGC_annotation_v3/validation/consistency.tsv)), with a note for each override.
 
 **Named genes (n = 200):**
 
