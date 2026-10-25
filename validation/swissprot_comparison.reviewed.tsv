@@ -1,0 +1,301 @@
+gene	stratum	gff_name	sp_acc	sp_name	sp_species	pident	qcov	scov	evalue	bitscore	auto_class	final_class	review_note
+PhaMiChr01Cg000460	named	probable alkaline/neutral invertase F	Q69T31	Cytosolic invertase 1	Oryza sativa subsp. japonica	69.5	99.8	98.2	9.60e-290	800	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr01Cg003090	named	shaggy-related protein kinase alpha isoform X2	P43288	Shaggy-related protein kinase alpha	Arabidopsis thaliana	86.3	100.0	100.0	1.27e-267	731	same_name	same_protein	
+PhaMiChr01Cg006030	named	auxin-responsive protein IAA14	Q7Y1H8	Auxin-responsive protein IAA14	Oryza sativa subsp. japonica	65.6	99.5	98.5	9.40e-67	205	same_name	same_protein	
+PhaMiChr01Cg006590	named	25.3 kDa vesicle transport protein	Q94AU2	25.3 kDa vesicle transport protein SEC22-1	Arabidopsis thaliana	88.5	100.0	100.0	7.37e-138	387	same_name	same_protein	
+PhaMiChr01Cg010200	named	COMPASS-like H3K4 histone methylase component WDR5A	Q9M2Z2	COMPASS-like H3K4 histone methylase component WDR5A	Arabidopsis thaliana	82.0	39.6	39.7	9.49e-13	71.2	weak_hit	not_testable	
+PhaMiChr01Cg017140	named	non-specific lipid-transfer protein 1-like	A2ZHF1	Non-specific lipid-transfer protein 1	Oryza sativa subsp. indica	71.2	96.7	99.1	6.59e-43	139	same_name	same_protein	
+PhaMiChr01Cg018490	named	elongin-C-like	Q2KII4	Elongin-C	Bos taurus	49.0	83.2	89.3	1.34e-26	98.2	same_name	same_protein	
+PhaMiChr01Cg022300	named	cysteine-rich and transmembrane domain-containing protein WIH2-like	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg023690	named	pentatricopeptide repeat-containing protein At4g33990-like	O81767	Pentatricopeptide repeat-containing protein At4g33990	Arabidopsis thaliana	54.2	91.4	82.0	6.91e-266	758	same_name	same_protein	
+PhaMiChr01Cg026330	named	mucin-5AC-like	Q80ZX8	Sperm-associated antigen 1	Mus musculus	32.8	26.6	13.7	1.68e-08	60.8	weak_hit	not_testable	
+PhaMiChr01Cg027830	named	pyruvate decarboxylase 2	A2XFI3	Pyruvate decarboxylase 2	Oryza sativa subsp. indica	93.0	95.3	94.7	0.0	1083	same_name	same_protein	
+PhaMiChr01Cg028110	named	alpha-taxilin-like	Q8N3L3	Beta-taxilin	Homo sapiens	34.1	55.7	36.4	3.01e-24	108	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr01Cg028390	named	cardiolipin synthase (CMP-forming), mitochondrial-like	Q8H8U0	Cardiolipin synthase (CMP-forming)	Oryza sativa subsp. japonica	74.1	100.0	100.0	1.97e-151	429	same_name	same_protein	
+PhaMiChr01Cg038340	named	E3 ubiquitin-protein ligase WAV3-like	Q9LTA6	E3 ubiquitin-protein ligase WAV3	Arabidopsis thaliana	28.1	60.5	62.8	6.07e-33	139	weak_hit	not_testable	
+PhaMiChr02Cg040640	named	protein DA1-related 1-like	Q8W4F0	Protein DA1-related 1	Arabidopsis thaliana	57.8	99.8	100.0	5.67e-226	636	same_name	same_protein	
+PhaMiChr02Cg041850	named	ribulose bisphosphate carboxylase small chain PWS4.3, chloroplastic	P00871	Ribulose bisphosphate carboxylase small subunit, chloroplastic 1	Triticum aestivum	90.8	100.0	100.0	3.20e-115	327	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr02Cg048110	named	protein PELPK1-like	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg049480	named	caffeoylshikimate esterase	Q9C942	Caffeoylshikimate esterase	Arabidopsis thaliana	43.1	94.2	90.7	2.24e-82	255	same_name	same_protein	
+PhaMiChr02Cg051190	named	transmembrane E3 ubiquitin-protein ligase FLY1	Q500V2	Transmembrane E3 ubiquitin-protein ligase FLY2	Arabidopsis thaliana	70.5	96.1	95.3	1.20e-287	795	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr02Cg052030	named	protein GRIP isoform X1	Q8S2T0	Protein GRIP	Arabidopsis thaliana	54.4	51.9	60.7	2.56e-134	424	same_name	same_protein	
+PhaMiChr02Cg053750	named	HIPL1 protein	Q9SSG3	HIPL1 protein	Arabidopsis thaliana	57.3	91.5	91.8	4.15e-263	743	same_name	same_protein	
+PhaMiChr02Cg056520	named	beta-glucuronosyltransferase GlcAT14A-like isoform X1	Q9FLD7	Beta-glucuronosyltransferase GlcAT14A	Arabidopsis thaliana	49.4	83.8	75.8	3.72e-116	348	same_name	same_protein	
+PhaMiChr02Cg056880	named	U11/U12 small nuclear ribonucleoprotein 48 kDa protein-like	Q9M8X2	U11/U12 small nuclear ribonucleoprotein 48 kDa protein	Arabidopsis thaliana	36.9	53.5	53.8	7.37e-60	216	same_name	same_protein	
+PhaMiChr02Cg058860	named	histone-lysine N-methyltransferase ASHH1	Q84WW6	Histone-lysine N-methyltransferase ASHH1	Arabidopsis thaliana	56.2	96.4	94.5	2.09e-181	520	same_name	same_protein	
+PhaMiChr02Cg059880	named	LOW QUALITY PROTEIN: pentatricopeptide repeat-containing protein At2g06000	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg061410	named	E3 ubiquitin-protein ligase HERC2-like	O95714	E3 ubiquitin-protein ligase HERC2	Homo sapiens	31.4	59.2	6.5	2.77e-31	133	same_name	same_protein	
+PhaMiChr02Cg061740	named	pentatricopeptide repeat-containing protein At1g06710, mitochondrial-like	Q9M9X9	Pentatricopeptide repeat-containing protein At1g06710, mitochondrial	Arabidopsis thaliana	51.2	38.6	37.8	3.75e-63	235	weak_hit	not_testable	
+PhaMiChr02Cg062810	named	E3 ubiquitin-protein ligase WAV3-like	Q9LTA6	E3 ubiquitin-protein ligase WAV3	Arabidopsis thaliana	31.3	78.5	74.1	5.86e-55	204	same_name	same_protein	
+PhaMiChr02Cg062920	named	DEAD-box ATP-dependent RNA helicase 13-like	A2XVF7	DEAD-box ATP-dependent RNA helicase 13	Oryza sativa subsp. indica	77.6	91.8	90.6	0.0	1085	same_name	same_protein	
+PhaMiChr02Cg063330	named	auxin response factor 10-like	Q01I35	Auxin response factor 10	Oryza sativa subsp. indica	67.2	99.9	99.9	2.66e-312	868	same_name	same_protein	
+PhaMiChr02Cg069570	named	protein SDA1 homolog	Q6NV26	Protein SDA1 homolog	Danio rerio	37.9	59.8	69.1	2.54e-96	318	same_name	same_protein	
+PhaMiChr02Cg069620	named	anthocyanidin reductase ((2S)-flavan-3-ol-forming)-like	Q5FB34	Anthocyanidin reductase ((2S)-flavan-3-ol-forming)	Vitis vinifera	50.8	97.9	97.3	9.72e-115	338	same_name	same_protein	
+PhaMiChr02Cg070550	named	major pollen allergen Car b 1	P38948	Major pollen allergen Aln g 1	Alnus glutinosa	29.0	93.8	94.4	1.31e-11	62.4	weak_hit	not_testable	
+PhaMiChr03Cg075700	named	Bowman-Birk type trypsin inhibitor-like isoform X2	P12940	Bowman-Birk type trypsin inhibitor	Hordeum vulgare	64.5	69.1	96.8	9.95e-53	167	same_name	same_protein	
+PhaMiChr03Cg076840	named	alpha-ketoglutarate-dependent dioxygenase alkB-like isoform X2	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Cg080450	named	monothiol glutaredoxin-S2	Q5SMY5	Monothiol glutaredoxin-S2	Oryza sativa subsp. japonica	77.4	98.3	98.4	1.51e-52	164	same_name	same_protein	
+PhaMiChr03Cg082050	named	protein SPEAR1-like	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Cg082850	named	kinesin-like protein KIN-14A isoform X2	B9EUM5	Kinesin-like protein KIN-14A	Oryza sativa subsp. japonica	73.0	99.9	99.8	0.0	1309	same_name	same_protein	
+PhaMiChr03Cg083380	named	probable E3 ubiquitin-protein ligase RHY1A	Q6AVN2	E3 ubiquitin-protein ligase SIRP1	Oryza sativa subsp. japonica	47.3	27.9	16.7	8.87e-11	63.2	weak_hit	not_testable	
+PhaMiChr03Cg085380	named	ubiquitin-40S ribosomal protein S27a	P0CG87	Ubiquitin-ribosomal protein eS31y fusion protein	Hordeum vulgare	99.4	100.0	100.0	2.81e-93	270	shared_keyword	same_protein	ribosomal protein S27a = eS31 (new ribosomal nomenclature)
+PhaMiChr03Cg085540	named	hydroxyethylthiazole kinase-like	K7VCB9	Hydroxyethylthiazole kinase	Zea mays	80.1	93.7	97.1	3.13e-141	401	same_name	same_protein	
+PhaMiChr03Cg087000	named	acyl transferase 7-like	Q0DKA5	Acyl transferase 7	Oryza sativa subsp. japonica	43.8	71.6	40.5	7.18e-25	103	same_name	same_protein	
+PhaMiChr03Cg089220	named	putative exosome complex component rrp40	Q7KWX9	Putative exosome complex component rrp40	Dictyostelium discoideum	45.4	94.6	94.1	6.23e-58	186	same_name	same_protein	
+PhaMiChr03Cg090370	named	lipid phosphate phosphatase 2	Q9XI60	Lipid phosphate phosphatase 2	Arabidopsis thaliana	67.3	74.5	86.6	4.27e-131	378	same_name	same_protein	
+PhaMiChr03Cg090600	named	protein STRICTOSIDINE SYNTHASE-LIKE 10-like	Q4V3D9	Protein STRICTOSIDINE SYNTHASE-LIKE 10	Arabidopsis thaliana	43.8	87.0	85.6	1.75e-87	270	same_name	same_protein	
+PhaMiChr03Cg093800	named	ABC transporter G family member 6-like	Q9M2V7	ABC transporter G family member 16	Arabidopsis thaliana	66.8	88.6	91.0	4.41e-303	849	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr03Cg096080	named	putative receptor-like protein kinase At4g00960 isoform X1	Q0D5R3	Cysteine-rich receptor-like protein kinase 6	Oryza sativa subsp. japonica	46.7	86.4	18.8	6.18e-35	131	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr03Cg096370	named	ubiquitin carboxyl-terminal hydrolase 13 isoform X1	Q84WU2	Ubiquitin C-terminal hydrolase 13	Arabidopsis thaliana	68.2	100.0	100.0	0.0	1536	shared_keyword	same_protein	ubiquitin carboxyl-terminal hydrolase 13 = ubiquitin C-terminal hydrolase 13
+PhaMiChr03Cg097780	named	transcription repressor OFP13-like	Q9FMC8	Transcription repressor OFP13	Arabidopsis thaliana	48.4	47.3	47.7	1.38e-21	92.8	weak_hit	not_testable	
+PhaMiChr03Cg097960	named	bZIP transcription factor 12-like	Q0JHF1	bZIP transcription factor 12	Oryza sativa subsp. japonica	59.6	100.0	100.0	2.91e-69	216	same_name	same_protein	
+PhaMiChr03Cg098210	named	3-phosphoinositide-dependent protein kinase 2	Q4V3C8	3-phosphoinositide-dependent protein kinase 2	Arabidopsis thaliana	71.7	90.3	93.4	6.27e-236	659	same_name	same_protein	
+PhaMiChr03Cg100570	named	small ubiquitin-related modifier 1	P55857	Small ubiquitin-related modifier 1	Oryza sativa subsp. japonica	90.8	95.1	98.0	8.58e-58	176	same_name	same_protein	
+PhaMiChr04Cg106600	named	protein-tyrosine-phosphatase IBR5-like	Q84JU4	Protein-tyrosine-phosphatase IBR5	Arabidopsis thaliana	61.8	91.8	95.3	1.00e-94	282	same_name	same_protein	
+PhaMiChr04Cg109820	named	alternative NAD(P)H-ubiquinone oxidoreductase C1, chloroplastic/mitochondrial-like isoform X1	Q8GXR9	Alternative NAD(P)H-ubiquinone oxidoreductase C1, chloroplastic/mitochondrial	Arabidopsis thaliana	65.2	51.8	85.0	1.67e-197	577	same_name	same_protein	
+PhaMiChr04Cg110620	named	cyclic nucleotide-gated ion channel 17-like	Q8L7Z0	Cyclic nucleotide-gated ion channel 17	Arabidopsis thaliana	59.5	91.0	90.7	3.40e-273	770	same_name	same_protein	
+PhaMiChr04Cg112800	named	carboxypeptidase SOL1 isoform X2	Q9M9H7	Carboxypeptidase SOL1	Arabidopsis thaliana	62.3	83.1	82.3	5.28e-199	565	same_name	same_protein	
+PhaMiChr04Cg116120	named	probable lipoxygenase 8, chloroplastic	Q84YK8	Probable lipoxygenase 8, chloroplastic	Oryza sativa subsp. japonica	79.4	99.5	90.1	0.0	1363	same_name	same_protein	
+PhaMiChr04Cg121340	named	betaine aldehyde dehydrogenase 2	C0P9J6	Aminoaldehyde dehydrogenase 1a	Zea mays	88.9	100.0	100.0	0.0	932	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr04Cg122660	named	glutamyl-tRNA reductase-binding protein, chloroplastic	Q9LU39	Glutamyl-tRNA reductase-binding protein, chloroplastic	Arabidopsis thaliana	53.0	81.4	79.2	1.18e-85	263	same_name	same_protein	
+PhaMiChr04Cg122770	named	zinc finger protein CO3-like	Q9FHH8	Zinc finger protein CONSTANS-LIKE 5	Arabidopsis thaliana	43.5	42.6	29.0	1.52e-12	69.7	weak_hit	not_testable	
+PhaMiChr04Cg123280	named	O-methyltransferase MdmC-like	Q9XGP7	Tricin synthase 1	Oryza sativa subsp. japonica	44.5	71.3	90.9	2.70e-48	164	different_name	same_family	O-methyltransferase MdmC-like vs tricin synthase 1 (an O-methyltransferase)
+PhaMiChr04Cg125620	named	lysine histidine transporter 1	Q9SR44	Lysine histidine transporter-like 2	Arabidopsis thaliana	76.0	98.7	99.8	1.82e-249	689	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr04Cg134530	named	protein OS-9 homolog	Q67WM9	Protein OS-9 homolog	Oryza sativa subsp. japonica	81.6	100.0	100.0	1.98e-172	481	same_name	same_protein	
+PhaMiChr05Cg136750	named	putative 12-oxophytodienoate reductase 5	Q69TI0	Putative 12-oxophytodienoate reductase 5	Oryza sativa subsp. japonica	74.7	98.6	95.2	4.75e-197	550	same_name	same_protein	
+PhaMiChr05Cg139380	named	probable protein phosphatase 2C 47	Q6AUQ4	Probable protein phosphatase 2C 47	Oryza sativa subsp. japonica	82.6	100.0	100.0	6.94e-225	622	same_name	same_protein	
+PhaMiChr05Cg140700	named	beta-D-xylosidase 4-like	A5JTQ3	Beta-xylosidase/alpha-L-arabinofuranosidase 2	Medicago sativa subsp. varia	58.6	98.5	17.1	1.02e-45	160	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr05Cg140930	named	transmembrane 9 superfamily member 11-like	Q9FYQ8	Transmembrane 9 superfamily member 11	Arabidopsis thaliana	60.4	98.1	98.8	8.12e-273	766	same_name	same_protein	
+PhaMiChr05Cg142330	named	protein CHUP1, chloroplastic-like	Q9LI74	Protein CHUP1, chloroplastic	Arabidopsis thaliana	40.6	55.6	34.7	3.54e-51	194	same_name	same_protein	
+PhaMiChr05Cg143260	named	transcription factor MTB1-like	A0A3Q7ELQ2	Transcription factor MTB1	Solanum lycopersicum	45.6	96.8	95.3	5.32e-152	453	same_name	same_protein	
+PhaMiChr05Cg144000	named	heavy metal-associated isoprenylated plant protein 6-like	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Cg145720	named	probable pectate lyase 5	Q9SCP2	Probable pectate lyase 12	Arabidopsis thaliana	67.7	80.5	79.9	1.19e-200	568	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr05Cg151150	named	ERBB-3 BINDING PROTEIN 1-like	M1CZC0	ERBB-3 BINDING PROTEIN 1	Solanum tuberosum	83.0	97.7	99.7	3.09e-225	623	same_name	same_protein	
+PhaMiChr05Cg157690	named	nuclear pore complex protein NUP35 isoform X1	O04326	Nuclear pore complex protein NUP35	Arabidopsis thaliana	34.1	97.0	99.4	1.20e-37	140	same_name	same_protein	
+PhaMiChr05Cg162070	named	cytokinin riboside 5'-monophosphate phosphoribohydrolase LOG	Q0DFG8	Probable cytokinin riboside 5'-monophosphate phosphoribohydrolase LOGL8	Oryza sativa subsp. japonica	90.3	81.6	81.2	1.36e-136	388	same_name	same_protein	
+PhaMiChr06Cg168500	named	conserved oligomeric Golgi complex subunit 8-like	Q84K25	Conserved oligomeric Golgi complex subunit 8	Arabidopsis thaliana	71.0	83.7	90.9	1.46e-275	767	same_name	same_protein	
+PhaMiChr06Cg168660	named	protein CTR9 homolog isoform X1	B5X0I6	Protein CTR9 homolog	Arabidopsis thaliana	62.0	89.1	86.1	0.0	1118	same_name	same_protein	
+PhaMiChr06Cg169770	named	beta-galactosidase 15-like	Q0INM3	Beta-galactosidase 15	Oryza sativa subsp. japonica	77.3	90.6	17.7	9.82e-82	262	same_name	same_protein	
+PhaMiChr06Cg170470	named	protein SMAX1-like	Q6Z517	Protein SMAX1-like	Oryza sativa subsp. japonica	76.0	100.0	100.0	0.0	1395	same_name	same_protein	
+PhaMiChr06Cg176650	named	3-ketoacyl-CoA synthase 6-like	Q9XF43	3-ketoacyl-CoA synthase 6	Arabidopsis thaliana	49.4	86.0	82.3	3.44e-135	402	same_name	same_protein	
+PhaMiChr06Cg176690	named	delta(8)-fatty-acid desaturase 2	Q3EBF7	Delta(8)-fatty-acid desaturase 2	Arabidopsis thaliana	56.0	94.2	98.4	8.68e-189	536	same_name	same_protein	
+PhaMiChr06Cg178580	named	ribosome production factor 2 homolog	Q9AWM9	Ribosome production factor 2 homolog	Oryza sativa subsp. japonica	85.8	100.0	99.7	1.15e-191	531	same_name	same_protein	
+PhaMiChr06Cg186040	named	LOW QUALITY PROTEIN: zinc finger protein 346-like	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Cg187280	named	large proline-rich protein BAG6 isoform X1	D5LXJ0	Ubiquitin-like domain-containing protein CIP73	Lotus japonicus	35.2	37.7	55.4	9.26e-37	152	weak_hit	not_testable	
+PhaMiChr07Cg187960	named	transcription termination factor MTERF8, chloroplastic-like	Q9M219	Transcription termination factor MTEF18, mitochondrial	Arabidopsis thaliana	23.0	74.1	49.8	1.44e-06	53.9	weak_hit	not_testable	
+PhaMiChr07Cg188780	named	choline/ethanolaminephosphotransferase 1	O82567	Choline/ethanolaminephosphotransferase 1	Arabidopsis thaliana	74.0	100.0	100.0	6.66e-224	619	same_name	same_protein	
+PhaMiChr07Cg190230	named	calnexin homolog	Q39817	Calnexin homolog	Glycine max	77.7	90.3	87.5	1.16e-180	522	same_name	same_protein	
+PhaMiChr07Cg191160	named	eukaryotic translation initiation factor 5-like	P55876	Eukaryotic translation initiation factor 5	Zea mays	69.1	100.0	99.1	3.74e-155	450	same_name	same_protein	
+PhaMiChr07Cg194120	named	MLO-like protein 13	O49621	MLO-like protein 1	Arabidopsis thaliana	51.1	81.8	87.5	4.36e-145	429	same_name	same_family	MLO-like protein 13 vs 1 (auto 'same' was a substring artefact)
+PhaMiChr07Cg194760	named	early nodulin-93-like	Q02921	Early nodulin-93	Glycine max	52.0	77.3	71.4	4.62e-20	80.5	same_name	same_protein	
+PhaMiChr07Cg195020	named	aminopeptidase M1-A	Q6Z6L4	Aminopeptidase M1-A	Oryza sativa subsp. japonica	86.2	99.9	99.8	0.0	1521	same_name	same_protein	
+PhaMiChr07Cg195830	named	peroxisome biogenesis protein 7	Q9XF57	Peroxisomal targeting signal type 2 receptor	Arabidopsis thaliana	72.1	78.4	78.2	8.65e-56	186	different_name	same_protein	peroxisome biogenesis protein 7 (PEX7) = peroxisomal targeting signal type 2 receptor
+PhaMiChr07Cg196070	named	vacuolar protein sorting-associated protein 29	Q9STT2	Vacuolar protein sorting-associated protein 29	Arabidopsis thaliana	89.2	98.4	97.4	2.87e-123	348	same_name	same_protein	
+PhaMiChr07Cg198570	named	phosphopantothenate--cysteine ligase 1	Q69S81	Phosphopantothenate--cysteine ligase 1	Oryza sativa subsp. japonica	83.2	97.5	98.1	6.02e-179	500	same_name	same_protein	
+PhaMiChr07Cg199770	named	vesicle transport protein GOT1-like isoform X1	Q6NMM1	Vesicle transport protein GOT1	Arabidopsis thaliana	50.4	90.3	86.4	4.74e-39	131	same_name	same_protein	
+PhaMiChr07Cg202410	named	histone acetyltransferase MCC1 isoform X1	Q9M8T9	Histone acetyltransferase MCC1	Arabidopsis thaliana	50.0	91.1	93.1	3.07e-79	243	same_name	same_protein	
+PhaMiChr07Cg203350	named	probable phospholipid hydroperoxide glutathione peroxidase	O48646	Probable phospholipid hydroperoxide glutathione peroxidase 6, mitochondrial	Arabidopsis thaliana	86.0	69.8	70.7	5.46e-99	290	same_name	same_protein	
+PhaMiChr07Cg203430	named	probable trehalose-phosphate phosphatase 1 isoform X1	Q75WV3	Probable trehalose-phosphate phosphatase 1	Oryza sativa subsp. japonica	85.5	100.0	100.0	7.46e-226	623	same_name	same_protein	
+PhaMiChr07Cg204340	named	probable amino acid permease 7	Q9FF99	Probable amino acid permease 7	Arabidopsis thaliana	53.9	92.6	94.2	1.71e-164	475	same_name	same_protein	
+PhaMiChr07Cg206410	named	ethylene-responsive transcription factor ERF109-like	Q7G1L2	Ethylene-responsive transcription factor RAP2-6	Arabidopsis thaliana	79.3	24.0	30.2	4.36e-25	100	weak_hit	not_testable	
+PhaMiChr07Cg206520	named	G-type lectin S-receptor-like serine/threonine-protein kinase At5g35370	O65238	G-type lectin S-receptor-like serine/threonine-protein kinase At5g35370	Arabidopsis thaliana	42.2	96.8	96.9	1.62e-209	621	same_name	same_protein	
+PhaMiChr01Bg211570	named	rhodanese-like domain-containing protein 8, chloroplastic isoform X1	F4I933	Rhodanese-like domain-containing protein 8, chloroplastic	Arabidopsis thaliana	61.0	84.5	81.0	2.51e-164	472	same_name	same_protein	
+PhaMiChr01Bg212840	named	arginine decarboxylase isoform X2	P21885	Arginine decarboxylase	Bacillus subtilis (strain 168)	37.7	82.6	97.1	3.30e-104	326	same_name	same_protein	
+PhaMiChr01Bg214180	named	flap endonuclease 1-B	B8AMS4	Flap endonuclease 1-B	Oryza sativa subsp. indica	79.8	97.6	97.8	2.09e-227	630	same_name	same_protein	
+PhaMiChr01Bg216090	named	KH domain-containing protein SPIN1	Q75GR5	KH domain-containing protein SPIN1	Oryza sativa subsp. japonica	93.3	100.0	100.0	6.86e-188	519	same_name	same_protein	
+PhaMiChr01Bg217610	named	vegetative cell wall protein gp1-like	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Bg217700	named	PITH domain-containing protein At3g04780	Q9SQZ9	PITH domain-containing protein At3g04780	Arabidopsis thaliana	73.3	88.7	97.2	7.42e-90	263	same_name	same_protein	
+PhaMiChr01Bg219090	named	5'-nucleotidase domain-containing protein 4-like	Q3V1L4	Cytosolic purine 5'-nucleotidase	Mus musculus	35.5	85.1	81.6	2.99e-71	241	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr01Bg220150	named	UDP-glycosyltransferase 83A1-like	Q9SGA8	UDP-glycosyltransferase 83A1	Arabidopsis thaliana	40.4	89.8	89.4	4.57e-104	321	same_name	same_protein	
+PhaMiChr01Bg220770	named	protein NDH-DEPENDENT CYCLIC ELECTRON FLOW 5-like	Q9C503	Protein NDH-DEPENDENT CYCLIC ELECTRON FLOW 5	Arabidopsis thaliana	38.5	87.8	88.4	1.34e-67	221	same_name	same_protein	
+PhaMiChr01Bg221740	named	receptor-like protein 3	Q9SHI3	Receptor-like protein 2	Arabidopsis thaliana	37.8	98.8	10.6	3.14e-08	52.0	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr01Bg223200	named	trifunctional UDP-glucose 4,6-dehydratase/UDP-4-keto-6-deoxy-D-glucose 3,5-epimerase/UDP-4-keto-L-rhamnose-reductase RHM1	Q9SYM5	Trifunctional UDP-glucose 4,6-dehydratase/UDP-4-keto-6-deoxy-D-glucose 3,5-epimerase/UDP-4-keto-L-rhamnose-reductase RHM1	Arabidopsis thaliana	81.7	98.8	99.4	0.0	1128	same_name	same_protein	
+PhaMiChr01Bg233110	named	OBERON-like protein	Q84N38	OBERON-like protein	Nicotiana benthamiana	54.8	95.0	100.0	1.39e-202	580	same_name	same_protein	
+PhaMiChr01Bg233720	named	probable helicase DDB_G0274399	Q86AS0	Probable helicase DDB_G0274399	Dictyostelium discoideum	28.7	71.0	82.7	4.68e-75	272	weak_hit	not_testable	
+PhaMiChr01Bg234920	named	replication factor C subunit 1	Q2R2B4	Replication factor C subunit 1	Oryza sativa subsp. japonica	78.7	100.0	100.0	0.0	1414	same_name	same_protein	
+PhaMiChr01Bg235300	named	transport inhibitor response 1-like protein Os11g0515500	Q2R3K5	Transport inhibitor response 1-like protein Os11g0515500	Oryza sativa subsp. japonica	72.8	99.8	99.8	1.14e-300	829	same_name	same_protein	
+PhaMiChr01Bg235460	named	UDP-arabinopyranose mutase 1	Q8H8T0	UDP-arabinopyranose mutase 1	Oryza sativa subsp. japonica	93.5	99.5	99.7	2.30e-268	730	same_name	same_protein	
+PhaMiChr01Bg237010	named	diacylglycerol kinase 1	Q39017	Diacylglycerol kinase 1	Arabidopsis thaliana	63.5	93.1	95.5	0.0	889	same_name	same_protein	
+PhaMiChr01Bg237130	named	glutathione S-transferase 4	P46420	Glutathione S-transferase 4	Zea mays	64.2	95.5	95.1	9.38e-97	284	same_name	same_protein	
+PhaMiChr01Bg237800	named	1-phosphatidylinositol-3-phosphate 5-kinase FAB1B-like isoform X2	Q9LUM0	1-phosphatidylinositol-3-phosphate 5-kinase FAB1B	Arabidopsis thaliana	50.9	99.3	99.4	0.0	1644	same_name	same_protein	
+PhaMiChr01Bg239660	named	probable E3 ubiquitin-protein ligase RHC1A	O22197	Probable E3 ubiquitin-protein ligase RHC1A	Arabidopsis thaliana	48.0	83.3	74.1	3.04e-74	233	same_name	same_protein	
+PhaMiChr01Bg243950	named	E3 ubiquitin-protein ligase SDIR1	Q9M2S6	E3 ubiquitin-protein ligase SDIR1	Arabidopsis thaliana	66.4	100.0	100.0	8.60e-120	347	same_name	same_protein	
+PhaMiChr01Bg246390	named	GTP-binding protein At2g22870	O81004	GTP-binding protein At2g22870	Arabidopsis thaliana	73.7	77.1	78.3	3.59e-129	372	same_name	same_protein	
+PhaMiChr01Bg246460	named	probable E3 ubiquitin-protein ligase ARI2	Q84RR2	Probable E3 ubiquitin-protein ligase ARI2	Arabidopsis thaliana	63.1	90.2	92.7	1.78e-256	720	same_name	same_protein	
+PhaMiChr01Bg246620	named	alpha,alpha-trehalose-phosphate synthase [UDP-forming] 6-like	Q94AH8	Alpha,alpha-trehalose-phosphate synthase [UDP-forming] 6	Arabidopsis thaliana	68.5	97.6	99.7	0.0	1224	same_name	same_protein	
+PhaMiChr01Bg246850	named	tubulin alpha-2 chain	O22348	Tubulin alpha-2 chain	Eleusine indica	96.0	99.1	99.6	0.0	865	same_name	same_protein	
+PhaMiChr01Bg246890	named	sugar transport protein MST4	Q10PW9	Sugar transport protein MST4	Oryza sativa subsp. japonica	91.3	99.4	99.4	0.0	917	same_name	same_protein	
+PhaMiChr02Bg256520	named	dirigent protein 22	Q9FIG7	Dirigent protein 2	Arabidopsis thaliana	40.0	53.5	49.7	3.48e-08	53.9	same_name	same_family	dirigent protein 22 vs 2 (auto 'same' was a substring artefact)
+PhaMiChr02Bg259720	named	nuclear pore complex protein NUP214-like	F4I1T7	Nuclear pore complex protein NUP214	Arabidopsis thaliana	35.9	57.8	56.4	1.99e-138	477	same_name	same_protein	
+PhaMiChr02Bg260020	named	cell division control protein 48 homolog C	Q9SS94	Cell division control protein 48 homolog C	Arabidopsis thaliana	56.7	78.8	69.8	1.71e-209	613	same_name	same_protein	
+PhaMiChr02Bg264310	named	elongation factor 1-delta 1	Q40680	Elongation factor 1-delta 1	Oryza sativa subsp. japonica	80.9	100.0	100.0	6.10e-96	282	same_name	same_protein	
+PhaMiChr02Bg272470	named	3-oxo-5-alpha-steroid 4-dehydrogenase 1-like	Q28891	3-oxo-5-alpha-steroid 4-dehydrogenase 1	Macaca fascicularis	40.2	62.9	65.8	2.42e-22	96.3	same_name	same_protein	
+PhaMiChr02Bg276150	named	U6 snRNA-associated Sm-like protein LSm6	O22823	Sm-like protein LSM36B	Arabidopsis thaliana	88.6	81.4	86.8	1.46e-46	147	different_name	same_family	LSm6 vs Sm-like LSM36B: Sm-like (LSm) family
+PhaMiChr02Bg278830	named	probable lipoxygenase 6 isoform X2	Q7XV13	Putative lipoxygenase 5	Oryza sativa subsp. japonica	81.5	95.7	97.0	0.0	1506	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr02Bg279500	named	DNA damage-repair/toleration protein DRT100	Q00874	DNA damage-repair/toleration protein DRT100	Arabidopsis thaliana	39.6	48.3	23.9	4.26e-10	60.8	weak_hit	not_testable	
+PhaMiChr02Bg286880	named	transcription factor bHLH94-like	Q9C7T4	Transcription factor bHLH96	Arabidopsis thaliana	47.5	74.6	64.4	1.80e-54	183	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr02Bg287040	named	sec-independent protein translocase protein TATC, chloroplastic	Q9AVE6	Sec-independent protein translocase protein TATC, chloroplastic	Oryza sativa subsp. japonica	80.9	100.0	100.0	9.25e-191	532	same_name	same_protein	
+PhaMiChr02Bg292110	named	zinc finger CCCH domain-containing protein 30	Q7XM16	Zinc finger CCCH domain-containing protein 30	Oryza sativa subsp. japonica	57.1	100.0	99.8	1.02e-179	516	same_name	same_protein	
+PhaMiChr03Bg297820	named	glyceraldehyde-3-phosphate dehydrogenase 1, cytosolic-like	P08735	Glyceraldehyde-3-phosphate dehydrogenase 1, cytosolic	Zea mays	42.5	52.0	97.6	7.98e-69	228	same_name	same_protein	
+PhaMiChr03Bg299190	named	protein Hook homolog 3 isoform X1	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Bg300320	named	reticulon-like protein B12	Q9M392	Reticulon-like protein B12	Arabidopsis thaliana	38.8	74.1	71.4	4.02e-19	84.3	same_name	same_protein	
+PhaMiChr03Bg301070	named	FACT complex subunit SSRP1-A-like	Q9LGR0	FACT complex subunit SSRP1-A	Oryza sativa subsp. japonica	78.9	97.1	97.8	0.0	892	same_name	same_protein	
+PhaMiChr03Bg301140	named	pentatricopeptide repeat-containing protein At2g37230	Q9ZUU3	Large ribosomal subunit protein mL102 (rPPR5)	Arabidopsis thaliana	51.4	79.3	79.7	6.08e-78	269	different_name	same_family	PPR At2g37230 vs rPPR5: pentatricopeptide repeat family
+PhaMiChr03Bg304380	named	PREDICTED: eukaryotic translation initiation factor 6-2	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Bg313750	named	L10-interacting MYB domain-containing protein isoform X2	Q9FFJ8	L10-interacting MYB domain-containing protein	Arabidopsis thaliana	32.0	52.7	28.3	6.16e-14	73.9	same_name	same_protein	
+PhaMiChr03Bg314550	named	mitochondrial metalloendopeptidase OMA1-like	Q9FLI5	Mitochondrial metalloendopeptidase OMA1	Arabidopsis thaliana	29.7	87.5	69.3	2.22e-37	142	weak_hit	not_testable	
+PhaMiChr03Bg317660	named	coatomer subunit zeta-3	Q9MAX5	Coatomer subunit zeta-1	Oryza sativa subsp. japonica	81.8	99.4	99.4	1.65e-98	285	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr03Bg319880	named	protein CHLOROPLAST ENHANCING STRESS TOLERANCE, chloroplastic-like	Q5VQK9	Protein CHLOROPLAST ENHANCING STRESS TOLERANCE, chloroplastic	Oryza sativa subsp. japonica	63.6	100.0	100.0	4.59e-108	317	same_name	same_protein	
+PhaMiChr03Bg320170	named	sulfite exporter TauE/SafE family protein 5-like	F4JIP9	Sulfite exporter TauE/SafE family protein 5	Arabidopsis thaliana	45.2	91.8	92.9	1.56e-125	375	same_name	same_protein	
+PhaMiChr03Bg321060	named	coenzyme Q-binding protein COQ10 homolog, mitochondrial	Q6DFA6	Coenzyme Q-binding protein COQ10 homolog A, mitochondrial	Xenopus laevis	40.2	70.2	70.0	1.07e-36	132	same_name	same_protein	
+PhaMiChr03Bg322550	named	NAC domain-containing protein 90	Q9FMR3	NAC domain-containing protein 90	Arabidopsis thaliana	56.1	75.7	73.6	2.92e-68	213	same_name	same_protein	
+PhaMiChr03Bg327040	named	probable esterase PIR7A	A2WYS8	Probable esterase PIR7A	Oryza sativa subsp. indica	57.8	97.4	99.2	6.10e-92	275	same_name	same_protein	
+PhaMiChr03Bg329740	named	E3 ubiquitin-protein ligase ORTHRUS 2-like	Q8VYZ0	E3 ubiquitin-protein ligase ORTHRUS 2	Arabidopsis thaliana	67.0	74.0	92.1	1.27e-273	772	same_name	same_protein	
+PhaMiChr03Bg330330	named	gibberellin 2-beta-dioxygenase 8-like	O49561	Gibberellin 2-beta-dioxygenase 8	Arabidopsis thaliana	36.4	93.7	88.8	1.96e-43	155	same_name	same_protein	
+PhaMiChr04Bg334450	named	serine/arginine-rich splicing factor RSZ21A isoform X2	Q6K4N0	Serine/arginine-rich splicing factor RSZ21	Oryza sativa subsp. japonica	81.4	100.0	100.0	5.11e-87	256	same_name	same_protein	
+PhaMiChr04Bg335260	named	kelch domain-containing protein 3	Q10AZ7	Protein GLUTELIN PRECURSOR ACCUMULATION 3	Oryza sativa subsp. japonica	85.7	61.5	11.2	2.26e-25	100	different_name	same_family	kelch domain protein 3 vs GPA3 (a kelch-repeat protein)
+PhaMiChr04Bg335650	named	kinesin-like protein KIN-14L	B9FS74	Kinesin-like protein KIN-14L	Oryza sativa subsp. japonica	85.0	99.0	99.5	0.0	2003	same_name	same_protein	
+PhaMiChr04Bg335780	named	O-fucosyltransferase 7 isoform X1	B7ZWR7	O-fucosyltransferase 7	Arabidopsis thaliana	67.1	80.5	75.2	3.68e-207	590	same_name	same_protein	
+PhaMiChr04Bg336970	named	protein CREG1-like	Q5ZJ73	Protein CREG1	Gallus gallus	42.6	78.0	87.0	4.12e-37	130	same_name	same_protein	
+PhaMiChr04Bg339540	named	probable receptor-like protein kinase At2g21480	Q9SJT0	Probable receptor-like protein kinase At2g21480	Arabidopsis thaliana	65.8	88.8	86.5	0.0	980	same_name	same_protein	
+PhaMiChr04Bg349200	named	preprotein translocase subunit SECY, chloroplastic-like	Q6ZG25	Preprotein translocase subunit SECY, chloroplastic	Oryza sativa subsp. japonica	89.6	89.9	88.3	2.76e-307	844	same_name	same_protein	
+PhaMiChr04Bg352190	named	organelle RRM domain-containing protein 2, mitochondrial	Q9FIU6	Organelle RRM domain-containing protein 2, mitochondrial	Arabidopsis thaliana	80.2	55.1	55.1	2.60e-45	148	same_name	same_protein	
+PhaMiChr04Bg352530	named	protein LOL4-like	Q84UR0	Protein LOL4	Oryza sativa subsp. japonica	85.3	27.0	23.1	1.92e-12	63.2	weak_hit	not_testable	
+PhaMiChr04Bg354220	named	nicalin	Q5XIA1	BOS complex subunit NCLN	Rattus norvegicus	35.4	91.5	90.4	3.08e-78	259	different_name	same_protein	nicalin = BOS complex subunit NCLN
+PhaMiChr04Bg355530	named	probable WRKY transcription factor 27	O04609	WRKY transcription factor 22	Arabidopsis thaliana	62.4	27.9	33.2	5.11e-33	127	weak_hit	not_testable	
+PhaMiChr04Bg359390	named	probable kinase CHARK	Q2QRN7	Probable kinase CHARK	Oryza sativa subsp. japonica	63.3	46.7	32.3	1.09e-120	384	weak_hit	not_testable	
+PhaMiChr04Bg362970	named	fasciclin-like arabinogalactan protein 3	Q9LZX4	Fasciclin-like arabinogalactan protein 10	Arabidopsis thaliana	40.6	60.0	37.2	2.53e-25	107	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr05Bg370130	named	protein O-glucosyltransferase 1-like	B0X1Q4	O-glucosyltransferase rumi homolog	Culex quinquefasciatus	25.3	66.9	78.9	2.11e-22	102	weak_hit	not_testable	
+PhaMiChr05Bg372180	named	IQ domain-containing protein IQM1-like	Q058N0	IQ domain-containing protein IQM5	Arabidopsis thaliana	56.6	83.2	75.4	2.22e-157	461	different_name	same_family	IQM1 vs IQM5
+PhaMiChr05Bg372210	named	thioredoxin-like 2, chloroplastic	Q5TKD8	Thioredoxin-like 2, chloroplastic	Oryza sativa subsp. japonica	75.7	99.5	99.1	1.84e-105	305	same_name	same_protein	
+PhaMiChr05Bg372380	named	mannosyl-oligosaccharide 1,2-alpha-mannosidase MNS3	Q93Y37	Mannosyl-oligosaccharide 1,2-alpha-mannosidase MNS3	Arabidopsis thaliana	63.7	98.1	99.7	1.04e-282	788	same_name	same_protein	
+PhaMiChr05Bg372760	named	putative ubiquitin-conjugating enzyme E2 38 isoform X2	Q8GY87	Probable ubiquitin-conjugating enzyme E2 26	Arabidopsis thaliana	61.6	49.8	42.4	1.68e-95	301	weak_hit	not_testable	
+PhaMiChr05Bg373180	named	ras-related protein RABC1	O23657	Ras-related protein RABC1	Arabidopsis thaliana	83.5	95.4	97.2	1.29e-120	343	same_name	same_protein	
+PhaMiChr05Bg373660	named	putative zinc transporter At3g08650	Q9C9Z1	Putative zinc transporter At3g08650	Arabidopsis thaliana	66.7	99.0	94.8	9.28e-256	717	same_name	same_protein	
+PhaMiChr05Bg378460	named	COP9 signalosome complex subunit 1-like	P45432	COP9 signalosome complex subunit 1	Arabidopsis thaliana	65.4	99.3	99.1	5.71e-203	570	same_name	same_protein	
+PhaMiChr05Bg380790	named	NADH dehydrogenase [ubiquinone] 1 beta subcomplex subunit 10-B-like	Q94C12	NADH dehydrogenase [ubiquinone] 1 beta subcomplex subunit 10-B	Arabidopsis thaliana	69.9	97.1	97.2	4.39e-53	164	same_name	same_protein	
+PhaMiChr05Bg384020	named	probable receptor-like protein kinase At1g11050 isoform X2	O04086	Probable receptor-like protein kinase At1g11050	Arabidopsis thaliana	49.3	94.9	95.8	2.43e-183	536	same_name	same_protein	
+PhaMiChr05Bg386870	named	probable NOT transcription complex subunit VIP2 isoform X1	Q52JK6	Probable NOT transcription complex subunit VIP2 (Fragment)	Nicotiana benthamiana	59.1	91.0	99.2	1.00e-218	624	same_name	same_protein	
+PhaMiChr06Bg396090	named	zinc finger protein 2-like	Q9FKA9	Protein LATE FLOWERING	Arabidopsis thaliana	44.2	39.8	44.5	3.45e-12	64.3	weak_hit	not_testable	
+PhaMiChr06Bg396580	named	cationic amino acid transporter 1-like	Q84MA5	Cationic amino acid transporter 1	Arabidopsis thaliana	69.3	97.3	96.8	1.66e-272	759	same_name	same_protein	
+PhaMiChr06Bg398690	named	asparagine synthetase domain-containing protein 1-like	Q4R5D4	Asparagine synthetase domain-containing protein 1	Macaca fascicularis	34.3	55.6	87.7	1.57e-86	295	same_name	same_protein	
+PhaMiChr06Bg400460	named	acyl carrier protein 1, chloroplastic	P02902	Acyl carrier protein 1, chloroplastic	Hordeum vulgare	87.2	100.0	100.0	5.44e-79	233	same_name	same_protein	
+PhaMiChr06Bg400730	named	pentatricopeptide repeat-containing protein At4g26680, mitochondrial-like	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Bg405390	named	cyclin-dependent kinase B1-1	Q8L4P8	Cyclin-dependent kinase B1-1	Oryza sativa subsp. japonica	89.1	100.0	100.0	4.14e-198	547	same_name	same_protein	
+PhaMiChr06Bg405880	named	protein DOUBLE-STRAND BREAK FORMATION-like	Q8RX33	Protein DOUBLE-STRAND BREAK FORMATION	Arabidopsis thaliana	45.4	55.5	60.1	2.69e-26	105	same_name	same_protein	
+PhaMiChr06Bg408520	named	cytochrome P450 76M5-like	Q6YTF5	Cytochrome P450 76M5	Oryza sativa subsp. japonica	49.3	98.0	98.4	6.39e-163	474	same_name	same_protein	
+PhaMiChr06Bg408840	named	protein TPX2	Q5XVC4	Microtubule-destabilizing protein 60	Arabidopsis thaliana	44.1	44.9	19.1	3.09e-16	79.3	weak_hit	not_testable	
+PhaMiChr06Bg412760	named	gamma-tubulin complex component 3	Q9FG37	Gamma-tubulin complex component 3	Arabidopsis thaliana	64.9	99.6	99.3	0.0	1051	same_name	same_protein	
+PhaMiChr06Bg413580	named	probable carboxylesterase 12	Q9SMN0	Probable carboxylesterase 12	Arabidopsis thaliana	43.0	98.1	98.5	1.12e-79	248	same_name	same_protein	
+PhaMiChr06Bg417640	named	mediator of RNA polymerase II transcription subunit 10b	F4HPA7	Mediator of RNA polymerase II transcription subunit 10b	Arabidopsis thaliana	75.6	81.3	82.5	1.29e-76	230	same_name	same_protein	
+PhaMiChr06Bg417900	named	protein ODORANT1-like	Q50EX6	MYB-like transcription factor ODO1	Petunia hybrida	52.1	95.0	91.2	3.94e-86	262	different_name	same_protein	ODORANT1 = MYB transcription factor ODO1
+PhaMiChr06Bg419840	named	cytochrome b561, DM13 and DOMON domain-containing protein At5g54830-like	Q9FFU6	Cytochrome b561, DM13 and DOMON domain-containing protein At5g54830	Arabidopsis thaliana	57.6	96.9	97.0	0.0	1014	same_name	same_protein	
+PhaMiChr07Bg428630	named	protein GLUTAMINE DUMPER 4-like	Q3E965	Protein GLUTAMINE DUMPER 5	Arabidopsis thaliana	42.4	55.9	59.5	1.26e-09	56.2	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr07Bg429110	named	TBCC domain-containing protein 1 isoform X1	Q9NVR7	TBCC domain-containing protein 1	Homo sapiens	26.5	79.3	76.7	2.76e-29	125	weak_hit	not_testable	
+PhaMiChr07Bg431540	named	U4/U6.U5 small nuclear ribonucleoprotein 27 kDa protein-like	Q8K194	U4/U6.U5 small nuclear ribonucleoprotein 27 kDa protein	Mus musculus	59.3	26.5	34.2	2.77e-10	59.7	weak_hit	not_testable	
+PhaMiChr07Bg436160	named	elongation factor Tu, chloroplastic-like	Q43467	Elongation factor Tu, chloroplastic	Glycine max	84.3	88.1	86.2	2.15e-258	714	same_name	same_protein	
+PhaMiChr07Bg440750	named	origin of replication complex subunit 3-like	Q0IY07	Origin of replication complex subunit 3	Oryza sativa subsp. japonica	75.6	99.9	99.9	0.0	1068	same_name	same_protein	
+PhaMiChr07Bg441860	named	calcium sensing receptor, chloroplastic-like	B6TVL4	Calcium sensing receptor, chloroplastic	Zea mays	69.5	99.5	99.2	2.17e-161	461	same_name	same_protein	
+PhaMiChr07Bg446020	named	ATPase 2, plasma membrane-type-like	Q9M2A0	ATPase 8, plasma membrane-type	Arabidopsis thaliana	82.2	99.6	99.5	0.0	1528	shared_keyword	same_family	same family, different member (checked by hand)
+PhaMiChr07Bg448090	named	proliferating cell nuclear antigen-like	P17070	DNA sliding clamp PCNA	Oryza sativa subsp. japonica	97.3	100.0	100.0	3.41e-179	496	different_name	same_protein	proliferating cell nuclear antigen = DNA sliding clamp PCNA
+PhaMiChr07Bg448100	named	auxin-responsive protein IAA9-like	Q6K846	Auxin-responsive protein IAA9	Oryza sativa subsp. japonica	58.0	99.4	99.5	8.41e-38	131	same_name	same_protein	
+PhaMiChr01Cg001650	hypothetical	uncharacterized protein At4g15970	P0C042	Uncharacterized protein At4g15970	Arabidopsis thaliana	39.6	72.3	77.1	2.18e-69	226	same_name	same_protein	
+PhaMiChr01Cg010540	hypothetical	uncharacterized protein LOC120967960 isoform X1	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg037940	hypothetical	uncharacterized protein LOC109756781	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg038070	hypothetical	uncharacterized protein LOC119304179	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg042200	hypothetical	uncharacterized protein LOC102703961	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg042280	hypothetical	uncharacterized protein LOC119357007 isoform X2	O53732	Tuberculostearic acid methyltransferase UfaA1	Mycobacterium tuberculosis (strain ATCC 25618 / H37Rv)	36.4	40.9	80.8	8.72e-58	207	weak_hit	not_testable	
+PhaMiChr02Cg043680	hypothetical	uncharacterized protein LOC8084970	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg043720	hypothetical	uncharacterized protein LOC101775221	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg045240	hypothetical	uncharacterized protein LOC119309406	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg051060	hypothetical	uncharacterized protein LOC100835041	Q9C7G6	GCN5-related N-acetyltransferase 10, chloroplastic	Arabidopsis thaliana	58.0	69.3	78.9	3.58e-73	228	different_name	named_in_swissprot	pipeline says uncharacterized; strong Swiss-Prot hit has a real name
+PhaMiChr02Cg051560	hypothetical	uncharacterized protein LOC120974383	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg057010	hypothetical	uncharacterized protein LOC109783290	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg060180	hypothetical	uncharacterized protein LOC109745406	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg070510	hypothetical	uncharacterized protein LOC120675056	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Cg074360	hypothetical	uncharacterized protein LOC109777513	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg118660	hypothetical	uncharacterized protein LOC100843080 isoform X1	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg120940	hypothetical	uncharacterized protein LOC100836780	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg126490	hypothetical	uncharacterized protein LOC119340217	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg127800	hypothetical	uncharacterized protein LOC119328026 isoform X1	A3AWH5	Myb family transcription factor MOF1	Oryza sativa subsp. japonica	57.6	16.4	27.8	3.28e-22	100	weak_hit	not_testable	
+PhaMiChr05Cg141510	hypothetical	uncharacterized protein LOC119303644	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Cg144790	hypothetical	uncharacterized ATP-dependent helicase C29A10.10c-like	O94387	Uncharacterized ATP-dependent helicase C29A10.10c	Schizosaccharomyces pombe (strain 972 / ATCC 24843)	31.0	61.7	37.1	7.13e-77	285	same_name	same_protein	
+PhaMiChr05Cg162570	hypothetical	uncharacterized protein LOC119349875 isoform X2	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Cg165020	hypothetical	uncharacterized protein LOC100821645	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Cg178520	hypothetical	uncharacterized protein LOC101763820	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Cg179230	hypothetical	uncharacterized protein LOC100838037 isoform X2	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Cg200380	hypothetical	uncharacterized protein LOC106866308	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Bg214430	hypothetical	uncharacterized protein LOC109752988 isoform X1	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Bg223190	hypothetical	uncharacterized protein LOC109748503	Q9LYE7	BIIDXI-like protein At5g11420	Arabidopsis thaliana	45.0	97.6	80.1	1.10e-75	238	different_name	named_in_swissprot	pipeline says uncharacterized; strong Swiss-Prot hit has a real name
+PhaMiChr01Bg235070	hypothetical	uncharacterized protein LOC119326820	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg284590	hypothetical	uncharacterized protein LOC106865993	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg293500	hypothetical	uncharacterized protein LOC109745255	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Bg299870	hypothetical	uncharacterized protein LOC100838884	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Bg303930	hypothetical	uncharacterized protein LOC119300739	E1BP74	Meiosis regulator and mRNA stability factor 1	Bos taurus	30.5	23.9	7.1	5.87e-06	53.1	weak_hit	not_testable	
+PhaMiChr03Bg315610	hypothetical	uncharacterized protein LOC109745317	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg331660	hypothetical	uncharacterized protein LOC119289727	P0DO07	Disease resistance protein Pik-2	Oryza sativa subsp. japonica	27.6	60.0	35.4	7.23e-11	68.9	weak_hit	not_testable	
+PhaMiChr04Bg341060	hypothetical	uncharacterized protein LOC119339940	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg356620	hypothetical	uncharacterized protein LOC119335443	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg360130	hypothetical	uncharacterized protein LOC112270039	P03360	Gag-Pol polyprotein (Fragment)	Avian reticuloendotheliosis virus	28.9	63.1	26.3	1.13e-21	102	weak_hit	not_testable	
+PhaMiChr04Bg363250	hypothetical	uncharacterized protein LOC100843725	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg363730	hypothetical	uncharacterized protein LOC109764766	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Bg375770	hypothetical	uncharacterized protein LOC112272038	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Bg379380	hypothetical	uncharacterized protein LOC119303525	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Bg396540	hypothetical	uncharacterized protein LOC119309019	Q9S9Q9	BTB/POZ domain-containing protein At1g30440	Arabidopsis thaliana	61.0	99.4	99.2	3.02e-266	748	different_name	named_in_swissprot	pipeline says uncharacterized; strong Swiss-Prot hit has a real name
+PhaMiChr06Bg402740	hypothetical	uncharacterized protein LOC100842450	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Bg404330	hypothetical	uncharacterized protein LOC119308310	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Bg409730	hypothetical	uncharacterized protein LOC102720354	Q8VZ17	Histone-lysine N-methyltransferase, H3 lysine-9 specific SUVH6	Arabidopsis thaliana	52.8	44.6	67.8	1.16e-170	527	weak_hit	not_testable	
+PhaMiChr06Bg413470	hypothetical	uncharacterized protein LOC119310109	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Bg430480	hypothetical	uncharacterized protein LOC104583208	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Bg433920	hypothetical	uncharacterized protein LOC100842870	Q9FNI1	Protein GL2-INTERACTING REPRESSOR 1	Arabidopsis thaliana	51.5	75.2	77.0	9.34e-23	89.0	different_name	named_in_swissprot	pipeline says uncharacterized; strong Swiss-Prot hit has a real name
+PhaMiChr07Bg443130	hypothetical	uncharacterized protein LOC119320316	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg005550	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg019950	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg034490	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg036440	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Cg037010	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg041430	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg050360	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg055190	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg060700	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Cg062290	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Cg079660	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Cg103780	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg108150	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg122210	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg122940	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg123500	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg130480	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Cg132740	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Cg142260	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Cg145710	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Cg146120	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Cg148360	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Cg149560	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Cg165900	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Cg171170	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Cg176590	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Cg180720	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Cg193160	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Cg196630	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Cg205050	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr07Cg205290	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Bg240370	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr01Bg255220	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg266590	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg268450	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg273480	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg275180	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg278260	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg289350	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr02Bg292730	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Bg302270	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Bg317080	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr03Bg319610	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg341230	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg348690	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg352830	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr04Bg353960	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Bg375160	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr05Bg377140	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	
+PhaMiChr06Bg402440	unknown	Unknown Protein	-	-	-	-	-	-	-	-	no_hit	not_testable	

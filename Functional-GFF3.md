@@ -260,4 +260,4 @@ grep -P '\tgene\t' $G | grep -o 'Dbxref=[^:]*' | sort | uniq -c | sort -rn | hea
 diff <(grep -v '^#' inputs/PhaMi.v3.gff3 | cut -f1,3-8) <(grep -v '^#' $G | cut -f1,3-8) && echo identical
 ```
 
-A spot check that re-extracts random proteins from the genome using only the GFF3, and compares every field with the raw MMseqs2 and InterProScan outputs, is described in [Validation](Validation).
+A validation on 300 random genes is described in [Validation](Validation#validation-of-the-functional-gff3-against-swiss-prot-300-random-genes). It re-extracts the proteins from the genome using only the GFF3, compares every field with the raw MMseqs2 and InterProScan outputs, and compares the names with UniProtKB/Swiss-Prot.

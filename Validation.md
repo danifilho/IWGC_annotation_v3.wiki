@@ -21,29 +21,95 @@ The test runs exposed bugs, all fixed and documented in [Troubleshooting](Troubl
 | Structure inside the functional GFF3 | columns 1 and 3–8 identical to the structural GFF3 (`diff` on every line) |
 | TSV positions | every row has Gene ID, Chromosome, Start, End and Strand, equal to the mRNA line of the structural GFF3 |
 
-### Spot check of the functional GFF3 (5 random genes)
+### Validation of the functional GFF3 against Swiss-Prot (300 random genes)
 
-`spotcheck.sh` (fixed random seed) picks 5 genes with an NCBI RefSeq hit and an InterPro entry. For each gene it:
-1. re-extracts the protein **from the genome using only the functional GFF3** (gffread) and compares it with the protein that was annotated;
-2. compares `Dbxref`, `Note` and `Ontology_term` with the TSV, the raw MMseqs2 best hit and the raw InterProScan output.
+**Question:** does the functional GFF3 match (1) what the pipeline computed and (2) the biology?
 
-Result on the final v3 GFF3: **5/5 proteins identical**, and every field matches its source. The genes were PhaMiChr02Cg048480 (interferon-related developmental regulator), PhaMiChr05Cg147240 (DUF547 protein), PhaMiChr05Cg153610 (NAC domain protein), PhaMiChr01Cg000550 (receptor-like protein EIX2) and PhaMiChr05Cg153650 (MuDR transposase). Their MMseqs2 alignments cover 83–100 % of the protein, at 69–93 % identity.
+This test **replaces** an earlier check that used 5 genes and a remote BLAST against NCBI nr (see [Why the earlier check was replaced](#why-the-earlier-check-was-replaced)).
 
-### Independent BLAST (NCBI nr)
+Everything is in `/mnt/gs21/scratch/dasilvaf/iwgc_pipeline_v3/validation_swissprot/`. One SLURM job (`run_validation.sb`, 16 CPUs) did all the work in **53 s**.
 
-Remote `blastp` (BLAST+ 2.14.1) of the spot-check proteins against NCBI **nr, restricted to Viridiplantae**, e-value ≤ 1e-10, top 5 hits. The NCBI remote queue took 5–8 h per protein. These 5 proteins come from the first spot check, which ran before the database repair; their GFF3 annotation is unchanged in the final version.
+#### Sample
 
-| Gene | Functional GFF3 `Note` (best named hit, identity) | Top nr hits (identity) | Agreement |
-|---|---|---|---|
-| PhaMiChr04Cg125180 | myricetin 3-O-rhamnoside 1,2-glucosyltransferase UGT709G2-like [*Triticum dicoccoides*] (72.8 %) | unnamed protein [*Melica nutans*] (82.9 %); **myricetin 3-O-rhamnoside 1,2-glucosyltransferase UGT709G2** [*Aegilops tauschii*] (73.2 %); 7-deoxyloganetic acid glucosyl transferase-like [*Hordeum vulgare*] (72.7 %) | same protein name and family (UDP-glycosyltransferase) |
-| PhaMiChr01Cg001060 | disease resistance protein Pik-2-like [*T. dicoccoides*] (83.2 %); InterPro: virus X resistance protein-like, coiled-coil domain | unnamed / hypothetical proteins [*T. durum*, *T. aestivum*] (81.4 %); **disease resistance protein RGA5-like** [*Triticum urartu*] (83.6 %) | same class (coiled-coil NLR resistance protein); different homolog names, as usual in this family |
-| PhaMiChr05Bg392020 | ethylene-responsive transcription factor ERF094 [*Aegilops tauschii*]; InterPro: ethylene-responsive transcription factor | hypothetical / uncharacterized proteins of *Festuca glaucescens* and *Lolium* (82.6–85.5 %) | no contradiction; the closest nr hits have no name. The family is supported by InterPro (IPR044808) |
-| PhaMiChr05Bg375680 | uncharacterized protein LOC119333627 [*T. dicoccoides*] (79.1 %); InterPro: AlgH-like | hypothetical / uncharacterized proteins of *Festuca glaucescens*, *Lolium rigidum*, *L. perenne* (86.5–87.5 %, full length) | consistent: uncharacterized in nr too |
-| PhaMiChr05Bg391970 | ras-related protein RABA1f-like [*T. dicoccoides*] (97.2 %) | *(rerunning: the remote search returned no result after 8 h)* | |
+A stratified random sample of the **44,965 genes**, with a fixed seed (`random.Random(42)`, `scripts/sample_genes.py`). The stratum comes from the gene `Note`:
 
-In nr, too, the raw best hit is often an **unnamed** protein ("unnamed protein product"). The pipeline's named-hit rule avoids exactly this ([Functional pipeline §3](Functional-Pipeline#3-mmseqs2--best_hits-homology)).
+| Stratum | Genes in the GFF3 | Sampled |
+|---|---|---|
+| **named**: a real protein name | 33,379 | 200 |
+| **hypothetical**: the name contains *hypothetical / uncharacterized / unnamed / predicted protein / unknown* | 9,914 | 50 |
+| **unknown**: `Note=Unknown Protein` | 1,672 | 50 |
 
-Summary so far:
-- **2/4 completed proteins confirm the name or family.** The UGT709G2 glucosyltransferase has the same name; the disease resistance protein is the same NLR class.
-- **2/4 are consistent but not confirmable by name,** because their closest nr hits (*Festuca*, *Lolium*) are themselves unnamed.
-- **No contradiction** between the functional GFF3 and nr.
+The 1,672 "Unknown Protein" genes are 1,399 with no NCBI hit, plus 273 whose only NCBI hit is an unnamed `AA…-RA` entry. These keep `Dbxref`, see [Functional GFF3](Functional-GFF3).
+
+Each gene is tested on its annotated mRNA, the one in `functional_annotation.tsv`.
+
+#### Part 1: technical consistency (`scripts/check_consistency.py`)
+
+For every sampled gene:
+
+| Check | How | Result |
+|---|---|---|
+| Protein | rebuilt **from the genome using only the functional GFF3** (`gffread -y`) == protein that was annotated (`PhaMi.aa`) | **300/300** |
+| `Dbxref` vs TSV | subject and bitscore == TSV `NCBI Subject` | **300/300** |
+| `Dbxref` vs MMseqs2 | subject and bitscore == raw `PhaMi_ncbi_best_hit.out` (named-hit rule) | **300/300** |
+| `Note` vs TSV | description == TSV `NCBI DESCRIPTION` | **300/300** |
+| `Ontology_term` vs TSV | GO set == TSV `IPRSCAN GO` | **300/300** |
+| InterPro in `Note` | the IPR shown is among the protein's InterProScan IPRs | **300/300** |
+
+**300/300 on all six checks: 0 errors (95 % CI for the error rate: 0–1.3 %).** The GFF3 exactly reflects the pipeline results.
+
+#### Part 2: biological check against Swiss-Prot
+
+- Database: **UniProtKB/Swiss-Prot release 2026_03** (02-Sep-2026). It is **manually curated**, so every entry has a real name.
+- Search: **DIAMOND 2.2.8** (`quay.io/biocontainers/diamond:2.2.8--he361c42_0`) `blastp --more-sensitive -e 1e-5 -k 5`.
+- The Swiss-Prot best hit is an **independent** reference. The pipeline itself never uses Swiss-Prot.
+
+Classification (`scripts/compare_swissprot.py`, then `scripts/manual_review.py`):
+- **not testable**: no hit, or a weak hit (identity < 30 % or query coverage < 50 %, which means only a domain or a distant homolog).
+- **same protein**: same name after removing `-like`, `isoform X…`, `putative/probable`, organelle suffixes, or an accepted synonym (e.g. PCNA = DNA sliding clamp PCNA, PEX7 = PTS2 receptor, S27a = eS31).
+- **same family**: same family, different member or paralog number (e.g. receptor-like protein 3 vs 2, bHLH94 vs bHLH96, ABCG6 vs ABCG16).
+- **different**: different function.
+
+The automatic first pass was **reviewed by hand**, including every non-exact match and the "same" matches made by substring (2 of these were paralog numbers, e.g. dirigent protein 22 vs 2, and were moved to "same family"). Every decision is in [`validation/swissprot_comparison.reviewed.tsv`](https://github.com/danifilho/IWGC_annotation_v3/wiki/validation/swissprot_comparison.reviewed.tsv), with a note for each override.
+
+**Named genes (n = 200):**
+
+| Result | Genes | % of testable (95 % CI) |
+|---|---|---|
+| same protein | 141 | **84.9 %** (78.7–89.6 %) |
+| same family | 25 | 15.1 % |
+| **different** | **0** | **0 %** (0–2.3 %) |
+| not testable (11 no hit, 23 weak hit) | 34 | – |
+
+**So, of the 166 named genes that could be tested, 100 % agree with Swiss-Prot at least at the family level, 85 % with the same protein name, and none disagree.**
+- The 25 "same family" are almost all paralog numbers. The pipeline takes the name of the closest grass homolog in NCBI, and Swiss-Prot has the curated paralog, often from *Arabidopsis* or rice. At the family level this is expected.
+- Among the 23 weak hits, 12 still have the same name, 8 the same family, and 3 are unclear. One of the unclear ones is "mucin-5AC-like": an animal-protein name on a plant protein, most likely from low-complexity sequence.
+
+**Hypothetical genes (n = 50):**
+- 38 have no Swiss-Prot hit and 6 only a weak one. That is consistent with "uncharacterized".
+- 2 hit Swiss-Prot entries that are themselves "Uncharacterized protein At4g15970" and "Uncharacterized ATP-dependent helicase C29A10.10c". Consistent.
+- **4 (8 %, 95 % CI 3–19 %) have a strong, named Swiss-Prot hit:**
+  - GCN5-related N-acetyltransferase 10 (58 % identity, 69 % coverage);
+  - BIIDXI-like protein At5g11420 (45 %, 98 %);
+  - BTB/POZ domain protein At1g30440 (61 %, 99 %);
+  - GL2-INTERACTING REPRESSOR 1 (52 %, 75 %).
+
+  These are **missed names, not wrong names.** The closest NCBI hit is a grass "uncharacterized protein LOC…". The named-hit rule only skips the unnamed `AA…` entries, so it does not try a named hit further down. Extrapolated, roughly 300–1,900 of the 9,914 "uncharacterized" genes could get a name. **Possible improvement:** also treat `uncharacterized/hypothetical protein` hits as unnamed in the named-hit rule, or fall back to UniRef50/Swiss-Prot for the name.
+
+**Unknown genes (n = 50):** 0 Swiss-Prot hits. Consistent: these proteins have no known homolog.
+
+#### Conclusion
+
+- **Technical:** the functional GFF3 reproduces the pipeline outputs exactly (300/300 genes, 6 checks each).
+- **Biological:** no named gene contradicts the curated Swiss-Prot reference (0/166, upper bound 2.3 %). 85 % have the same protein name and the rest the same family.
+- **Weak point:** ~8 % of the "uncharacterized" genes could get a real name (see above). These are missed names, not wrong ones.
+
+#### Why the earlier check was replaced
+
+The first independent check (October 2026) blasted 5 spot-check proteins remotely against NCBI nr (Viridiplantae, top 5 hits). It was replaced because:
+- **5 genes is too few.** Even 5/5 would only say the error rate is below ~50 %.
+- **The 5 were easy cases** (RefSeq hit + InterPro).
+- **Top-5 nr hits are mostly unnamed proteins** of recently sequenced grasses (*Festuca*, *Lolium*), so the test often could not confirm a name. It reached 2 confirmed and 2 "consistent but not confirmable" out of the 4 that finished.
+- **The NCBI remote queue took 5–8 h per protein,** and the 5th did not return after 8 h.
+
+None of the 4 completed proteins contradicted the GFF3. The earlier 5-gene spot check of technical consistency (5/5 identical) is now covered by Part 1 (300 genes).
