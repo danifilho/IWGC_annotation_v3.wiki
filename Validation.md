@@ -94,7 +94,20 @@ The automatic first pass was **reviewed by hand**, including every non-exact mat
   - BTB/POZ domain protein At1g30440 (61 %, 99 %);
   - GL2-INTERACTING REPRESSOR 1 (52 %, 75 %).
 
-  These are **missed names, not wrong names.** The closest NCBI hit is a grass "uncharacterized protein LOC…". The named-hit rule only skips the unnamed `AA…` entries, so it does not try a named hit further down. Extrapolated, roughly 300–1,900 of the 9,914 "uncharacterized" genes could get a name. **Possible improvement:** also treat `uncharacterized/hypothetical protein` hits as unnamed in the named-hit rule, or fall back to UniRef50/Swiss-Prot for the name.
+  These are **missed names, not wrong names.** The ranked NCBI hits of these 4 genes (MMseqs2, top 15, descriptions from `GenomesDatabase.v1.fixed.prot`) show **two different causes**:
+
+  | Gene | Swiss-Prot name | Named hit in NCBI? | Cause |
+  |---|---|---|---|
+  | PhaMiChr06Bg396540 | BTB/POZ At1g30440 | yes, **rank 3** (90.7 % vs 90.8 % for the "uncharacterized" hit at rank 2) | named-hit rule |
+  | PhaMiChr07Bg433920 | GL2-INTERACTING REPRESSOR 1 | yes, but only at rank 15 (137 vs 188 bits) | named-hit rule |
+  | PhaMiChr02Cg051060 | GCN5-related N-acetyltransferase 10 | **no**: all top 15 are "uncharacterized" | no named grass homolog in NCBI |
+  | PhaMiChr01Bg223190 | BIIDXI-like At5g11420 | **no**: all top 15 are "uncharacterized" | no named grass homolog in NCBI |
+
+  **Possible improvements:**
+  1. Also treat `uncharacterized / hypothetical / PREDICTED: uncharacterized` hits as unnamed in the named-hit rule (today it only skips the `AA…-RA` entries). That fixes the first kind of case.
+  2. When NCBI only has "uncharacterized" hits, take the name from UniRef50 or Swiss-Prot. That fixes the second kind.
+
+  With only 4 cases, the share of the 9,914 "uncharacterized" genes that could get a name is uncertain (8 %, 95 % CI 3–19 %, for both causes together; about half of that for change 1 alone). Applying change 1 to all genes and counting would give the real number.
 
 **Unknown genes (n = 50):** 0 Swiss-Prot hits. Consistent: these proteins have no known homolog.
 
@@ -102,7 +115,7 @@ The automatic first pass was **reviewed by hand**, including every non-exact mat
 
 - **Technical:** the functional GFF3 reproduces the pipeline outputs exactly (300/300 genes, 6 checks each).
 - **Biological:** no named gene contradicts the curated Swiss-Prot reference (0/166, upper bound 2.3 %). 85 % have the same protein name and the rest the same family.
-- **Weak point:** ~8 % of the "uncharacterized" genes could get a real name (see above). These are missed names, not wrong ones.
+- **Weak point:** ~8 % of the "uncharacterized" genes could get a real name (see above). These are missed names, not wrong ones. About half come from the named-hit rule, and half from having no named grass homolog in NCBI.
 
 #### Why the earlier check was replaced
 
