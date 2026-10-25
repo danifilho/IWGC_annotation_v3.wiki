@@ -107,6 +107,18 @@ The automatic first pass was **reviewed by hand**, including every non-exact mat
   1. Also treat `uncharacterized / hypothetical / PREDICTED: uncharacterized` hits as unnamed in the named-hit rule (today it only skips the `AA…-RA` entries). That fixes the first kind of case.
   2. When NCBI only has "uncharacterized" hits, take the name from UniRef50 or Swiss-Prot. That fixes the second kind.
 
+  **Is change 1 standard practice? Not uniformly** (checked in each tool's docs or source, 2026-10-24):
+
+  | Tool | Hits named "hypothetical / uncharacterized" | Source |
+  |---|---|---|
+  | AHRD (plant protein naming) | **rejected**: description-line blacklist (`^uncharacterized`, `^hypothetical`, `^unknown`, `^predicted protein`, …); configurable | [README](https://github.com/asishallab/AHRD-1), [blacklist_descline.txt](https://raw.githubusercontent.com/asishallab/AHRD-1/master/test/resources/blacklist_descline.txt) |
+  | EnTAP | **down-weighted**, not removed: "uninformative" alignments are scored lower; configurable list | [execution flags](https://entap.readthedocs.io/en/latest/Running_EnTAP/execution_flags.html) |
+  | funannotate | **not filtered**: top Swiss-Prot hit (≥ 60 % identity and coverage); "uncharacterized protein" treated as a valid NCBI name | [annotate.py](https://raw.githubusercontent.com/nextgenusfs/funannotate/master/funannotate/annotate.py) |
+  | PANNZER2 | weighted consensus of many neighbours; no such filter described | [Törönen et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6031051/) |
+  | Blast2GO / OmicsBox, MAKER | not found / not verified | – |
+
+  Also note: skipping the `AA…-RA` hits is **our own v3 addition**, not an IWGC standard. The v2 `best_hits` rule took the top hit with no filter. It fixes **missing data**: those 49,542 oat proteins entered the database from CoGe with no description at all. "Uncharacterized protein" is different: it is NCBI's real name for a protein of unknown function. Skipping it can transfer a name from a much more distant homolog (PhaMiChr07Bg433920: the named hit is at rank 15, 137 vs 188 bits). If change 1 is made, the safer form is EnTAP-like: take the named hit only when it is nearly as good as the top hit (e.g. ≥ 90 % of its bitscore, a threshold we would choose, not a published one). Another option is to use AHRD itself.
+
   With only 4 cases, the share of the 9,914 "uncharacterized" genes that could get a name is uncertain (8 %, 95 % CI 3–19 %, for both causes together; about half of that for change 1 alone). Applying change 1 to all genes and counting would give the real number.
 
 **Unknown genes (n = 50):** 0 Swiss-Prot hits. Consistent: these proteins have no known homolog.
