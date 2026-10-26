@@ -8,7 +8,7 @@ Each entry says what we tried, why, the exact commands, where the files are, and
 
 | Topic | Started | Status |
 |---|---|---|
-| [*Amaranthus palmeri*: BRAKER4 setup and alignment tests](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | Alignment tests done; softmasked genome ready; next: BRAKER4 runs |
+| [*Amaranthus palmeri*: BRAKER4 setup and alignment tests](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | Run 1 (BRAKER4, Illumina + proteins) running |
 
 ## Closed topics
 

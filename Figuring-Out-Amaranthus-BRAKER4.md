@@ -2,7 +2,7 @@
 
 [← Figuring out](Figuring-Out)
 
-**Status (2026-10-24):** BRAKER4 is installed in scratch. Reads are QC'd and adapter-trimmed. **Alignment tests A and B are done: the results are practically identical.** The EDTA softmasked genome has been built. Next: the Iso-Seq primers, then the first BRAKER4 runs.
+**Status (2026-10-26):** Run 1 (BRAKER4, Illumina + proteins) is running. Earlier status (2026-10-24): BRAKER4 is installed in scratch. Reads are QC'd and adapter-trimmed. **Alignment tests A and B are done: the results are practically identical.** The EDTA softmasked genome has been built. Next: the Iso-Seq primers, then the first BRAKER4 runs.
 
 ---
 
@@ -387,6 +387,49 @@ Checks (in the same job):
 
 ---
 
+## Run 1: BRAKER4, EDTA softmask + Illumina (built-in alignment) + OrthoDB
+
+**Decided by John (2026-10-26):** start with the EDTA outputs, the Illumina data and BRAKER4's built-in alignment. STAR and Iso-Seq are compared later.
+
+| | |
+|---|---|
+| Directory | `$A/run1_illumina_builtin/` |
+| Genome | `$A/genome/AmaPa.EDTA.softmasked.fa` (`genome` and `genome_masked`, so BRAKER4 does not mask again) |
+| RNA-seq | 21 trimmed pairs `$A/qc_trim/trimmed/<LIB>-trim_R1/R2.fq.gz` → BRAKER4 HISAT2 |
+| Proteins | `$A/proteins/Viridiplantae.fa` (OrthoDB v12) |
+| BUSCO | `embryophyta_odb12` |
+| Mode (from the dry-run) | **ETP** (transcripts + proteins), genome pre-masked, 57 jobs |
+| `config.ini` | example defaults, plus `cpus_per_task = 48`, `mem_of_node = 180000`, `max_runtime = 10080`, `braker3_image` = local `.sif` |
+| Orchestrator | `run1.sb`, SLURM `19914622` (general-long, 7 days) |
+| Limits | `--jobs 2 --max-threads 48` (≤ 96 CPUs at a time); `--set-resources hisat2_align:mem_mb=32000` |
+
+The profile's `max-threads: 16` (set for the alignment tests) would cap GeneMark/AUGUSTUS at 16 threads, hence `--max-threads 48` on the command line.
+
+**Results:** _running._
+
+---
+
+## Iso-Seq: what the raw file contains (2026-10-26)
+
+`isoseq_data/...ccs.bam`: **4,573,179 HiFi reads**, mean length ~1.6 kb (max 10.5 kb), read quality ~0.9997. Header: only `ccs` 6.3.0 (SMRT Link 11, Sequel II) was run, **no lima, no isoseq refine**.
+
+Scan of the first 50,000 reads for known primers:
+
+| Sequence | Found |
+|---|---|
+| NEB 5′ primer `GCAATGAAGTCGCAGGGTTGGG` | 86 % of reads (43 % each orientation) |
+| Clontech 5′ primer | 0 % |
+| 3′ primer `GTACTCTGCGTTGATACCACTGCTT` | 88 % |
+| poly-A right before the 3′ primer | 94 % |
+| primer in the middle of the read (concatemer) | 1.5 % |
+| 16 bp before the 5′ primer | `TCACGTGCTCACTGTG` in almost every read. Its reverse complement `CACAGTGAGCACGTGA` follows the 3′ primer. |
+
+Read structure: `[TCACGTGCTCACTGTG][NEB 5′] cDNA [polyA][3′ primer][CACAGTGAGCACGTGA]`. That is NEB kit primers plus what looks like **one symmetric PacBio barcode** (not yet matched to an official barcode name; ask John or the facility). lima needs these sequences as input (it does not discover primers). The `primers.fasta` for lima will be built from them. Check: lima should keep roughly the ~86 % of reads with primers.
+
+Lima/refine are needed **only for Iso-Seq**. Illumina has no primers; its equivalent (adapter trimming) was done with fastp.
+
+---
+
 ## Notes and things we noticed
 
 - **Adapters were still in the reads** (Nextera, 9–60 % of reads). Now trimmed with fastp, see [Read QC and trimming](#read-qc-and-trimming).
@@ -434,3 +477,8 @@ Checks (in the same job):
 **2026-10-24**
 - Test A finished (52 min). The A vs B report shows the alignments are practically identical (properly paired equal to 0.01 %, alignment rate 77.6 vs 77.2 %). B costs ~50 % more CPU. Proposed: use BRAKER4's built-in alignment.
 - John added the EDTA outputs. `MAKER.masked` is hard-masked (N), so we built a softmasked genome from `TEanno.gff3`: `$A/genome/AmaPa.EDTA.softmasked.fa` (46.6 % softmasked). First made with a Python script, then redone with `bedtools maskfasta -soft` (job `19808647`, 42 s): byte-identical. bedtools is the official method.
+
+**2026-10-26**
+- Iso-Seq CCS BAM inspected: raw (`ccs` only). NEB primers + one symmetric barcode, inferred from the reads. lima + refine are still needed before using it.
+- John: run BRAKER4 now with EDTA + Illumina (built-in alignment); STAR and Iso-Seq later.
+- Run 1 submitted (`19914622`): ETP mode, 57 jobs, ≤ 96 CPUs.
