@@ -2,7 +2,7 @@
 
 [← Figuring out](Figuring-Out)
 
-**Status (2026-10-26):** Run 1 (BRAKER4, Illumina + proteins) is running. Earlier status (2026-10-24): BRAKER4 is installed in scratch. Reads are QC'd and adapter-trimmed. **Alignment tests A and B are done: the results are practically identical.** The EDTA softmasked genome has been built. Next: the Iso-Seq primers, then the first BRAKER4 runs.
+**Status (2026-10-27):** Run 1 (BRAKER4, Illumina + proteins) finished: 24,442 genes, BUSCO 98.7 % on the proteins. Earlier status (2026-10-24): BRAKER4 is installed in scratch. Reads are QC'd and adapter-trimmed. **Alignment tests A and B are done: the results are practically identical.** The EDTA softmasked genome has been built. Next: the Iso-Seq primers, then the first BRAKER4 runs.
 
 ---
 
@@ -405,7 +405,30 @@ Checks (in the same job):
 
 The profile's `max-threads: 16` (set for the alignment tests) would cap GeneMark/AUGUSTUS at 16 threads, hence `--max-threads 48` on the command line.
 
-**Results:** _running._
+**Results (2026-10-27).** Orchestrator `19914622` COMPLETED in **11 h 40 min** (2026-10-26 08:17 → 19:56). No errors, no reruns.
+
+Outputs in `$A/run1_illumina_builtin/output/AmaPa/results/`: `braker.gtf/.gff3/.aa/.codingseq` (gz), `braker.longest.*`, `braker_utr.gtf`, `hintsfile.gff`, `gene_support.tsv`, `braker_report.html`, `quality_control/`.
+
+| Gene set | |
+|---|---|
+| Genes | 24,442 |
+| Transcripts | 29,665 (1.21 per gene) |
+| Mean exons per transcript | 5.62 |
+| Single-exon transcripts | 6,794 (22.9 %) |
+| CDS length, mean / median | 1,340 / 1,101 bp |
+
+| BUSCO `embryophyta_odb12` (n = 2026) | C | S | D | F | M |
+|---|---|---|---|---|---|
+| Genome (ceiling) | 98.8 % | 94.4 % | 4.4 % | 0.3 % | 0.9 % |
+| **Predicted proteins** | **98.7 %** | 93.6 % | 5.0 % | 0.3 % | 1.0 % |
+
+The annotation recovers 1999 of the 2001 BUSCOs present in the genome. For scale: the old MAKER annotation in `AmaPa_maker_out/` has 26,353 genes (not yet BUSCO'd with the same lineage).
+
+AUGUSTUS training (`training_summary.txt`): GeneMark-ETP 30,783 predictions → 19,103 ETP training genes → 5,004 training + 300 test genes. Accuracy before optimization: nucleotide Sn 96.7 % / Sp 85.2 %, exon Sn 86.0 % / Sp 82.0 %.
+
+Versions: BRAKER4 0.5.0-beta, GeneMark-ETP 1.02, AUGUSTUS 3.5.0, HISAT2 2.2.1, StringTie 2.2.1, TSEBRA 23ef205, BUSCO 6.1.0, compleasm 0.2.8.
+
+**Note on EDTA:** Run 1 used the first EDTA outputs (softmask 46.6 %). John re-ran EDTA on 2026-10-27 with a new image and replaced the files in `EDTA_out/` (new `.sum`: 47.43 % TE vs 48.4 % before). He expects only slight differences. The softmasked genome has not been rebuilt from the new files yet.
 
 ---
 
@@ -482,3 +505,7 @@ Lima/refine are needed **only for Iso-Seq**. Illumina has no primers; its equiva
 - Iso-Seq CCS BAM inspected: raw (`ccs` only). NEB primers + one symmetric barcode, inferred from the reads. lima + refine are still needed before using it.
 - John: run BRAKER4 now with EDTA + Illumina (built-in alignment); STAR and Iso-Seq later.
 - Run 1 submitted (`19914622`): ETP mode, 57 jobs, ≤ 96 CPUs.
+
+**2026-10-27**
+- Run 1 done (11 h 40 min): 24,442 genes / 29,665 transcripts, protein BUSCO C 98.7 % (genome 98.8 %).
+- John replaced `EDTA_out/` with a re-run (new image, clean log; 47.43 % TE).
