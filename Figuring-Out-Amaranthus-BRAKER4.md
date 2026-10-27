@@ -24,6 +24,7 @@
 | 8 | [Pre-processing script](#test-8-pre-processing-script) | identical to the manual trimming | trimming stays out of the Snakefile |
 | 9 | [UTRs from BRAKER4](#test-9-utrs-from-braker4) | UTRs for 55 % of transcripts, with artefacts to clean | not in the GFF3 yet (proposed option) |
 | 10 | [BUSCO gap: how far is 99 %?](#test-10-busco-gap-how-far-is-99-) | 9 BUSCOs complete in the genome but not in the annotation; only 3 lie outside BRAKER genes | non-overlapping Helixer genes can reach 98.8 % at most; 99 % needs fixing split/truncated BRAKER models |
+| 11 | [Old vs new EDTA masking](#test-11-old-vs-new-edta-masking) | 97 % of masked bases shared; new masks 1 pt less; CDS masked 3.98 → 3.07 %; the 9 gap BUSCOs masked identically | re-running with the new EDTA is not expected to change BUSCO; worth it only for provenance / end-to-end test |
 
 ---
 
@@ -32,7 +33,7 @@
 - [Where everything is](#where-everything-is)
 - [Input data](#input-data)
 - [Environment setup](#environment-setup)
-- Tests 1–10 (table above)
+- Tests 1–11 (table above)
 - [Deliverable in Weed_lab](#deliverable-in-weed_lab)
 - [Iso-Seq: what the raw file contains](#iso-seq-what-the-raw-file-contains)
 - [Notes](#notes)
@@ -521,6 +522,29 @@ The result is a separate file, `braker_utr.gtf`. `braker.gtf` stays CDS-only, be
 
 ---
 
+## Test 11: Old vs new EDTA masking
+
+**Why.** John replaced `EDTA_out/` with a re-run (same EDTA 1.9.6, new image, clean log). `AmaPa.v3` used the first run. Would re-annotating with the new one help?
+
+**How.** Base-by-base comparison of the two bedtools soft-masked genomes (`genome/AmaPa.EDTA.softmasked.fa` vs `genome/AmaPa.EDTA_20261027.softmasked.fa`), over non-N bases, the `AmaPa.v3` CDS and the CDS of the 9 gap BUSCOs of test 10 (miniprot models from the genome BUSCO). Scripts and output: `$A/edta_compare/` (`compare_mask.py`, `busco_loci_mask.py`).
+
+**Result.**
+
+| | Old EDTA | New EDTA |
+|---|---|---|
+| Soft-masked, % of non-N (365.0 Mb) | 49.08 % | 48.09 % |
+| Masked in both | 47.65 % | |
+| Masked only in this run | 1.43 % (5.2 Mb) | 0.44 % (1.6 Mb) |
+| `AmaPa.v3` CDS bases masked (33.4 Mb) | 3.98 % | 3.07 % |
+| Genes with ≥ 50 % of CDS masked | 716 | 627 (127 leave, 38 enter) |
+| Genes with ≥ 80 % of CDS masked | 394 | 374 (49 leave, 29 enter) |
+
+- The 9 gap BUSCOs: identical masking in both runs. 7 are 0–19 % masked; **2 are 100 % masked in both** (`201289at3193`, `1338165at3193`): EDTA calls real conserved genes TEs.
+
+**Conclusion.** The two runs are almost the same. The new one masks slightly less, and less of the CDS. A re-run could change some of the ~165 genes whose masking changed, but BUSCO is not expected to move. Reasons to re-run anyway: the annotation would match the EDTA kept in Weed_lab, and it is the first end-to-end Snakefile test.
+
+---
+
 ## Deliverable in Weed_lab
 
 **`Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`** (556 MB, group `Weed_lab`, `README.md` + `md5sums.txt`):
@@ -609,3 +633,4 @@ Scan of the first 50,000 reads:
 - UTRs in `braker_utr.gtf` analysed (test 9).
 - Pipeline merged into `main` (`520a7ab`). Deliverable copied to `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
 - Test 10: genome BUSCO rerun (`20009847`, 7 min); 9-BUSCO gap analysed, only 3 outside BRAKER genes.
+- Test 11: old vs new EDTA soft-masking compared; nearly identical, gap BUSCOs unaffected.
