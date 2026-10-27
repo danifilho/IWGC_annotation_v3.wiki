@@ -2,7 +2,8 @@
 
 Structural and functional genome annotation for the **International Weed Genomics Consortium (IWGC)**, built with Snakemake and Singularity.
 
-- **Structural:** repeat soft-masking, then **BRAKER3** with proteins plus **PacBio Iso-Seq** reads (one genome-wide model). Produces a GFF3 with IWGC gene IDs, proteins, CDS and BUSCO.
+- **Pre-processing** (BRAKER4 only): Illumina RNA-seq trimming (FastQC, fastp, MultiQC).
+- **Structural:** **EDTA** soft-masking, then **BRAKER3** with proteins plus **PacBio Iso-Seq** reads, or **BRAKER4** with proteins plus Illumina RNA-seq (one genome-wide model). Produces a GFF3 with IWGC gene IDs, proteins, CDS and BUSCO.
 - **Functional:** MMseqs2 (NCBI, UniRef50, herbicide resistance), InterProScan, Pfam, SignalP/TargetP and MultiLoc2. Produces one TSV and an **IWGC-format functional GFF3**.
 
 The short how-to is in the [README](https://github.com/danifilho/IWGC_annotation_v3#readme). This wiki has the details.
@@ -14,6 +15,7 @@ The short how-to is in the [README](https://github.com/danifilho/IWGC_annotation
 | [Installation and setup](Installation-and-Setup) | software, **container images with pull commands and verified versions**, input data, databases (incl. the required NCBI repair), working-directory layout |
 | [Configuration](Configuration) | every key of `structural/config.yaml` and `functional/config.yaml` |
 | [Running and outputs](Running-and-Outputs) | commands, checks, reruns, every output file |
+| [Pre-processing](Pre-processing) | `pre_processing_IWGC.py`: RNA-seq trimming before a BRAKER4 run |
 | [Structural pipeline](Structural-Pipeline) | each structural step with its tool, outputs and the result on *P. minor* |
 | [Functional pipeline](Functional-Pipeline) | each functional step with its tool, outputs and the result on *P. minor* |
 | [**Functional GFF3**](Functional-GFF3) | **exactly how the functional GFF3 is built, and what every column and attribute means** |

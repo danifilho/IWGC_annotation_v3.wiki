@@ -8,16 +8,34 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 |---|---|---|
 | `volume_name` | absolute path of the structural workdir | `/mnt/gs21/scratch/.../structural` |
 | `species_abbreviation` | IWGC code, used as the gene-ID prefix | `PhaMi` |
+| `predictor` | `braker3` (proteins + Iso-Seq, `run_structural.sb`) or `braker4` (proteins + trimmed Illumina RNA-seq, `run_structural_braker4.sb`) | `braker3` |
+| `extra_binds` | extra host directories bound into every container (e.g. targets of symlinks in `inputs/`) | `[]` |
 | `fasta_file` | unmasked genome in `inputs/` | `phalaris_swapped.fasta` |
-| `softmasked_genome` | optional pre-masked genome in `inputs/`; `""` = run masking | `""` |
+| `te_annotation_gff` | optional EDTA `*.mod.EDTA.TEanno.gff3` of this genome in `inputs/`: skips EDTA, only bedtools runs | `""` |
+| `softmasked_genome` | optional already soft-masked genome in `inputs/`: skips all masking | the EDTA + RepeatMasker soft-masked genome |
+| `edta_species` | EDTA `--species`: `others`, `Rice` or `Maize` | `others` |
+| `edta_cds` | optional CDS FASTA (species or close relative) in `inputs/`, EDTA `--cds` | `""` |
+| `edta_sensitive` | EDTA `--sensitive` (1 adds RepeatModeler, 3–5× slower) | 0 |
+| `edta_extra` | other EDTA options | `""` |
+| `edta_threads` | EDTA threads | 8 |
 | `protein_files` | list of protein FASTA files in `inputs/` | Lolium + Viridiplantae |
-| `isoseq_reads` | FLNC/HiFi reads in `inputs/` (`.bam`, `.fa[.gz]`, `.fq[.gz]`); `""` = proteins only | `PhaMi.flnc.bam` |
-| `repeatmodeler_threads`, `repeatmasker_threads` | masking threads | 64 |
+| `isoseq_reads` | FLNC/HiFi reads in `inputs/` (`.bam`, `.fa[.gz]`, `.fq[.gz]`); `""` = proteins only. `braker3` only | `PhaMi.flnc.bam` |
+| `rnaseq_dir` | `braker4`: directory of the **trimmed** Illumina pairs ([Pre-processing](Pre-processing)); absolute path allowed | — |
+| `rnaseq_r1`, `rnaseq_r2` | file names of R1/R2, `{lib}` = library | `{lib}_R1.fq.gz`, `{lib}_R2.fq.gz` |
+| `rnaseq_libraries` | library names; empty = every file matching `rnaseq_r1` | `[]` |
 | `minimap2_threads` / `minimap2_index_batch` | alignment threads / `-I` (must exceed the genome size) | 32 / `16G` |
-| `braker_threads` | BRAKER threads (**≤ 48**) | 48 |
-| `braker_species` | name of the new AUGUSTUS model | `PhaMi_v3` |
+| `braker_threads` | BRAKER threads (**≤ 48**); for `braker4`, CPUs per BRAKER4 SLURM job | 48 |
+| `braker_species` | name of the new AUGUSTUS model (`braker3`) | `PhaMi_v3` |
 | `drop_internal_stop_models` | drop models whose BRAKER protein has an internal stop codon (before ID numbering) | `true` |
+| `braker4_dir` | clone of [Gaius-Augustus/BRAKER4](https://github.com/Gaius-Augustus/BRAKER4) | — |
+| `braker4_env` | script that puts BRAKER4's Snakemake 8.18 + `snakemake-executor-plugin-slurm` first on `PATH` | — |
+| `braker4_profile` | BRAKER4 SLURM workflow profile (account, partition, binds) | — |
+| `braker4_jobs` | BRAKER4 jobs at the same time | 2 |
+| `braker4_extra_args` | extra arguments for BRAKER4's Snakemake | `--set-resources hisat2_align:mem_mb=32000` |
+| `braker4_config` | overrides of BRAKER4's `config.ini`, by section (e.g. `SLURM_ARGS: {mem_of_node: 180000, max_runtime: 10080}`, `containers: {braker3_image: ...}`) | — |
+| `braker4_results` | a finished BRAKER4 `output/<sample>/results` to reuse instead of running BRAKER4 | `""` |
 | `busco_lineage` | local lineage directory | `busco_downloads/lineages/poales_odb10` |
+| `busco_image` | BUSCO image; `*_odb12` lineages need BUSCO 6 | `images/busco.sif` |
 | `busco_max_protein_length` | longer proteins are excluded from BUSCO | 10000 |
 | `busco_threads` | BUSCO threads | 16 |
 

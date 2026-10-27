@@ -2,7 +2,27 @@
 
 [← Figuring out](Figuring-Out)
 
-**Status (2026-10-27):** Run 1 (BRAKER4, Illumina + proteins) finished: 24,442 genes, BUSCO 98.7 % on the proteins. Earlier status (2026-10-24): BRAKER4 is installed in scratch. Reads are QC'd and adapter-trimmed. **Alignment tests A and B are done: the results are practically identical.** The EDTA softmasked genome has been built. Next: the Iso-Seq primers, then the first BRAKER4 runs.
+**Status (2026-10-27).**
+- **First annotation done:** `AmaPa.v3.gff3`, 24,442 genes, BUSCO 98.7 %. Made with BRAKER4 from Illumina RNA-seq and proteins (Run 1), then converted to IWGC format by the v3 pipeline.
+- **Deliverable:** `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
+- **Pipeline:** the v3 pipeline on `main` now runs EDTA → BRAKER4.
+- **Next:** Iso-Seq (lima + refine), the STAR comparison, and a rerun with the new EDTA outputs.
+
+---
+
+## Summary of the tests
+
+| # | Test | Result | Decision |
+|---|---|---|---|
+| 1 | [Read QC and trimming](#test-1-read-qc-and-trimming) | Nextera adapter in 20–70 % of reads; 968.3 M → 676.3 M pairs (69.8 %), losses are adapter dimers | trim with fastp before any alignment |
+| 2 | [Alignment: BRAKER4 built-in vs manual HISAT2](#test-2-alignment-braker4-built-in-vs-manual-hisat2) | practically identical (properly paired equal to 0.01 %, 77.6 vs 77.2 %); manual costs 50 % more CPU | use BRAKER4's built-in alignment |
+| 3 | [Soft-masking with EDTA](#test-3-soft-masking-with-edta) | `MAKER.masked` is hard-masked → unusable; bedtools soft-mask from `TEanno.gff3`: 46.6 % lowercase | bedtools `maskfasta -soft` is the method |
+| 4 | [Run 1: BRAKER4, Illumina + proteins](#test-4-run-1-braker4-illumina--proteins) | 11 h 40 min; 24,442 genes; BUSCO 98.7 % (genome 98.8 %) | first AmaPa annotation |
+| 5 | [IWGC format of Run 1 + phase bug](#test-5-iwgc-format-of-run-1-and-the-phase-bug) | `AmaPa.v3.gff3`; found and fixed a CDS-phase bug for 5′-partial models | fixed in `finalize_gff3.py` (also affects *P. minor*) |
+| 6 | [BRAKER4 inside the v3 Snakefile](#test-6-braker4-inside-the-v3-snakefile) | generated BRAKER4 inputs identical to Run 1's; dry-runs OK | merged into `main` |
+| 7 | [EDTA rule of the Snakefile](#test-7-edta-rule-of-the-snakefile) | Chr17A: 26 min, 1.2 GB, 21.99 % TE, soft-mask OK | EDTA replaces RepeatModeler/RepeatMasker |
+| 8 | [Pre-processing script](#test-8-pre-processing-script) | identical to the manual trimming | trimming stays out of the Snakefile |
+| 9 | [UTRs from BRAKER4](#test-9-utrs-from-braker4) | UTRs for 55 % of transcripts, with artefacts to clean | not in the GFF3 yet (proposed option) |
 
 ---
 
@@ -11,63 +31,62 @@
 - [Where everything is](#where-everything-is)
 - [Input data](#input-data)
 - [Environment setup](#environment-setup)
-- [Read QC and trimming](#read-qc-and-trimming)
-- [Alignment tests A and B](#alignment-tests-a-and-b)
-- [Report](#report)
-- [Softmasked genome (EDTA)](#softmasked-genome-edta)
-- [Notes and things we noticed](#notes-and-things-we-noticed)
-- [Waiting on](#waiting-on)
-- [Next steps](#next-steps)
+- Tests 1–9 (table above)
+- [Deliverable in Weed_lab](#deliverable-in-weed_lab)
+- [Iso-Seq: what the raw file contains](#iso-seq-what-the-raw-file-contains)
+- [Notes](#notes)
+- [Open items and next steps](#open-items-and-next-steps)
 - [Log](#log)
 
 ---
 
 ## Goal
 
-Re-annotate *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**, using Illumina RNA-seq and PacBio Iso-Seq as evidence. The questions from John:
+Re-annotate *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**, using Illumina RNA-seq and PacBio Iso-Seq as evidence. John's questions:
 
-1. How is BRAKER4 different from BRAKER3?
-2. Illumina reads: does the alignment built into BRAKER4 work as well as one we run ourselves?
-3. How do we integrate the Iso-Seq reads?
-5. Compare BUSCO between the runs.
-
-We start with **question 2**, because it does not need the softmasked genome or the Iso-Seq primers.
+| Question | Status |
+|---|---|
+| 1. How is BRAKER4 different from BRAKER3? | partly answered: BRAKER4 is a Snakemake workflow with one container per tool, not one `braker.pl` ([Installing BRAKER4](#installing-braker4)); write-up pending |
+| 2. Does BRAKER4's built-in alignment work as well as our own? | **yes**, test 2. STAR comparison pending |
+| 3. How do we integrate the Iso-Seq reads? | raw CCS inspected, primers inferred; lima + refine pending |
+| 4. Compare BUSCO between runs | Run 1 done; other runs and the MAKER annotation pending |
 
 ---
 
 ## Where everything is
 
-All work is in **scratch**. The `Weed_lab` research space is only **read** (inputs). Nothing is written there.
+Work is done in **scratch**. The `Weed_lab` research space holds the inputs and, once checked, the deliverables.
 
 | What | Path |
 |---|---|
-| Inputs (read-only) | `/mnt/research/Weed_lab/Amaranthus/` = real path **`/mnt/ufs18/rs-028/Weed_lab/Amaranthus/`** (use this one inside containers, see below) |
+| Inputs | `/mnt/research/Weed_lab/Amaranthus/` = real path **`/mnt/ufs18/rs-028/Weed_lab/Amaranthus/`** (use the real path inside containers) |
+| **Deliverable** | **`Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`** ([contents](#deliverable-in-weed_lab)) |
 | Work directory (`$A`) | `/mnt/gs21/scratch/dasilvaf/IWGC_annotation/Amaranthus/` |
-| BRAKER4 clone | `$A/BRAKER4` (commit `6a5ee16`) |
-| Python environment | `$A/envs/braker4` |
-| Environment variables | `$A/braker4_env.sh` (load it with `source`) |
-| Lab SLURM profile | `$A/BRAKER4/profiles/weedlab_slurm/config.yaml` |
+| BRAKER4 clone / environment / variables | `$A/BRAKER4` (commit `6a5ee16`) / `$A/envs/braker4` / `$A/braker4_env.sh` |
+| Lab SLURM profile for BRAKER4 | `$A/BRAKER4/profiles/weedlab_slurm/config.yaml` |
 | Container images | `$A/singularity_images/` (cache in `$A/singularity_cache`) |
 | OrthoDB proteins | `$A/proteins/Viridiplantae.fa` |
-| QC and trimmed reads | `$A/qc_trim/` |
-| Test A | `$A/test_A_builtin_hisat2/` |
-| Test B | `$A/test_B_manual_hisat2/` |
-| Softmasked genome | `$A/genome/AmaPa.EDTA.softmasked.fa` |
-| Reports | `$A/reports/` |
-| Download logs | `$A/logs/` |
+| Test 1: QC and trimmed reads | `$A/qc_trim/` |
+| Test 2: alignments | `$A/test_A_builtin_hisat2/`, `$A/test_B_manual_hisat2/`, report in `$A/reports/` |
+| Test 3: soft-masked genomes | `$A/genome/` |
+| Test 4: Run 1 | `$A/run1_illumina_builtin/` |
+| Tests 5–6: v3 pipeline workdir for AmaPa | `$A/v3_structural/` |
+| Test 7: EDTA rule test | `$A/edta_test/` |
+| Test 8: pre-processing test | `$A/preprocessing_test/` |
 
 ---
 
 ## Input data
 
-Reorganized by John in `/mnt/research/Weed_lab/Amaranthus/`:
+Reorganized by John in `Weed_lab/Amaranthus/`:
 
 | File / folder | Content |
 |---|---|
-| `Amaranthus_palmeri.reference.genome.fasta` | 373 MB, 18 sequences (`Chr01A`, …). **Not masked.** |
+| `Amaranthus_palmeri.reference.genome.fasta` | 384.1 Mb, 18 sequences (`Chr01A`–`Chr17A`, `Chr00A`), 5 % N. **Not masked.** |
 | `illumina_data/` | 72 GB. 21 libraries `AZ7650001`–`AZ7650021`, each with `-pairsR1.fq.gz`, `-pairsR2.fq.gz` and `-singles.fq.gz` |
-| `isoseq_data/` | 4.6 GB. `Amaranthus_palmeri_AP351_IsoSeq_m64371e_230311_195251.ccs.bam` + `.pbi` (raw CCS, primers **not** removed yet) |
-| `AmaPa_maker_out/` | 81 MB. Output of the earlier MAKER annotation |
+| `isoseq_data/` | 4.6 GB. `Amaranthus_palmeri_AP351_IsoSeq_m64371e_230311_195251.ccs.bam` + `.pbi` (raw CCS) |
+| `EDTA_out/` | EDTA TE annotation (first run 2026-10-24, replaced by a re-run on 2026-10-27) |
+| `AmaPa_maker_out/` | earlier MAKER annotation `AmaPa_v01.0.gff` (26,353 genes), proteins, CDS |
 
 ---
 
@@ -101,14 +120,12 @@ pip install snakemake==8.18.2 snakemake-executor-plugin-slurm==2.6.0
 
 Result: snakemake 8.18.2, slurm plugin 2.6.0, pandas 2.3.3. `pip check` reports no broken requirements.
 
-**Problems we hit:**
-
 | Problem | Cause | Fix |
 |---|---|---|
 | `pip install` hangs for 30+ min with no output | pip waits on the system **keyring** | `PIP_KEYRING_PROVIDER=disabled` |
 | pip tries `pypi.ngc.nvidia.com` | user pip config has an NVIDIA `extra-index-url` | `PIP_CONFIG_FILE=/dev/null` |
 | `import pandas` fails (missing `pytz`/`dateutil`) | python picks up an old pandas from `~/.local` | `PYTHONNOUSERSITE=1` |
-| `ResolutionImpossible` on `pip install -r requirements.txt` | BRAKER4's `requirements.txt` pins `pandas==2.0.2`, but `snakemake-executor-plugin-slurm==2.6.0` (same file) does not accept it | Install snakemake + plugin without the pandas pin |
+| `ResolutionImpossible` on `pip install -r requirements.txt` | BRAKER4's `requirements.txt` pins `pandas==2.0.2`, but `snakemake-executor-plugin-slurm==2.6.0` (same file) does not accept it | install snakemake + plugin without the pandas pin |
 
 ### Lab SLURM profile
 
@@ -127,185 +144,112 @@ latency-wait: 120
 default-resources:
   slurm_account: "general"
   slurm_partition: "general-long"
-  tmpdir: "'<A>/tmp'"   # inner quotes needed, see Log
+  tmpdir: "'<A>/tmp'"   # inner quotes needed: Snakemake evaluates resource strings as Python
 ```
 
 - The default profile only binds `/home`. Without `/mnt/research` and `/mnt/gs21`, the containers cannot see the inputs.
-- Without `cores`/`max-threads`, the dry-run on the dev node capped every job at **5 threads** (the dev node's limit). With them, the jobs get 16.
-- **`/mnt/research` does not work inside containers.** It is a symlink chain (`/mnt/research` → `/cvmfs/...` → `/gpfs/home/rs-028/...`) that does not exist in the container. The first index job failed with `Error: could not open /mnt/research/.../Amaranthus_palmeri.reference.genome.fasta`. Use the real path from `readlink -f`: `/mnt/ufs18/rs-028/Weed_lab/...`.
+- Without `cores`/`max-threads`, the dry-run on the dev node capped every job at **5 threads** (the dev node's limit).
+- **`/mnt/research` does not work inside containers.** It is a symlink chain (`/mnt/research` → `/cvmfs/...` → `/gpfs/home/rs-028/...`) that does not exist in the container (`Error: could not open /mnt/research/...`). Use the real path from `readlink -f`: `/mnt/ufs18/rs-028/Weed_lab/...`.
 - `tmpdir` in scratch is needed because `samtools sort` and `merge_hints` write large temporary files.
 
-### Protein evidence: OrthoDB v12 Viridiplantae
+### Protein evidence and BUSCO lineage
 
-```bash
-cd $A/BRAKER4 && bash scripts/download_orthodb.sh Viridiplantae $A/proteins
-```
-
-Submitted as SLURM job `19709899` (4 min 51 s). Result: `$A/proteins/Viridiplantae.fa`, 5.3 GB, **12,325,022 proteins**.
-
-### BUSCO lineage
-
-**`embryophyta_odb12`.** We checked the BUSCO data server: `eudicots_odb12` and `caryophyllales_odb12` **do not exist** (only `eudicots_odb10`, which is incompatible with BUSCO v6 used by BRAKER4). Available odb12 plant sets: `embryophyta_odb12`, `viridiplantae_odb12`.
+- **OrthoDB v12 Viridiplantae:** `bash $A/BRAKER4/scripts/download_orthodb.sh Viridiplantae $A/proteins` (job `19709899`, 4 min 51 s) → `$A/proteins/Viridiplantae.fa`, 5.3 GB, **12,325,022 proteins**.
+- **BUSCO lineage `embryophyta_odb12`:** `eudicots_odb12` and `caryophyllales_odb12` do not exist; `eudicots_odb10` is incompatible with BUSCO 6, which BRAKER4 uses. Available odb12 plant sets: `embryophyta_odb12`, `viridiplantae_odb12`.
 
 ---
 
-## Read QC and trimming
+## Test 1: Read QC and trimming
 
-**We first aligned raw reads. That was a mistake.** John: reads from the sequencing facility usually still carry adapters, so run them through **fastp** before alignment, and use **FastQC + MultiQC** to check depth and quality. The first A/B jobs were cancelled before any alignment ran.
+**Why.** We first aligned raw reads, which was a mistake. John pointed out that reads from the facility usually still carry adapters, so they should go through **fastp**, with **FastQC + MultiQC** to check them. The raw-read jobs were cancelled before any alignment ran.
 
-A check on the first 200,000 reads confirms it. The adapter is **Nextera**, and there is no TruSeq:
+A check on the first 200,000 reads confirmed the adapter is **Nextera**, with no TruSeq:
 
-| File | Reads with Nextera `CTGTCTCTTATACACATCT` | TruSeq `AGATCGGAAGAGC` | Mean length |
+| File | Nextera `CTGTCTCTTATACACATCT` | TruSeq `AGATCGGAAGAGC` | Mean length |
 |---|---|---|---|
 | AZ7650001-pairsR1 | 17.6 % | 0 | 96 |
 | AZ7650001-pairsR2 | 18.4 % | 0 | 99 |
 | AZ7650010-pairsR1 | **60.4 %** | 0 | 85 |
 | AZ7650001-singles | 9.1 % | 0 | 81 |
 
-Reads are already shorter than 100 bp, and pairs and singles are already split. So **some** processing was done before (probably quality trimming), but the adapters were not removed.
+Reads are already shorter than 100 bp, and pairs and singles are already split. So some processing was done before (probably quality trimming), but the adapters were not removed.
 
-### What runs
-
-`$A/qc_trim/qc_trim_array.sb`: array 1–21, 5 at a time × 16 CPUs. For each library:
-
-1. FastQC on the raw `pairsR1`, `pairsR2`, `singles` → `fastqc_raw/`
-2. fastp on the pairs → `trimmed/<LIB>-trim_R1.fq.gz`, `-trim_R2.fq.gz`, plus `-unpaired1/2.fq.gz` (reads whose mate was dropped)
-3. fastp on the singles → `trimmed/<LIB>-trim_singles.fq.gz`
-4. FastQC on the trimmed files → `fastqc_trimmed/`
+**How.** `$A/qc_trim/qc_trim_array.sb` (array 1–21, 5 at a time × 16 CPUs), per library:
 
 ```bash
 NX=CTGTCTCTTATACACATCT
+fastqc <LIB>-pairsR1/R2/singles                         # -> fastqc_raw/
 fastp -w 16 -i <LIB>-pairsR1.fq.gz -I <LIB>-pairsR2.fq.gz \
   -o trimmed/<LIB>-trim_R1.fq.gz -O trimmed/<LIB>-trim_R2.fq.gz \
   --unpaired1 trimmed/<LIB>-unpaired1.fq.gz --unpaired2 trimmed/<LIB>-unpaired2.fq.gz \
   --adapter_sequence $NX --adapter_sequence_r2 $NX --trim_poly_g --length_required 36 \
   -j fastp/<LIB>.pairs.fastp.json -h fastp/<LIB>.pairs.fastp.html
-fastp -w 16 -i <LIB>-singles.fq.gz -o trimmed/<LIB>-trim_singles.fq.gz \
-  --adapter_sequence $NX --trim_poly_g --length_required 36 -j ... -h ...
+fastp ... on <LIB>-singles.fq.gz -> trimmed/<LIB>-trim_singles.fq.gz
+fastqc trimmed files                                    # -> fastqc_trimmed/
 ```
 
-- The adapter is given explicitly because we know it is Nextera.
+- The adapter is given explicitly because it is known.
 - `--trim_poly_g` removes the poly-G tails from 2-color instruments (NovaSeq/NextSeq).
 - `--length_required 36` drops very short reads.
 
-`$A/qc_trim/multiqc.sb` writes two reports: `multiqc/raw/AmaPa_raw.html` and `multiqc/trimmed/AmaPa_trimmed.html` (FastQC + fastp).
+`$A/qc_trim/multiqc.sb` writes `multiqc/raw/AmaPa_raw.html` and `multiqc/trimmed/AmaPa_trimmed.html`. Containers: `quay.io/biocontainers/fastp:1.4.0--h43da1c4_0`, `fastqc:0.12.1--hdfd78af_0`, `multiqc:1.35--pyhdfd78af_2`.
 
-Containers: `quay.io/biocontainers/fastp:1.4.0--h43da1c4_0`, `fastqc:0.12.1--hdfd78af_0`, `multiqc:1.35--pyhdfd78af_2` (saved as `.sif` in `$A/singularity_images/`).
+This is now packaged as [`pre_processing_IWGC.py trim`](Pre-processing) (test 8).
 
-### Results (2026-10-23)
+**Result (2026-10-23).**
+- Runtime: 21 tasks of 6–12 min each, ~55 min in total; MultiQC 4 min; trimmed reads 52 GB.
+- **968.3 M read pairs in → 676.3 M pass (69.8 %).** Almost all discarded reads are **adapter dimers** (pairs that are only adapter). Low quality, N and too-short reads are each ≤ 1.2 %.
 
-Runtime: 21 tasks, 6–12 min each (5 at a time). Everything was done in ~55 min (15:43 → 16:39). MultiQC took 4 min. Trimmed reads: 52 GB.
+| Library | Pairs in (M) | Kept % | Reads with adapter % | Duplication % | Q30 after % |
+|---|---|---|---|---|---|
+| AZ7650001 | 27.2 | 87.8 | 28.1 | 21.1 | 98.4 |
+| AZ7650002 | 34.7 | 89.3 | 31.5 | 18.4 | 98.4 |
+| AZ7650003 | 53.6 | **57.3** | 57.4 | 49.4 | 98.4 |
+| AZ7650004 | 38.8 | 73.2 | 42.5 | 31.2 | 98.3 |
+| AZ7650005 | 45.1 | **57.1** | 57.2 | 49.4 | 98.4 |
+| AZ7650006 | 41.9 | 76.2 | 40.8 | 33.3 | 98.4 |
+| AZ7650007 | 48.3 | 69.8 | 47.7 | 43.5 | 98.4 |
+| AZ7650008 | 45.8 | 66.4 | 49.8 | 45.6 | 98.4 |
+| AZ7650009 | 35.8 | 83.4 | 33.1 | 31.2 | 98.5 |
+| AZ7650010 | 52.8 | **41.4** | 70.1 | 61.2 | 98.4 |
+| AZ7650011 | 53.4 | **51.4** | 60.3 | 53.2 | 98.4 |
+| AZ7650012 | 39.9 | 70.6 | 46.1 | 36.6 | 98.4 |
+| AZ7650013 | 33.4 | 96.5 | 20.4 | 11.7 | 98.4 |
+| AZ7650014 | 41.4 | 93.6 | 26.3 | 20.5 | 98.4 |
+| AZ7650015 | 43.0 | 92.3 | 26.9 | 16.6 | 98.4 |
+| AZ7650016 | 49.2 | 95.0 | 20.1 | 14.1 | 98.4 |
+| AZ7650017 | 96.7 | **43.5** | 70.3 | 65.8 | 98.4 |
+| AZ7650018 | 32.7 | 95.3 | 23.8 | 13.3 | 98.4 |
+| AZ7650019 | 35.5 | 83.8 | 42.3 | 25.7 | 98.4 |
+| AZ7650020 | 84.4 | **47.3** | 64.3 | 66.4 | 98.4 |
+| AZ7650021 | 34.5 | 95.4 | 22.9 | 17.7 | 98.4 |
 
-**Total: 968.3 M read pairs in → 676.3 M pass (69.8 %).** Almost all the discarded reads are **adapter dimers**: pairs that are only adapter, with no plant sequence. Low quality, N and too-short reads are each ≤ 1.2 %.
-
-| Library | Pairs in (M) | Reads kept % | Adapter dimers % | Reads with adapter trimmed % | Duplication % | Q30 after % |
-|---|---|---|---|---|---|---|
-| AZ7650001 | 27.2 | 87.8 | 11.2 | 28.1 | 21.1 | 98.4 |
-| AZ7650002 | 34.7 | 89.3 | | 31.5 | 18.4 | 98.4 |
-| AZ7650003 | 53.6 | **57.3** | | 57.4 | 49.4 | 98.4 |
-| AZ7650004 | 38.8 | 73.2 | | 42.5 | 31.2 | 98.3 |
-| AZ7650005 | 45.1 | **57.1** | | 57.2 | 49.4 | 98.4 |
-| AZ7650006 | 41.9 | 76.2 | | 40.8 | 33.3 | 98.4 |
-| AZ7650007 | 48.3 | 69.8 | | 47.7 | 43.5 | 98.4 |
-| AZ7650008 | 45.8 | 66.4 | | 49.8 | 45.6 | 98.4 |
-| AZ7650009 | 35.8 | 83.4 | | 33.1 | 31.2 | 98.5 |
-| AZ7650010 | 52.8 | **41.4** | 57.6 | 70.1 | 61.2 | 98.4 |
-| AZ7650011 | 53.4 | **51.4** | | 60.3 | 53.2 | 98.4 |
-| AZ7650012 | 39.9 | 70.6 | | 46.1 | 36.6 | 98.4 |
-| AZ7650013 | 33.4 | 96.5 | | 20.4 | 11.7 | 98.4 |
-| AZ7650014 | 41.4 | 93.6 | | 26.3 | 20.5 | 98.4 |
-| AZ7650015 | 43.0 | 92.3 | | 26.9 | 16.6 | 98.4 |
-| AZ7650016 | 49.2 | 95.0 | | 20.1 | 14.1 | 98.4 |
-| AZ7650017 | 96.7 | **43.5** | 55.5 | 70.3 | 65.8 | 98.4 |
-| AZ7650018 | 32.7 | 95.3 | | 23.8 | 13.3 | 98.4 |
-| AZ7650019 | 35.5 | 83.8 | | 42.3 | 25.7 | 98.4 |
-| AZ7650020 | 84.4 | **47.3** | 51.5 | 64.3 | 66.4 | 98.4 |
-| AZ7650021 | 34.5 | 95.4 | | 22.9 | 17.7 | 98.4 |
-
-(Adapter dimer % was only extracted for 4 libraries so far. For the others it is ≈ 100 − kept %.)
-
-**What it means:**
-- Real adapter content is **20–70 % of reads**, much more than the quick 19-mer grep suggested (9–60 %).
-- Six libraries (03, 05, 10, 11, 17, 20) have **lots of adapter dimers and high duplication (49–66 %)**. That points to library prep with little input material. They lose about half their reads, but still keep 21–40 M pairs each.
+- Real adapter content is **20–70 % of reads**, more than the quick 19-mer grep suggested (9–60 %).
+- Six libraries (03, 05, 10, 11, 17, 20) have **many adapter dimers and high duplication (49–66 %)**, which points to low-input library prep. They lose about half their reads but keep 21–40 M pairs each.
 - Base quality is fine everywhere (Q30 ≈ 98.4 % after trimming).
-- Reports: `$A/qc_trim/multiqc/raw/AmaPa_raw.html`, `$A/qc_trim/multiqc/trimmed/AmaPa_trimmed.html`.
+
+**Decision:** trim with fastp before any alignment.
 
 ---
 
-## Alignment tests A and B
+## Test 2: Alignment: BRAKER4 built-in vs manual HISAT2
 
-### What is being compared
+**Why.** John's question 2. If our own BAMs were better, every later BRAKER4 run could reuse them through the `bam_files` column of `samples.csv`.
 
-Both tests use **HISAT2 from the same container** (`teambraker/braker3:v3.1.1`, saved as `$A/singularity_images/braker3_v3.1.1.sif`). So this is **not** HISAT2 vs another aligner. It compares **BRAKER4's automatic alignment** with **an alignment we control**.
+**What is compared.** Both tests use **HISAT2 from the same container** (`teambraker/braker3:v3.1.1`). So this is not HISAT2 vs another aligner: it is **BRAKER4's automatic alignment** vs **an alignment we control**.
 
 | | **Test A: BRAKER4 aligns** | **Test B: we align** |
 |---|---|---|
-| Runs through | BRAKER4 rules `hisat2_index` + `hisat2_align` (Snakemake) | our own SLURM scripts |
-| Reads (all trimmed by fastp) | trimmed pairs R1/R2 only (BRAKER4 has no input for singles) | trimmed pairs **+ singles + fastp unpaired reads** |
+| Runs through | BRAKER4 rules `hisat2_index` + `hisat2_align`, only those targets requested | our own SLURM array (`build_index.sb`, `align_array.sb`) |
+| Reads (fastp-trimmed) | pairs only (BRAKER4 has no input for singles) | pairs **+ singles + fastp unpaired reads** |
 | HISAT2 options | default + `--dta` | `--dta --max-intronlen 50000` |
-| Output | one sorted BAM + `.csi` per library | one sorted BAM + `.csi` per library |
-| Used in BRAKER by | automatic | the `bam_files` column of `samples.csv` (BRAKER4 then skips its own alignment) |
-| CPUs | 5 jobs × 16 CPUs = 80 | array, 5 at a time × 16 CPUs = 80 |
+| CPUs | 5 jobs × 16 | array, 5 at a time × 16 |
 
-**Why test B matters:** if its BAMs are good, every later BRAKER test (Illumina only, Illumina + Iso-Seq, …) can reuse them, instead of realigning 21 libraries each time.
+Both use the **unmasked** reference: HISAT2 ignores lowercase, so the BAMs stay valid for a soft-masked genome with the same sequence names. Test A sets `genome_masked` to the unmasked genome so BRAKER4 does not run RepeatMasker. BRAKER4 names each library after its R1 file without `_R1` (`AZ7650001-trim_R1.fq.gz` → `AZ7650001-trim.sorted.bam`).
 
-**Genome:** both tests use the **unmasked** reference. HISAT2 ignores softmasking (lowercase), and the EDTA-masked genome should have the same sequence names, so the BAMs remain valid for BRAKER.
-
-### SLURM jobs
-
-Current submission (the first one, `19710232`–`19710457`, was cancelled. It used raw reads, and its index failed on the `/mnt/research` path):
-
-| Job ID | Name | What it does | Depends on |
-|---|---|---|---|
-| `19711758` (array 1–21, `%5`) | `AmaPa_qc_trim` | FastQC + fastp per library | – |
-| `19711759` | `AmaPa_multiqc` | MultiQC raw vs trimmed | `19711758` OK |
-| `19711762` | `AmaPa_B_index` | test B HISAT2 index | – |
-| `19711763` (array 1–21, `%5`) | `AmaPa_B_align` | test B alignments | `19711758` + `19711762` OK |
-| `19711764` | `AmaPa_testA` | test A Snakemake orchestrator | `19711758` OK |
-| `19711765` | `AmaPa_report` | builds the A vs B report | end of `19711763` and `19711764` |
-
-A and B run **at the same time**, each limited to 80 CPUs.
-
-### Test A: files and commands
-
-`$A/test_A_builtin_hisat2/samples.csv` (fastq paths shortened here):
-
-```
-sample_name,genome,genome_masked,protein_fasta,bam_files,fastq_r1,fastq_r2,sra_ids,varus_genus,varus_species,isoseq_bam,isoseq_fastq,busco_lineage,reference_gtf
-AmaPa,<genome.fasta>,<genome.fasta>,,,<21 x $A/qc_trim/trimmed/<LIB>-trim_R1.fq.gz, ':'-separated>,<21 x ...-trim_R2.fq.gz>,,,,,,embryophyta_odb12,
-```
-
-- `genome_masked` is set to the unmasked genome **on purpose**. Otherwise BRAKER4 would first run RepeatMasker, which we do not want for an alignment-only test.
-- `config.ini` is a copy of `config.ini.example`, with `cpus_per_task = 16`, `mem_of_node = 32000`, `max_runtime = 1440` and `braker3_image = $A/singularity_images/braker3_v3.1.1.sif`.
-
-Orchestrator (`run_test_A.sb`). It only asks for the BAM files, so **only the alignment part** of BRAKER4 runs (`prepare_masked_genome` → `hisat2_index` → 21 × `hisat2_align`):
+Test B per library:
 
 ```bash
-source $A/braker4_env.sh
-cd $A/test_A_builtin_hisat2
-export BRAKER4_CONFIG=$PWD/config.ini
-snakemake -s $A/BRAKER4/Snakefile --workflow-profile $A/BRAKER4/profiles/weedlab_slurm --jobs 5 \
-    output/AmaPa/hisat2_aligned/AZ7650001-trim.sorted.bam ...   # all 21 libraries
-```
-
-BRAKER4 derives the library ID from the R1 file name by removing `_R1`, so `AZ7650001-trim_R1.fq.gz` becomes `AZ7650001-trim.sorted.bam`.
-
-Outputs: `output/AmaPa/hisat2_aligned/*.sorted.bam`. Timing: `benchmarks/AmaPa/hisat2/`. HISAT2 summaries: `logs/AmaPa/hisat2/`.
-
-### Test B: files and commands
-
-Index (`build_index.sb`, 16 CPUs, 32 GB):
-
-```bash
-singularity pull $A/singularity_images/braker3_v3.1.1.sif docker://teambraker/braker3:v3.1.1
-singularity exec -B /mnt $SIF hisat2-build -p 16 <genome.fasta> $A/test_B_manual_hisat2/index/genome
-```
-
-Alignment (`align_array.sb`, array 1–21 with `%5`, 16 CPUs, 32 GB each):
-
-```bash
-LIB=$(printf "AZ7650%03d" $SLURM_ARRAY_TASK_ID)
-T=$A/qc_trim/trimmed
 hisat2 -x index/genome -1 $T/$LIB-trim_R1.fq.gz -2 $T/$LIB-trim_R2.fq.gz \
   -U $T/$LIB-trim_singles.fq.gz,$T/$LIB-unpaired1.fq.gz,$T/$LIB-unpaired2.fq.gz \
   --dta --max-intronlen 50000 -p 12 --summary-file logs/$LIB.summary.txt \
@@ -313,130 +257,250 @@ hisat2 -x index/genome -1 $T/$LIB-trim_R1.fq.gz -2 $T/$LIB-trim_R2.fq.gz \
 samtools index -c bam/$LIB.sorted.bam
 ```
 
-Outputs: `bam/*.sorted.bam`. HISAT2 summaries: `logs/*.summary.txt`.
+Jobs: QC/trimming `19711758`, MultiQC `19711759`, B index `19711762`, B align `19711763`, A `19722316` (the first A attempt `19711764` failed on the `tmpdir` quoting), report `19722317`. `$A/reports/alignment_report.sh` builds `alignment_test_A_vs_B.md` (summary) and `.tsv` (per library); A timing from Snakemake `benchmarks/`, B timing from `sacct`.
 
----
-
-## Report
-
-`$A/reports/alignment_report.sh` runs as job `19710457` once A and B are done. It writes:
-
-- `$A/reports/alignment_test_A_vs_B.tsv`: one line per library and test, with wall time, CPU time, max RAM, input reads, overall alignment rate, mapped reads (`samtools flagstat`), % properly paired, and BAM size.
-- `$A/reports/alignment_test_A_vs_B.md`: summary table (index build time, total wall and CPU hours, max RAM, total and mapped reads, mean alignment rate, BAM size, libraries OK) plus the start and end time of each test.
-
-Test A timing comes from the Snakemake `benchmarks/` files. Test B timing comes from `sacct`.
-
-**Results (2026-10-23).** Report: `$A/reports/alignment_test_A_vs_B.md` and `.tsv` (per library).
+**Result (2026-10-24).**
 
 | | Test A (BRAKER4 built-in) | Test B (manual) |
 |---|---|---|
 | HISAT2 index | 2 min | 2 min |
-| Wall time, all 21 alignments (5 at a time) | 52 min (incl. Snakemake overhead) | 45 min |
-| Sum of wall time per library | 2.5 h | 2.4 h |
+| Wall time, 21 alignments (5 at a time) | 52 min (incl. Snakemake overhead) | 45 min |
 | Sum of CPU time | **15.2 h** | **22.4 h** |
 | Max RAM per job | 8.0 GB | 10.1 GB |
-| Input reads (HISAT2: pairs + unpaired) | 676 M pairs | 676 M pairs + 39 M unpaired |
+| Input reads | 676 M pairs | 676 M pairs + 39 M unpaired |
 | Overall alignment rate (mean of 21) | 77.6 % | 77.2 % |
 | Properly paired (per library) | 56–75 % | **same to 0.01 %** |
 | BAM total | 45.3 GB | 46.2 GB |
 | Libraries OK | 21/21 | 21/21 |
 
-**Conclusion: the two alignments are practically the same.**
-- Properly paired % is identical in every library. Adding singles + unpaired reads (B) adds ~6 % more reads, but they are single-end and do not change the paired alignments.
-- A's overall rate is 0.3–0.8 points higher only because the single-end reads in B align a bit worse and pull the mean down.
-- `--max-intronlen 50000` made no visible difference.
-- B used ~50 % more CPU time (more reads).
-- **Decision (proposed): use BRAKER4's built-in alignment on the trimmed reads.** It is simpler, cheaper, and the BAMs are equivalent. Either set of BAMs can be reused in later runs via `bam_files`.
-- Lowest libraries in both tests: AZ7650020 (61 %) and AZ7650017 (66–67 %), the same ones with the most adapter dimers.
-- Note: the `mapped_reads` column in the report is from `samtools flagstat` "mapped", which counts **alignment records** (both mates + secondary alignments). That is why it is larger than the input read count. Use `overall_align_rate` and `properly_paired_pct` to compare.
+- Properly paired % is identical in every library. The extra single-end reads of B do not change the paired alignments; they align slightly worse, which pulls B's mean rate down.
+- `--max-intronlen 50000` made no visible difference. B used ~50 % more CPU time (more reads).
+- Lowest libraries in both: AZ7650020 (61 %) and AZ7650017 (66–67 %), the ones with the most adapter dimers.
+- The report's `mapped_reads` (`samtools flagstat` "mapped") counts alignment records, including both mates and secondary alignments, so it is larger than the read count. Compare `overall_align_rate` and `properly_paired_pct` instead.
 
-Test A's first attempt failed: `tmpdir` in the profile needs inner quotes (`tmpdir: "'/path'"`), because Snakemake evaluates resource strings as Python. Fixed and resubmitted as `19722316` (52 min); the report was `19722317`.
+**Decision:** use BRAKER4's built-in alignment on the trimmed reads. **Still to do (John):** test C with STAR (`--outSAMstrandField intronMotif`).
 
 ---
 
-## Softmasked genome (EDTA)
+## Test 3: Soft-masking with EDTA
 
-John put the EDTA outputs in `Weed_lab/Amaranthus/EDTA_out/` (2026-10-24):
+**Why.** BRAKER needs a **soft-masked** genome (repeats in lowercase, sequence kept). John's EDTA outputs (2026-10-24, `EDTA_out/`):
 
 | File | What it is |
 |---|---|
 | `...fasta.mod.EDTA.TEanno.gff3` | all annotated TEs (535,669 elements) |
-| `...fasta.mod.EDTA.TEanno.sum` | summary: **48.4 % of the genome is TE** (helitron 10.9 %, Copia 8.0 %, Mutator 6.1 %, Gypsy 5.7 %, …) |
+| `...fasta.mod.EDTA.TEanno.sum` | summary: **48.4 % TE** (helitron 10.9 %, Copia 8.0 %, Mutator 6.1 %, Gypsy 5.7 %, …) |
 | `...fasta.mod.EDTA.TElib.fa` | TE library (11 MB) |
-| `...fasta.mod.MAKER.masked` | **hard-masked** genome (TEs replaced by `N`), for MAKER |
+| `...fasta.mod.MAKER.masked` | **hard-masked** genome for MAKER |
 
-**The `MAKER.masked` genome cannot be used for BRAKER.** It has 0 % lowercase and 18.9 % N (the original has 5.0 % N in gaps). So it is **hard-masked**, and only partially: EDTA's MAKER file masks with a low threshold, mostly long TEs. BRAKER needs a **softmasked** genome: repeats in lowercase, sequence kept.
+**`MAKER.masked` cannot be used for BRAKER.** It has 0 % lowercase and 18.9 % N (the original has 5.0 % N in gaps): hard-masked, and only with a low threshold (mostly long TEs).
 
-So we built one from the original genome + `TEanno.gff3`, with **`bedtools maskfasta -soft`**. That is the standard tool for this: it lowercases every interval of the GFF3 and leaves the rest of the sequence unchanged.
-
-Job `$A/genome/softmask_bedtools.sb` (SLURM `19808647`, 2 CPUs, 8 GB, **42 s**), container `quay.io/biocontainers/bedtools:2.31.1--h13024bc_3`:
+**How.** `bedtools maskfasta -soft` lowercases every interval of the GFF3 and leaves the rest unchanged. Job `$A/genome/softmask_bedtools.sb` (SLURM `19808647`, 2 CPUs, 8 GB, **42 s**), container `quay.io/biocontainers/bedtools:2.31.1--h13024bc_3`:
 
 ```bash
-singularity exec -B /mnt bedtools_2.31.1.sif bedtools maskfasta -soft \
-    -fi /mnt/ufs18/rs-028/Weed_lab/Amaranthus/Amaranthus_palmeri.reference.genome.fasta \
-    -bed /mnt/ufs18/rs-028/Weed_lab/Amaranthus/EDTA_out/Amaranthus_palmeri.reference.genome.fasta.mod.EDTA.TEanno.gff3 \
-    -fo $A/genome/AmaPa.EDTA.softmasked.fa
+bedtools maskfasta -soft -fi <genome.fasta> -bed <...EDTA.TEanno.gff3> -fo $A/genome/AmaPa.EDTA.softmasked.fa
 ```
 
-Result: **`$A/genome/AmaPa.EDTA.softmasked.fa`** (md5 `2e64824710cfcd0f51c82c1883de669f`), 384,100,299 bp, 18 sequences, **46.63 % lowercase**. That is consistent with the 48.4 % TE of the non-N length in the `.sum`.
+**Result.** `$A/genome/AmaPa.EDTA.softmasked.fa` (md5 `2e64824710cfcd0f51c82c1883de669f`), 384,100,299 bp, 18 sequences, **46.63 % lowercase**, consistent with 48.4 % TE of the non-N length. Checks:
+- same 18 sequence names, in the same order as the original genome (EDTA's own files put `Chr00A` first);
+- same sequence as the original, ignoring case;
+- byte-identical to a first version made with a small Python script (`softmask_from_gff.py`).
 
-Checks (in the same job):
-- same 18 sequence names, **in the same order** as the original genome (EDTA's own files put `Chr00A` first);
-- same sequence as the original, ignoring case: no base changed;
-- byte-identical (same md5) to a first version we made with a small Python script (`softmask_from_gff.py`). bedtools is kept as the official method.
+**Decision:** bedtools soft-masking is the method. It is now the `softmask` rule of the Snakefile (test 7).
+
+**New EDTA (2026-10-27).** John re-ran EDTA with a new image and replaced `EDTA_out/`. The new `.sum` gives 47.43 % TE, against 48.4 % before. Soft-masked with bedtools: `$A/genome/AmaPa.EDTA_20261027.softmasked.fa`, 45.69 % of all bases, 48.09 % of non-N. **Run 1 used the first EDTA.**
 
 ---
 
-## Run 1: BRAKER4, EDTA softmask + Illumina (built-in alignment) + OrthoDB
+## Test 4: Run 1: BRAKER4, Illumina + proteins
 
-**Decided by John (2026-10-26):** start with the EDTA outputs, the Illumina data and BRAKER4's built-in alignment. STAR and Iso-Seq are compared later.
+**Why.** John (2026-10-26): "use the EDTA outputs, the Illumina data, and built-in alignment and see how it goes". STAR and Iso-Seq come later.
 
 | | |
 |---|---|
 | Directory | `$A/run1_illumina_builtin/` |
-| Genome | `$A/genome/AmaPa.EDTA.softmasked.fa` (`genome` and `genome_masked`, so BRAKER4 does not mask again) |
+| Genome | `$A/genome/AmaPa.EDTA.softmasked.fa` (as `genome` and `genome_masked`, so BRAKER4 does not mask again) |
 | RNA-seq | 21 trimmed pairs `$A/qc_trim/trimmed/<LIB>-trim_R1/R2.fq.gz` → BRAKER4 HISAT2 |
 | Proteins | `$A/proteins/Viridiplantae.fa` (OrthoDB v12) |
 | BUSCO | `embryophyta_odb12` |
-| Mode (from the dry-run) | **ETP** (transcripts + proteins), genome pre-masked, 57 jobs |
+| Mode | **ETP** (transcripts + proteins), genome pre-masked, 57 jobs |
 | `config.ini` | example defaults, plus `cpus_per_task = 48`, `mem_of_node = 180000`, `max_runtime = 10080`, `braker3_image` = local `.sif` |
-| Orchestrator | `run1.sb`, SLURM `19914622` (general-long, 7 days) |
-| Limits | `--jobs 2 --max-threads 48` (≤ 96 CPUs at a time); `--set-resources hisat2_align:mem_mb=32000` |
+| Orchestrator | `run1.sb`, SLURM `19914622`: `--jobs 2 --max-threads 48` (≤ 96 CPUs at a time), `--set-resources hisat2_align:mem_mb=32000` |
 
-The profile's `max-threads: 16` (set for the alignment tests) would cap GeneMark/AUGUSTUS at 16 threads, hence `--max-threads 48` on the command line.
+The profile's `max-threads: 16` (from test 2) would cap GeneMark/AUGUSTUS at 16 threads, hence `--max-threads 48`.
 
-**Results (2026-10-27).** Orchestrator `19914622` COMPLETED in **11 h 40 min** (2026-10-26 08:17 → 19:56). No errors, no reruns.
-
-Outputs in `$A/run1_illumina_builtin/output/AmaPa/results/`: `braker.gtf/.gff3/.aa/.codingseq` (gz), `braker.longest.*`, `braker_utr.gtf`, `hintsfile.gff`, `gene_support.tsv`, `braker_report.html`, `quality_control/`.
+**Result (2026-10-26).** **11 h 40 min** (08:17 → 19:56), no errors, no reruns. Outputs in `$A/run1_illumina_builtin/output/AmaPa/results/`.
 
 | Gene set | |
 |---|---|
-| Genes | 24,442 |
-| Transcripts | 29,665 (1.21 per gene) |
+| Genes / transcripts | 24,442 / 29,665 (1.21 per gene) |
 | Mean exons per transcript | 5.62 |
 | Single-exon transcripts | 6,794 (22.9 %) |
 | CDS length, mean / median | 1,340 / 1,101 bp |
+| Sources in `braker.gtf` (genes) | AUGUSTUS 22,636, GeneMarkS-T 1,330, GeneMark.hmm3 476 |
 
 | BUSCO `embryophyta_odb12` (n = 2026) | C | S | D | F | M |
 |---|---|---|---|---|---|
 | Genome (ceiling) | 98.8 % | 94.4 % | 4.4 % | 0.3 % | 0.9 % |
 | **Predicted proteins** | **98.7 %** | 93.6 % | 5.0 % | 0.3 % | 1.0 % |
 
-The annotation recovers 1999 of the 2001 BUSCOs present in the genome. For scale: the old MAKER annotation in `AmaPa_maker_out/` has 26,353 genes (not yet BUSCO'd with the same lineage).
+- The annotation recovers 1,999 of the 2,001 BUSCOs present in the genome.
+- AUGUSTUS training: GeneMark-ETP 30,783 predictions → 19,103 ETP training genes → 5,004 training + 300 test genes.
 
-AUGUSTUS training (`training_summary.txt`): GeneMark-ETP 30,783 predictions → 19,103 ETP training genes → 5,004 training + 300 test genes. Accuracy before optimization: nucleotide Sn 96.7 % / Sp 85.2 %, exon Sn 86.0 % / Sp 82.0 %.
+| AUGUSTUS accuracy (300 test genes) | Nucleotide Sn / Sp | Exon Sn / Sp | Gene Sn / Sp |
+|---|---|---|---|
+| Before optimization | 96.7 / 85.2 % | 86.0 / 82.0 % | 39.3 / 33.7 % |
+| After optimization | 96.7 / 85.5 % | 86.7 / 82.8 % | 40.0 / 34.4 % |
 
 Versions: BRAKER4 0.5.0-beta, GeneMark-ETP 1.02, AUGUSTUS 3.5.0, HISAT2 2.2.1, StringTie 2.2.1, TSEBRA 23ef205, BUSCO 6.1.0, compleasm 0.2.8.
 
-**Note on EDTA:** Run 1 used the first EDTA outputs (softmask 46.6 %). John re-ran EDTA on 2026-10-27 with a new image and replaced the files in `EDTA_out/` (new `.sum`: 47.43 % TE vs 48.4 % before). He expects only slight differences. The softmasked genome has not been rebuilt from the new files yet.
+**About the BUSCO number.** BUSCO looks for 2,026 genes expected in single copy in all land plants, in the proteins it is given. It does not compare two annotations. The genome BUSCO searches the assembly directly and is the ceiling. BUSCO says nothing about false genes (TE ORFs, fragments) or the exact structure of the other ~22 k genes. The old MAKER annotation (`AmaPa_v01.0`, 26,353 genes) has **not** been BUSCO'd with the same lineage yet.
 
 ---
 
-## Iso-Seq: what the raw file contains (2026-10-26)
+## Test 5: IWGC format of Run 1 and the phase bug
+
+**Why.** Run 1 was run with BRAKER4 directly, not through the v3 Snakefile, so it only had BRAKER IDs (`g1.t1`). The IWGC deliverable is `<SP>.v3.gff3`.
+
+**How.** The v3 Snakefile with `braker4_results` pointing to Run 1 (`$A/v3_structural/`; test 6). It runs:
+- `finalize_gff3`: `braker.gtf` → GFF3 with IWGC IDs;
+- `extract_sequences`: gffread proteins/CDS, longest isoform per gene;
+- `busco`: BUSCO 6.1.0 on the longest isoforms.
+
+Job `20000652`, 13 min.
+
+**Result.**
+- `AmaPa.v3.gff3`: 24,442 genes / 29,665 mRNAs, IDs `AmaPaChr01Ag000010`, `-mRNA-1`, `:1`, `:cds`.
+- Features: 24,442 `gene`, 29,665 `mRNA`, 166,596 `exon`, 166,596 `CDS`. Exons = CDS (no UTRs, see test 9).
+- BUSCO of the final proteins: C 98.7 % [S 93.6, D 5.0], F 0.3 %, M 1.0 %. That is the same as BRAKER4's own BUSCO, because the conversion removes no genes.
+
+**Bug found in `finalize_gff3.py`.**
+- The stats showed 11 CDS not ×3 and 5 proteins with internal stops, all from GeneMark.hmm3 models.
+- 8 of those models start mid-codon (5′-partial: GTF frame 1 or 2 on the first CDS). The script always started the phase at 0, so they were translated in the wrong frame.
+  - Example: `g14206.t1` has a first CDS with frame 1. The CDS became 358 nt (BRAKER: 357) and the protein got internal stops.
+- **Fix:** the first phase now comes from the GTF frame of the 5′ CDS. For complete models nothing changes. Rerun: job `20001261`, 11 min.
+- After the fix:
+  - only the phase column of 8 mRNAs changed (26 CDS lines);
+  - internal stops 5 → 0;
+  - **every protein (29,665/29,665) matches BRAKER's `braker.aa`**.
+- The 3 remaining "CDS not ×3" are 3′-partial models: no stop codon, and the CDS ends mid-codon. BRAKER writes an `X` for the incomplete last codon, gffread leaves it out. The rest of the protein is identical.
+- *P. minor* `PhaMi.v3` has the same issue at small scale: 6 CDS not ×3 and 1 internal stop of 49,216. **Not regenerated yet.**
+
+---
+
+## Test 6: BRAKER4 inside the v3 Snakefile
+
+**Why.** Run the whole annotation from the v3 pipeline instead of by hand.
+
+**How.** New options in `structural/` (now on `main`, commit `520a7ab`):
+- `predictor: braker3 | braker4`;
+- the `braker` rule (BRAKER4 mode):
+  - writes BRAKER4's `samples.csv` and `config.ini` with `scripts/braker4_setup.py`;
+  - runs BRAKER4's Snakemake on SLURM in `braker4_run/`, with BRAKER4's own environment and profile;
+  - copies `braker.gtf`/`braker.aa` and the QC to `braker_outputs/`;
+- `braker4_results`: reuse a finished BRAKER4 run (used for test 5);
+- `run_structural_braker4.sb`: a 2-CPU orchestrator. Every other rule is its own SLURM job (`profiles/slurm/`).
+
+Documentation: [Structural pipeline](Structural-Pipeline#braker4-predictor-braker4), [Configuration](Configuration).
+
+**Checks.**
+- For Run 1's inputs, `braker4_setup.py` writes a `samples.csv` **byte-identical** to the hand-made one, and a `config.ini` with the same keys and values. (A first version wrote `\r\n` line endings; fixed.)
+- Dry-runs on `$A/v3_structural/`:
+  - with the Run 1 inputs: "Nothing to be done";
+  - full BRAKER4 run with EDTA: 9 jobs (`edta`, `softmask`, `faidx_masked`, `protein_db`, `braker`, `finalize_gff3`, `extract_sequences`, `busco`, `all`);
+  - with John's EDTA via `te_annotation_gff`: 8 jobs (no `edta`).
+- A real end-to-end BRAKER4 run through the Snakefile has **not** been done yet. The natural test is the rerun with the new EDTA outputs.
+
+---
+
+## Test 7: EDTA rule of the Snakefile
+
+**Why.** John: EDTA should replace RepeatModeler/RepeatMasker in the Snakefile, following his commands in `Weed_lab/projects/Run_EDTA/02_scripts/run_cmd.sb`, but without hardcoded inputs.
+
+**How.** Rule `edta`, with options from the config (`edta_species`, `edta_cds`, `edta_sensitive`, `edta_threads`):
+
+```bash
+EDTA.pl --genome inputs/<fasta_file> --species others --step all [--cds inputs/<edta_cds>] \
+        --anno 1 --evaluate 0 --sensitive 0 --overwrite 1 --threads 8
+```
+
+The `softmask` rule then runs bedtools with `*.mod.EDTA.TEanno.gff3`. It first checks that every sequence in the GFF exists in the genome, because EDTA may shorten names longer than 15 characters.
+
+**Image.** John's `Run_EDTA/images/EDTA_1.9.6.sif` = `quay.io/biocontainers/edta:1.9.6` + GNU grep/sed/gawk/findutils. The other image there, `EDTA_v1.9.6.sif`, has busybox `grep` and fails ("wrong built-in grep"). In the pipeline it is `images/EDTA.sif`, the name John suggested.
+
+**Test.** `$A/edta_test/`, job `20002255`: Chr17A only (15.1 Mb), `--cds` = MAKER CDS of AmaPa, 8 threads.
+
+| | |
+|---|---|
+| Runtime / peak RAM | **26 min / 1.2 GB** |
+| TE (EDTA summary) | 21.99 % |
+| Soft-masked by bedtools | 3,233,169 / 15,149,072 bp (21.3 %) |
+| Outputs | `edta_outputs/Chr17A.fa.mod.EDTA.TEanno.gff3`, `.TElib.fa`, `.TEanno.sum`; `masking_outputs/Chr17A.fa.softmask.fasta` |
+
+The TE % is lower than for the whole genome because the TE library was built from 15 Mb only. The test checks the rule, not the masking level.
+
+John's whole-genome AmaPa run (`AmaPa_EDTA-19912043`): **15 h 54 min, 8 CPUs, 21 GB RAM**, 47.43 % TE.
+
+---
+
+## Test 8: Pre-processing script
+
+**Why.** Decision with the user: trimming is **not** part of the Snakefile. It is a separate script, [`preprocessing/pre_processing_IWGC.py trim`](Pre-processing), that runs FastQC → fastp → FastQC → MultiQC and writes `trimming_summary.tsv`.
+
+**Test.** Library AZ7650001, 16 threads, inputs given through the symlinked `/mnt/research/...` path:
+- job `20001961`: 5.5 min;
+- final version, job `20003876`: 5.2 min.
+
+The result is **identical to test 1's manual trimming**: 27,237,546 → 23,901,918 pairs, with the same base count, adapter-trimmed reads (15,332,626) and filter counts (6,074,836 adapter dimers, 591,648 too short, …). The symlinked path works because the script binds real paths.
+
+---
+
+## Test 9: UTRs from BRAKER4
+
+**Why.** `AmaPa.v3.gff3` has no UTRs (exons = CDS). Gene finders predict only the coding region.
+
+**How BRAKER4 adds UTRs.** Rule `add_utr` → `stringtie2utr.py` (K. Hoff):
+- it takes the StringTie assembly made inside GeneMark-ETP from the Illumina BAMs;
+- for each BRAKER transcript, it looks for a StringTie transcript with the **same intron chain** (single-exon genes: overlap);
+- it copies that transcript's ends as UTRs, capped at 5 kb.
+
+The result is a separate file, `braker_utr.gtf`. `braker.gtf` stays CDS-only, because the ends of short-read assemblies are imprecise (coverage drops, read-through into neighbours).
+
+**Result on Run 1:**
+- **16,212 / 29,665 transcripts (55 %)** got a UTR: 15,842 a 5′ UTR, 15,975 a 3′ UTR. Median segment length: 131 bp (5′), 266 bp (3′).
+- Artefacts to clean:
+  - 29,677 "3′ UTR" features that are exactly the 3-bp stop codon;
+  - 324 UTR segments overlapping the CDS or stop;
+  - `exon` lines not extended over the UTRs.
+
+**Proposed (not done):** an `add_utrs` option.
+- `finalize_gff3.py` would read `braker_utr.gtf`, drop the artefacts, build exons = CDS + UTR, and write `five_prime_UTR`/`three_prime_UTR` features.
+- The CDS, proteins and gene numbering stay unchanged (numbering by CDS position).
+- Iso-Seq (full-length transcripts) should give much better UTRs.
+
+---
+
+## Deliverable in Weed_lab
+
+**`Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`** (556 MB, group `Weed_lab`, `README.md` + `md5sums.txt`):
+
+| Folder | Content |
+|---|---|
+| `annotation/` | **`AmaPa.v3.gff3`**, `AmaPa.v3.proteins.fa`, `AmaPa.v3.cds.fa`, `AmaPa.v3.longest.proteins.fa`, `AmaPa.v3.stats.txt`, `AmaPa.v3.excluded_internal_stop.txt` |
+| `busco/` | BUSCO of the final proteins (+ run archive), of the genome, BRAKER4's BUSCO of its raw proteins, compleasm of the genome |
+| `braker4_raw/` | BRAKER4 `output/AmaPa/results` (incl. `braker_utr.gtf`, `hintsfile.gff`, `braker_report.html`, `quality_control/`) |
+| `augustus_model/AmaPa/` | trained AUGUSTUS parameters |
+| `genome/` | the soft-masked genome used (first EDTA) |
+| `reports/` | `trimming_summary.tsv` (21 libraries), MultiQC raw/trimmed, fastp JSON, alignment test A vs B |
+| `run_config/` | v3 `config.yaml`, BRAKER4 `samples.csv` + `config.ini` + profile, submit scripts, orchestrator log |
+
+---
+
+## Iso-Seq: what the raw file contains
 
 `isoseq_data/...ccs.bam`: **4,573,179 HiFi reads**, mean length ~1.6 kb (max 10.5 kb), read quality ~0.9997. Header: only `ccs` 6.3.0 (SMRT Link 11, Sequel II) was run, **no lima, no isoseq refine**.
 
-Scan of the first 50,000 reads for known primers:
+Scan of the first 50,000 reads:
 
 | Sequence | Found |
 |---|---|
@@ -445,41 +509,36 @@ Scan of the first 50,000 reads for known primers:
 | 3′ primer `GTACTCTGCGTTGATACCACTGCTT` | 88 % |
 | poly-A right before the 3′ primer | 94 % |
 | primer in the middle of the read (concatemer) | 1.5 % |
-| 16 bp before the 5′ primer | `TCACGTGCTCACTGTG` in almost every read. Its reverse complement `CACAGTGAGCACGTGA` follows the 3′ primer. |
+| 16 bp before the 5′ primer | `TCACGTGCTCACTGTG` in almost every read; its reverse complement `CACAGTGAGCACGTGA` follows the 3′ primer |
 
-Read structure: `[TCACGTGCTCACTGTG][NEB 5′] cDNA [polyA][3′ primer][CACAGTGAGCACGTGA]`. That is NEB kit primers plus what looks like **one symmetric PacBio barcode** (not yet matched to an official barcode name; ask John or the facility). lima needs these sequences as input (it does not discover primers). The `primers.fasta` for lima will be built from them. Check: lima should keep roughly the ~86 % of reads with primers.
-
-Lima/refine are needed **only for Iso-Seq**. Illumina has no primers; its equivalent (adapter trimming) was done with fastp.
+- **Read structure:** `[TCACGTGCTCACTGTG][NEB 5′] cDNA [polyA][3′ primer][CACAGTGAGCACGTGA]`.
+- **Barcode:** this is NEB kit primers plus what looks like one symmetric PacBio barcode. The barcode is not yet matched to an official name.
+- **lima:** it needs these sequences as input (it does not discover primers), so a `primers.fasta` will be built from them. lima should keep roughly the ~86 % of reads that carry the primers.
+- **Illumina:** lima and refine are for Iso-Seq only. Illumina has no primers; its equivalent step (adapter trimming) was test 1.
 
 ---
 
-## Notes and things we noticed
+## Notes
 
-- **Adapters were still in the reads** (Nextera, 9–60 % of reads). Now trimmed with fastp, see [Read QC and trimming](#read-qc-and-trimming).
-- **Singles are only in test B.** That alone gives B slightly more mapped reads. Keep it in mind when reading the report.
 - Read names look like `@AZ7650001:0` (renamed, no `/1` `/2`). HISAT2 pairs reads by file position, so this is fine.
+- The 6 low-input libraries align worst (test 2) and lose the most reads (test 1), but each still keeps 21–40 M pairs.
 
 ---
 
-## Waiting on
+## Open items and next steps
 
-| What | From | Needed for |
-|---|---|---|
-| Iso-Seq library kit / primer sequences | John | `lima` + `isoseq refine` on the raw CCS BAM |
-
----
-
-## Next steps
-
-1. ~~Read the A vs B report and decide which BAMs to use.~~ Done: equivalent, use the built-in alignment.
-2. Look through the MultiQC reports.
-3. Iso-Seq: `lima` (with the kit primers) → `isoseq refine` → give BRAKER4 the FLNC reads (`isoseq_fastq`) or a BAM aligned with minimap2 (`isoseq_bam`).
-4. BRAKER4 runs with the softmasked genome:
-   - Illumina only;
-   - Iso-Seq only;
-   - Illumina + Iso-Seq (BRAKER4 runs two GeneMark-ETP instances and merges them).
-5. Compare BUSCO (`embryophyta_odb12`) between runs, and against the MAKER annotation in `AmaPa_maker_out/`.
-6. Write down how BRAKER4 differs from BRAKER3 (question 1).
+| Item | Status |
+|---|---|
+| Iso-Seq: lima (inferred `primers.fasta`) → isoseq refine → FLNC; wire `isoseq_fastq` into the `braker4` mode | next |
+| BRAKER4 Illumina + Iso-Seq run, compared with Run 1 (BUSCO, gene counts, UTRs) | after Iso-Seq |
+| Test C: STAR alignment vs BRAKER4's HISAT2 | John's plan |
+| Rerun with the new EDTA outputs through the Snakefile (also the first end-to-end Snakefile test) | to decide |
+| BUSCO of the MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |
+| `add_utrs` option (test 9) | proposed |
+| Regenerate `PhaMi.v3.gff3` with the phase fix | to decide |
+| Functional annotation of `AmaPa.v3` | not started |
+| Confirm the Iso-Seq barcode name with John / the facility | optional |
+| Write up BRAKER4 vs BRAKER3 (question 1) | pending |
 
 ---
 
@@ -487,25 +546,23 @@ Lima/refine are needed **only for Iso-Seq**. Illumina has no primers; its equiva
 
 **2026-10-23**
 - John reorganized the inputs in `Weed_lab/Amaranthus/`.
-- Cloned BRAKER4 and installed Snakemake 8.18.2 + SLURM plugin 2.6.0 in `$A/envs/braker4`. Fixed the pip keyring hang, the NVIDIA index, `~/.local` packages and the pandas pin (see [Installing BRAKER4](#installing-braker4)).
-- Created the `weedlab_slurm` profile and fixed the 5-thread cap.
-- Downloaded OrthoDB v12 Viridiplantae (job `19709899`, 4 min 51 s, 12,325,022 proteins).
-- Chose BUSCO lineage `embryophyta_odb12` (`eudicots_odb12` does not exist).
-- Submitted alignment tests A and B (`19710232`, `19710233`, `19710234`) and the report (`19710457`) on the **raw** reads.
-- The index job failed after 30 min: the container could not open `/mnt/research/...` (symlink chain). Switched to the real path `/mnt/ufs18/rs-028/...`.
-- John: reads must be adapter-trimmed (fastp) and checked (FastQC + MultiQC) before alignment. We confirmed 9–60 % of reads carry the Nextera adapter. Cancelled the raw-read A/B jobs before any alignment ran.
-- Submitted QC/trimming (`19711758`), MultiQC (`19711759`), and A/B on trimmed reads (`19711762`–`19711764`) with the report (`19711765`).
-- QC/trimming done in ~55 min: 968 M → 676 M pairs (69.8 %), the loss is almost all adapter dimers. Test B done (61–80 % alignment). Test A failed on profile `tmpdir` quoting, fixed, resubmitted (`19722316`, report `19722317`).
+- Installed BRAKER4 (Snakemake 8.18.2 + SLURM plugin 2.6.0); fixed the pip keyring hang, NVIDIA index, `~/.local` packages and the pandas pin. Created the `weedlab_slurm` profile.
+- OrthoDB v12 Viridiplantae downloaded (job `19709899`). BUSCO lineage `embryophyta_odb12`.
+- Alignment tests first submitted on **raw** reads; the index failed on the `/mnt/research` symlink path. John: trim first. Raw-read jobs cancelled.
+- Test 1 (QC/trimming, ~55 min) done. Test B done. Test A failed on profile `tmpdir` quoting, fixed, resubmitted.
 
 **2026-10-24**
-- Test A finished (52 min). The A vs B report shows the alignments are practically identical (properly paired equal to 0.01 %, alignment rate 77.6 vs 77.2 %). B costs ~50 % more CPU. Proposed: use BRAKER4's built-in alignment.
-- John added the EDTA outputs. `MAKER.masked` is hard-masked (N), so we built a softmasked genome from `TEanno.gff3`: `$A/genome/AmaPa.EDTA.softmasked.fa` (46.6 % softmasked). First made with a Python script, then redone with `bedtools maskfasta -soft` (job `19808647`, 42 s): byte-identical. bedtools is the official method.
+- Test A done (52 min). Test 2 conclusion: alignments practically identical; use BRAKER4's built-in alignment.
+- John added the EDTA outputs. Test 3: soft-masked genome with bedtools (42 s).
 
 **2026-10-26**
-- Iso-Seq CCS BAM inspected: raw (`ccs` only). NEB primers + one symmetric barcode, inferred from the reads. lima + refine are still needed before using it.
-- John: run BRAKER4 now with EDTA + Illumina (built-in alignment); STAR and Iso-Seq later.
-- Run 1 submitted (`19914622`): ETP mode, 57 jobs, ≤ 96 CPUs.
+- Iso-Seq CCS BAM inspected: raw; NEB primers + one symmetric barcode inferred from the reads.
+- John: run BRAKER4 with EDTA + Illumina (built-in alignment). Run 1 submitted (`19914622`) and done in 11 h 40 min.
 
 **2026-10-27**
-- Run 1 done (11 h 40 min): 24,442 genes / 29,665 transcripts, protein BUSCO C 98.7 % (genome 98.8 %).
-- John replaced `EDTA_out/` with a re-run (new image, clean log; 47.43 % TE).
+- Test 4 results: 24,442 genes, BUSCO 98.7 % (genome 98.8 %).
+- John replaced `EDTA_out/` with a re-run (new image, 47.43 % TE).
+- v3 Snakefile adapted to BRAKER4 (test 6). `AmaPa.v3.gff3` generated from Run 1 (test 5). Phase bug found and fixed.
+- Trimming moved to `pre_processing_IWGC.py` (test 8). EDTA replaces RepeatModeler/RepeatMasker in the Snakefile (test 7).
+- UTRs in `braker_utr.gtf` analysed (test 9).
+- Pipeline merged into `main` (`520a7ab`). Deliverable copied to `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.

@@ -8,6 +8,10 @@
 - A new IWGC-ID GFF3 writer (`finalize_gff3.py`) that handles BRAKER's mixed AUGUSTUS/GeneMark GTF and computes CDS phases.
 - A built-in GeneMark file-count cleanup, BAI→CSI fallback for large chromosomes, and a BUSCO guard against giant proteins.
 - Gene models whose BRAKER protein has an internal stop codon (a few GeneMark.hmm3 predictions) are dropped before ID numbering (`drop_internal_stop_models`).
+- **EDTA replaces RepeatModeler/RepeatMasker** for masking (`edta` → bedtools `softmask`), with the lab's EDTA 1.9.6 command; `te_annotation_gff` reuses an EDTA run.
+- **BRAKER4** as a second predictor (`predictor: braker4`): proteins + trimmed Illumina RNA-seq, run as BRAKER4's own Snakemake workflow on SLURM; `braker4_results` reuses a finished run.
+- **Pre-processing script** `pre_processing_IWGC.py` for Illumina RNA-seq trimming (FastQC → fastp → FastQC → MultiQC).
+- **Phase fix in `finalize_gff3.py`:** GeneMark models that start mid-codon keep their 5′ frame (before, the first CDS phase was always 0 and those few models were translated in the wrong frame).
 
 **Functional (vs. IWGC_Funcional)**
 - **Database fix:** `GenomesDatabase.v1.prot` had glued FASTA headers that merged 49,542 proteins into one 18.9 M aa record, the best hit of 58 % of *P. minor* genes. The repaired FASTA is now required (`fix_fasta_headers.py`), and the `mmseqs2` rule refuses a FASTA with glued headers.

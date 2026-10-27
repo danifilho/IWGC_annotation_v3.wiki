@@ -6,6 +6,7 @@
 - [Running and outputs](Running-and-Outputs)
 
 **Pipelines**
+- [Pre-processing](Pre-processing)
 - [Structural pipeline](Structural-Pipeline)
 - [Functional pipeline](Functional-Pipeline)
 - [Functional GFF3](Functional-GFF3)

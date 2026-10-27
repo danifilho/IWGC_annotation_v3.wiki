@@ -11,7 +11,13 @@ sbatch run_structural.sb           # or run directly:
 # snakemake --cores 64 --use-singularity --singularity-args "-B $PWD" --rerun-triggers mtime --keep-going --rerun-incomplete -p
 ```
 
-Check early that BRAKER runs in the expected mode:
+With `predictor: braker4`, trim the RNA-seq first ([Pre-processing](Pre-processing)), then submit the small orchestrator job. Every rule is submitted as its own SLURM job (`profiles/slurm`), and BRAKER4 submits its own jobs:
+```bash
+sbatch run_structural_braker4.sb   # 2 CPUs; A. palmeri: EDTA ~16 h + BRAKER4 ~12 h
+tail logs/braker4.log              # BRAKER4's Snakemake progress (x of N steps)
+```
+
+Check early that BRAKER3 runs in the expected mode:
 ```bash
 grep "will be executed in" braker_outputs/braker.log
 # Both protein and RNA-Seq data in input detected. BRAKER will be executed in ETP mode (BRAKER3).
@@ -51,7 +57,10 @@ Always keep `--rerun-triggers mtime`, as the `run_*.sb` wrappers do. Without it,
 | `braker_outputs/` | full BRAKER run (`braker.gtf`, `braker.log`, hints, GeneMark-ETP, AUGUSTUS) |
 | `braker_inputs/augustus_config/species/<braker_species>` | **trained AUGUSTUS model** (reusable) |
 | `braker_inputs/isoseq.minimap2.bam`, `isoseq.flagstat.txt` | Iso-Seq alignment |
-| `masking_outputs/`, `repeat_modeler_outputs/`, `repeat_masker_outputs/` | soft-masked genome, repeat library, repeat GFF |
+| `edta_outputs/` | EDTA run: `*.mod.EDTA.TEanno.gff3` (TE annotation), `*.TElib.fa` (TE library), `*.TEanno.sum` |
+| `masking_outputs/<genome>.softmask.fasta` | soft-masked genome |
+| `braker4_run/` (`braker4`) | BRAKER4 workdir: `samples.csv`, `config.ini`, HISAT2 BAMs, `output/<SP>/results/` (incl. `braker_report.html`) |
+| `braker_outputs/quality_control/` (`braker4`) | BRAKER4 QC: training summary, BUSCO/compleasm, gene-set plots |
 
 Gene IDs follow the IWGC scheme, with the counter increasing by 10 across the genome in FASTA order:
 

@@ -8,7 +8,7 @@ Each entry says what we tried, why, the exact commands, where the files are, and
 
 | Topic | Started | Status |
 |---|---|---|
-| [*Amaranthus palmeri*: BRAKER4 setup and alignment tests](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | Run 1 (BRAKER4, Illumina + proteins) done: 24,442 genes, BUSCO 98.7 % |
+| [*Amaranthus palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | 9 tests; `AmaPa.v3.gff3` delivered (24,442 genes, BUSCO 98.7 %); next: Iso-Seq, STAR, new EDTA |
 
 ## Closed topics
 

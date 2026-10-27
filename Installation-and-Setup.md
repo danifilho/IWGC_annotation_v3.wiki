@@ -37,8 +37,19 @@ All images go in `images/` inside each working directory, **with the file names 
 | `samtools.sif` | `singularity pull samtools.sif docker://staphb/samtools:1.19` | samtools 1.19 |
 | `gffread.sif` | `singularity pull -U gffread.sif library://danifilho/functional_annotation_images/gffread:latest` | gffread 0.12.7 |
 | `busco.sif` | `singularity pull busco.sif docker://ezlabgva/busco:v5.8.2_cv1` | BUSCO 5.8.2 |
-| `dfam_tetools.sif` (masking) | `singularity pull dfam_tetools.sif docker://dfam/tetools` | RepeatModeler 2.0.7, RepeatMasker 4.2.3 |
-| `bedtools.sif` (masking) | `singularity pull -U bedtools.sif library://danifilho/structural_annotation/bedtools:latest` | bedtools 2.30.0 |
+| `busco_v6.1.0.sif` (`*_odb12` lineages, set `busco_image`) | `singularity pull busco_v6.1.0.sif docker://ezlabgva/busco:v6.1.0_cv2` | BUSCO 6.1.0 |
+| `EDTA.sif` (masking) | copy `Weed_lab/projects/Run_EDTA/images/EDTA_1.9.6.sif` | EDTA 1.9.6 (`quay.io/biocontainers/edta:1.9.6` + GNU grep/sed/gawk/findutils; the plain biocontainers image has busybox grep and fails) |
+| `bedtools.sif` (masking) | `singularity pull bedtools.sif docker://quay.io/biocontainers/bedtools:2.31.1--h13024bc_3` | bedtools 2.31.1 |
+
+**BRAKER4** (`predictor: braker4`) is not one image: clone [Gaius-Augustus/BRAKER4](https://github.com/Gaius-Augustus/BRAKER4), install its Snakemake 8.18.2 + `snakemake-executor-plugin-slurm` in a separate environment, and make a SLURM profile; BRAKER4 pulls its own per-tool containers. Setup notes for MSU HPCC: [Figuring out: *A. palmeri*](Figuring-Out-Amaranthus-BRAKER4#installing-braker4).
+
+### Pre-processing
+
+| File in `--images` | Pull command | Tools inside |
+|---|---|---|
+| `fastqc.sif` | `singularity pull fastqc.sif docker://quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0` | FastQC 0.12.1 |
+| `fastp.sif` | `singularity pull fastp.sif docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0` | fastp 1.4.0 |
+| `multiqc.sif` | `singularity pull multiqc.sif docker://quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2` | MultiQC 1.35 |
 
 ### Functional
 
