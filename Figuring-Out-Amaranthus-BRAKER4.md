@@ -23,6 +23,7 @@
 | 7 | [EDTA rule of the Snakefile](#test-7-edta-rule-of-the-snakefile) | Chr17A: 26 min, 1.2 GB, 21.99 % TE, soft-mask OK | EDTA replaces RepeatModeler/RepeatMasker |
 | 8 | [Pre-processing script](#test-8-pre-processing-script) | identical to the manual trimming | trimming stays out of the Snakefile |
 | 9 | [UTRs from BRAKER4](#test-9-utrs-from-braker4) | UTRs for 55 % of transcripts, with artefacts to clean | not in the GFF3 yet (proposed option) |
+| 10 | [BUSCO gap: how far is 99 %?](#test-10-busco-gap-how-far-is-99-) | 9 BUSCOs complete in the genome but not in the annotation; only 3 lie outside BRAKER genes | non-overlapping Helixer genes can reach 98.8 % at most; 99 % needs fixing split/truncated BRAKER models |
 
 ---
 
@@ -31,7 +32,7 @@
 - [Where everything is](#where-everything-is)
 - [Input data](#input-data)
 - [Environment setup](#environment-setup)
-- Tests 1–9 (table above)
+- Tests 1–10 (table above)
 - [Deliverable in Weed_lab](#deliverable-in-weed_lab)
 - [Iso-Seq: what the raw file contains](#iso-seq-what-the-raw-file-contains)
 - [Notes](#notes)
@@ -480,6 +481,46 @@ The result is a separate file, `braker_utr.gtf`. `braker.gtf` stays CDS-only, be
 
 ---
 
+## Test 10: BUSCO gap: how far is 99 %?
+
+**Why.** John wants complete BUSCOs at 99 %, possibly by adding Helixer models where BRAKER has no gene. Before running Helixer: which BUSCOs are missing from the annotation, and could Helixer fill them?
+
+**How.** BUSCO 6.1.0 `-m genome` (miniprot) on the soft-masked genome, again, because BRAKER4 keeps only the summary (job `20009847`, 32 CPUs, 7 min). Each BUSCO compared between genome and `AmaPa.v3` proteins (`full_table.tsv`, duplicated counted as complete). Files: `$A/busco_gap/` (`cmp.tsv`, `loci.txt`).
+
+**Result.** 99.0 % = 2,006 of 2,026 (2,005 rounds to 99.0 %). The annotation has 1,999 (98.7 %), the genome 2,001 (98.8 %; compleasm 2,003).
+
+| Genome → annotation | BUSCOs |
+|---|---|
+| complete → complete | 1,992 |
+| complete → fragmented | 4 |
+| complete → missing | 5 |
+| fragmented/missing → complete | 7 |
+| fragmented/missing in both | 18 (15 missing in both) |
+
+- Upper bound if all 9 genome-complete BUSCOs were annotated: 2,008 (99.1 %).
+- Where the 9 lie (genome BUSCO locus vs `AmaPa.v3` genes):
+
+| BUSCO | Locus | Annotation | Overlapping v3 genes |
+|---|---|---|---|
+| 1280416at3193 | Chr14A:779,223-781,025 (−) | missing | none |
+| 1336069at3193 | Chr07A:2,471,597-2,482,745 (−) | missing | none |
+| 201289at3193 | Chr02A:19,862,446-19,873,546 (−) | missing | none |
+| 1345216at3193 | Chr03A:6,031,875-6,077,072 (−) | missing | `g047240` (1.1 kb inside the locus) |
+| 182010at3193 | Chr04A:24,521,341-24,522,526 (+) | missing | `g074300` (5.9 kb, spans the locus) |
+| 1285362at3193 | Chr06A:19,914,097-19,914,923 (−) | fragmented | `g102860` |
+| 1307661at3193 | Chr09A:4,071,989-4,092,036 (+) | fragmented | `g138670` + `g138680`: split gene |
+| 1338165at3193 | Chr07A:8,074,827-8,079,254 (−) | fragmented | `g113280` (truncated) |
+| 1339908at3193 | Chr13A:14,176,840-14,199,681 (+) | fragmented | `g191910`…`g191940`: split gene |
+
+**Conclusion.**
+- Adding only gene models that do not overlap a BRAKER gene (`agat_sp_complement_annotations.pl`) can recover **at most 3** → 2,002 = **98.8 %**.
+- The other 6 need **replacing** wrong BRAKER models (split or truncated genes), not adding new ones.
+- So 99 % is just above what the assembly supports (genome BUSCO 98.8 %).
+
+**Note on `Run_Helixer/02_scripts/integrate_results.sb`.** `agat_sp_complement_annotations.pl` adds whole Helixer **genes** whose CDS do not overlap a reference CDS; it does not transfer UTRs to reference genes. In `LolRi_v01.0_final.gff3`: 48,588 `IWGC_v1` genes (with their own 12,786 5′ UTRs) + **43,377 `Helixer` genes**, and all `Helixer` UTRs are on those added genes.
+
+---
+
 ## Deliverable in Weed_lab
 
 **`Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`** (556 MB, group `Weed_lab`, `README.md` + `md5sums.txt`):
@@ -533,6 +574,7 @@ Scan of the first 50,000 reads:
 | BRAKER4 Illumina + Iso-Seq run, compared with Run 1 (BUSCO, gene counts, UTRs) | after Iso-Seq |
 | Test C: STAR alignment vs BRAKER4's HISAT2 | John's plan |
 | Rerun with the new EDTA outputs through the Snakefile (also the first end-to-end Snakefile test) | to decide |
+| Helixer on AmaPa (GPU, `Run_Helixer`), then: which of the 9 gap BUSCOs (test 10) its models recover, and how many non-overlapping models pass filters (length, exon size, TE overlap, evidence) | proposed |
 | BUSCO of the MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |
 | `add_utrs` option (test 9) | proposed |
 | Regenerate `PhaMi.v3.gff3` with the phase fix | to decide |
@@ -566,3 +608,4 @@ Scan of the first 50,000 reads:
 - Trimming moved to `pre_processing_IWGC.py` (test 8). EDTA replaces RepeatModeler/RepeatMasker in the Snakefile (test 7).
 - UTRs in `braker_utr.gtf` analysed (test 9).
 - Pipeline merged into `main` (`520a7ab`). Deliverable copied to `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
+- Test 10: genome BUSCO rerun (`20009847`, 7 min); 9-BUSCO gap analysed, only 3 outside BRAKER genes.
