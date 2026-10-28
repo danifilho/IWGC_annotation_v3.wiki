@@ -25,6 +25,7 @@
 | 9 | [UTRs from BRAKER4](#test-9-utrs-from-braker4) | UTRs for 55 % of transcripts, with artefacts to clean | not in the GFF3 yet (proposed option) |
 | 10 | [BUSCO gap: how far is 99 %?](#test-10-busco-gap-how-far-is-99-) | 9 BUSCOs complete in the genome but not in the annotation; only 3 lie outside BRAKER genes | non-overlapping Helixer genes can reach 98.8 % at most; 99 % needs fixing split/truncated BRAKER models |
 | 11 | [Old vs new EDTA masking](#test-11-old-vs-new-edta-masking) | 97 % of masked bases shared; new masks 1 pt less; CDS masked 3.98 → 3.07 %; the 9 gap BUSCOs masked identically | re-running with the new EDTA is not expected to change BUSCO; worth it only for provenance / end-to-end test |
+| 12 | [Iso-Seq: lima + isoseq refine](#test-12-iso-seq-lima--isoseq-refine) | AmaPa primer file (NEB primers + AmaPa barcode): 89.8 % full-length, 4.02 M FLNC with poly-A (87.9 %); the PhaMi primer file keeps 1.7 % | `AmaPa.flnc.bam` ready for BRAKER4 dual mode; barcode to be confirmed by Corteva |
 
 ---
 
@@ -33,7 +34,7 @@
 - [Where everything is](#where-everything-is)
 - [Input data](#input-data)
 - [Environment setup](#environment-setup)
-- Tests 1–11 (table above)
+- Tests 1–12 (table above)
 - [Deliverable in Weed_lab](#deliverable-in-weed_lab)
 - [Iso-Seq: what the raw file contains](#iso-seq-what-the-raw-file-contains)
 - [Notes](#notes)
@@ -545,6 +546,52 @@ The result is a separate file, `braker_utr.gtf`. `braker.gtf` stays CDS-only, be
 
 ---
 
+## Test 12: Iso-Seq: lima + isoseq refine
+
+**Why.** The Iso-Seq BAM is raw CCS (see [Iso-Seq: what the raw file contains](#iso-seq-what-the-raw-file-contains)). lima removes the primers/barcode and orients the reads; `isoseq refine` trims poly-A and removes concatemers → FLNC reads, the input for BRAKER4.
+
+**Primer file.** John suggested the PhaMi file `Phalaris_minor/inputs/Mplex_NEBNext_cDNA_primers_AO062_P1.fa`: same NEB kit, but its 3′ entry is barcode bc1001 + 3′ primer (`AO0620001_dT_bc1001_3p`). Count in the first 50,000 AmaPa reads:
+
+| Sequence | Reads (fwd + revcomp) |
+|---|---|
+| NEB 5′ primer `GCAATGAAGTCGCAGGGTTG` | 22,101 + 21,807 |
+| 3′ primer `AAGCAGTGGTATCAACGCAGAGT` | 21,893 + 22,465 |
+| PhaMi barcode bc1001 `CACATATCAGAGTGCG` | 0 + 0 |
+| AmaPa barcode `TCACGTGCTCACTGTG` | 27,061 + 31,167 |
+
+So `$A/isoseq/primers_AmaPa.fasta` = same layout, AmaPa barcode:
+```
+>NEB_5p
+GCAATGAAGTCGCAGGGTTG
+>AmaPa_dT_bc_3p
+TCACGTGCTCACTGTGAAGCAGTGGTATCAACGCAGAGT
+```
+The barcode was inferred from the reads; John asked Corteva for the official barcode sequences (2026-10-28).
+
+**How.** `$A/isoseq/lima_refine.sb` (32 CPUs; lima 26.2.1 and isoseq 26.2.0 from biocontainers, `singularity_images/`):
+```
+lima --isoseq -j 32 ccs.bam primers_AmaPa.fasta AmaPa.fl.bam
+isoseq refine -j 32 --require-polya AmaPa.fl.NEB_5p--AmaPa_dT_bc_3p.bam primers_AmaPa.fasta AmaPa.flnc.bam
+```
+Tested first on 100,000 reads (`test100k/`), then the full BAM (`full/`, job `20053153`).
+
+**Result.**
+
+| | 100k test | Full BAM |
+|---|---|---|
+| CCS reads | 100,027 | 4,573,179 |
+| Full-length (lima) | 89,792 (89.8 %) | 4,105,832 (89.8 %) |
+| FLNC (no concatemer) | 89,139 | 4,070,016 (89.0 %) |
+| **FLNC with poly-A** | 88,019 (88.0 %) | **4,021,352 (87.9 %)** |
+| Time | 17 s | lima 3.6 min + refine 1 min |
+
+- Control: lima with the PhaMi file on the same 100k reads keeps **1.72 %** (vs 89.8 %), so the barcode matters.
+- Reads lost by lima are mostly 5′–5′ / 3′–3′ pairs and reads with a low end score, as expected.
+
+**Output:** `$A/isoseq/full/AmaPa.flnc.bam` (4.3 GB). Next: BRAKER4 dual mode (Illumina + Iso-Seq + proteins), compared with Run 1.
+
+---
+
 ## Deliverable in Weed_lab
 
 **`Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`** (556 MB, group `Weed_lab`, `README.md` + `md5sums.txt`):
@@ -594,7 +641,7 @@ Scan of the first 50,000 reads:
 
 | Item | Status |
 |---|---|
-| Iso-Seq: lima (inferred `primers.fasta`) → isoseq refine → FLNC; wire `isoseq_fastq` into the `braker4` mode | next |
+| Iso-Seq: lima → isoseq refine → FLNC | done (test 12); wire Iso-Seq into the `braker4` mode of the Snakefile: next |
 | BRAKER4 Illumina + Iso-Seq run, compared with Run 1 (BUSCO, gene counts, UTRs) | after Iso-Seq |
 | Test C: STAR alignment vs BRAKER4's HISAT2 | John's plan |
 | Rerun with the new EDTA outputs through the Snakefile (also the first end-to-end Snakefile test) | to decide |
@@ -634,3 +681,6 @@ Scan of the first 50,000 reads:
 - Pipeline merged into `main` (`520a7ab`). Deliverable copied to `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
 - Test 10: genome BUSCO rerun (`20009847`, 7 min); 9-BUSCO gap analysed, only 3 outside BRAKER genes.
 - Test 11: old vs new EDTA soft-masking compared; nearly identical, gap BUSCOs unaffected.
+
+**2026-10-28**
+- AmaPa Iso-Seq BAM confirmed in `isoseq_data/`. PhaMi primer file has the wrong barcode for AmaPa; AmaPa primer file built. Test 12: lima + refine → 4.02 M FLNC reads (87.9 %) in ~5 min. John asked Corteva for the barcodes.
