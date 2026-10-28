@@ -633,8 +633,17 @@ Submitted 2026-10-28 13:23 (orchestrator job `20054326`). Expected: EDTA ~16 h +
 | `braker4_raw/` | BRAKER4 `output/AmaPa/results` (incl. `braker_utr.gtf`, `hintsfile.gff`, `braker_report.html`, `quality_control/`) |
 | `augustus_model/AmaPa/` | trained AUGUSTUS parameters |
 | `genome/` | the soft-masked genome used (first EDTA) |
+| `analyses/` | test 10 (`busco_gap/`: `cmp.tsv`, `loci.txt`, both `full_table.tsv`) and test 11 (`edta_old_vs_new/`: scripts + outputs), with a `README.md` |
 | `reports/` | `trimming_summary.tsv` (21 libraries), MultiQC raw/trimmed, fastp JSON, alignment test A vs B |
 | `run_config/` | v3 `config.yaml`, BRAKER4 `samples.csv` + `config.ini` + profile, submit scripts, orchestrator log |
+
+**`Weed_lab/Amaranthus/AmaPa_isoseq_flnc/`** (4.1 GB, test 12; `README.md` + `md5sums.txt`):
+
+| File / folder | Content |
+|---|---|
+| `AmaPa.flnc.bam` (+ `.pbi`) | 4,021,352 FLNC reads with poly-A: the Iso-Seq input of Run 2 |
+| `lima/`, `refine/` | lima summary + counts, refine filter summary |
+| `run_config/` | `primers_AmaPa.fasta`, `lima_refine.sb`, job log |
 
 ---
 
@@ -715,3 +724,4 @@ Scan of the first 50,000 reads:
 **2026-10-28**
 - AmaPa Iso-Seq BAM confirmed in `isoseq_data/`. PhaMi primer file has the wrong barcode for AmaPa; AmaPa primer file built. Test 12: lima + refine → 4.02 M FLNC reads (87.9 %) in ~5 min. John asked Corteva for the barcodes.
 - Iso-Seq wired into the `braker4` mode of the Snakefile. Test 13 (Run 2: end-to-end, EDTA + BRAKER4 dual) submitted (`20054326`).
+- Weed_lab organized for John: `AmaPa_isoseq_flnc/` (FLNC BAM, lima/refine reports, primers) and `AmaPa_v3_braker4_out/analyses/` (tests 10, 11); READMEs and md5sums updated.
