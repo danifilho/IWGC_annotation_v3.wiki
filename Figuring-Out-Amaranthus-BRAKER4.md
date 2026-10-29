@@ -26,7 +26,7 @@
 | 10 | [BUSCO gap: how far is 99 %?](#test-10-busco-gap-how-far-is-99-) | 9 BUSCOs complete in the genome but not in the annotation; only 3 lie outside BRAKER genes | non-overlapping Helixer genes can reach 98.8 % at most; 99 % needs fixing split/truncated BRAKER models |
 | 11 | [Old vs new EDTA masking](#test-11-old-vs-new-edta-masking) | 97 % of masked bases shared; new masks 1 pt less; CDS masked 3.98 → 3.07 %; the 9 gap BUSCOs masked identically | re-running with the new EDTA is not expected to change BUSCO; worth it only for provenance / end-to-end test |
 | 12 | [Iso-Seq: lima + isoseq refine](#test-12-iso-seq-lima--isoseq-refine) | AmaPa primer file (NEB primers + AmaPa barcode): 89.8 % full-length, 4.02 M FLNC with poly-A (87.9 %); the PhaMi primer file keeps 1.7 % | `AmaPa.flnc.bam` ready for BRAKER4 dual mode; barcode to be confirmed by Corteva |
-| 13 | [Run 2: end-to-end Snakefile, EDTA + BRAKER4 dual](#test-13-run-2-end-to-end-snakefile-edta--braker4-dual) | **running** (submitted 2026-10-28) | first full pipeline run; compared with Run 1 when done |
+| 13 | [Run 2: end-to-end Snakefile, EDTA + BRAKER4 dual](#test-13-run-2-end-to-end-snakefile-edta--braker4-dual) | **running**; EDTA done (14 h 44 min, 47.51 % TE); BRAKER4 failed on a scheduler/`pkg_resources` issue, fixed with `--scheduler greedy`, resumed 2026-10-29 | first full pipeline run; compared with Run 1 when done |
 
 ---
 
@@ -618,6 +618,18 @@ Tested first on 100,000 reads (`test100k/`), then the full BAM (`full/`, job `20
 
 Submitted 2026-10-28 13:23 (orchestrator job `20054326`). Expected: EDTA ~16 h + BRAKER4 ~12–15 h.
 
+**Attempt 1 (`20054326`).**
+- `protein_db`, `isoseq_fasta` (4,021,352 reads), EDTA and the soft-mask all finished.
+  - EDTA ran from 13:29 to 04:13, **14 h 44 min**, with 47.51 % TE, against 47.43 % in John's re-run.
+- The `braker` rule failed at once, before submitting any job. BRAKER4 reported `Mode: DUAL` with the right evidence, then stopped with `ModuleNotFoundError: No module named 'pkg_resources'`.
+- Cause:
+  - The v3 orchestrator runs in the `iwgc` env, which has the `cbc` solver on PATH. So BRAKER4's Snakemake (8.27.1, `envs/braker4`) picked the ILP job scheduler.
+  - That scheduler imports `stopit`, which imports `pkg_resources`. `pkg_resources` no longer exists in setuptools 84.
+  - Run 1 ran BRAKER4 outside the `iwgc` env: with no `cbc`, Snakemake fell back to the greedy scheduler (the harmless "PULP_CBC_CMD Not Available" message). Test 6 was only a dry-run, so it did not catch this.
+- **Fix:** the Snakefile now calls BRAKER4's Snakemake with `--scheduler greedy`. A dry-run confirms the resume starts at `braker`; EDTA is not rerun.
+
+**Attempt 2:** resumed 2026-10-29 10:35 (orchestrator job `20099005`).
+
 **Result:** pending.
 
 ---
@@ -725,3 +737,6 @@ Scan of the first 50,000 reads:
 - AmaPa Iso-Seq BAM confirmed in `isoseq_data/`. PhaMi primer file has the wrong barcode for AmaPa; AmaPa primer file built. Test 12: lima + refine → 4.02 M FLNC reads (87.9 %) in ~5 min. John asked Corteva for the barcodes.
 - Iso-Seq wired into the `braker4` mode of the Snakefile. Test 13 (Run 2: end-to-end, EDTA + BRAKER4 dual) submitted (`20054326`).
 - Weed_lab organized for John: `AmaPa_isoseq_flnc/` (FLNC BAM, lima/refine reports, primers) and `AmaPa_v3_braker4_out/analyses/` (tests 10, 11); READMEs and md5sums updated.
+
+**2026-10-29**
+- Run 2: EDTA finished (14 h 44 min). The BRAKER4 step failed: the `iwgc` env's `cbc` made BRAKER4's Snakemake use the ILP scheduler, which needs `pkg_resources` (gone in setuptools 84). Fixed with `--scheduler greedy` in the Snakefile; resumed (`20099005`).
