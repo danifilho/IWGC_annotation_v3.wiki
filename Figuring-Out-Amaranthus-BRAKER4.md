@@ -601,7 +601,11 @@ Tested first on 100,000 reads (`test100k/`), then the full BAM (`full/`, job `20
 
 **Pipeline change (Iso-Seq in `predictor: braker4`).** BRAKER4 takes unaligned Iso-Seq reads in the `isoseq_fastq` column of `samples.csv` and aligns them with minimap2 (`splice:hq`) itself.
 - `isoseq_reads` (in `inputs/`) now also works with `braker4`. Rule `isoseq_fasta` converts the FLNC BAM to `braker_inputs/isoseq_reads.fa.gz` (kept, not temp, so BRAKER4 can resume).
-- `braker4_setup.py --isoseq` fills `isoseq_fastq`. With RNA-seq this selects BRAKER4's **dual** mode: one GeneMark-ETP run per data type, merged.
+- `braker4_setup.py --isoseq` fills `isoseq_fastq`. With RNA-seq this selects BRAKER4's **dual** mode. In this BRAKER4 version (`6a5ee16`), dual mode is **one** GeneMark-ETP run with both data types:
+  - the 21 HISAT2 BAMs go in `rnaseq_sets`;
+  - the minimap2 Iso-Seq BAM goes in `--long_bam`;
+  - `gmetp.pl` then runs StringTie `--mix` (short + long reads) for each library.
+  - The docstring of `merge_dual_etp.smk` ("run twice") is out of date: that rule is not run.
 - Checked with a dry-run (10 jobs) and a `samples.csv` test.
 
 **Set-up.** Workdir `$A/v3_structural_run2/` (Snakefile and scripts from the repo + the change above).
@@ -740,3 +744,4 @@ Scan of the first 50,000 reads:
 
 **2026-10-29**
 - Run 2: EDTA finished (14 h 44 min). The BRAKER4 step failed: the `iwgc` env's `cbc` made BRAKER4's Snakemake use the ILP scheduler, which needs `pkg_resources` (gone in setuptools 84). Fixed with `--scheduler greedy` in the Snakefile; resumed (`20099005`).
+- BRAKER4 dual mode checked in the code: one combined GeneMark-ETP run (Iso-Seq BAM via `--long_bam`, StringTie `--mix`), not two runs merged; corrected in test 13 and `braker4_setup.py`. Run 2 at 64/84 BRAKER4 steps at 18:50 (GeneMark-ETP 5 h 05 min; AUGUSTUS optimization running).
