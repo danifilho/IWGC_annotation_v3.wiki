@@ -19,7 +19,7 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 | `edta_extra` | other EDTA options | `""` |
 | `edta_threads` | EDTA threads | 8 |
 | `protein_files` | list of protein FASTA files in `inputs/` | Lolium + Viridiplantae |
-| `isoseq_reads` | FLNC/HiFi reads in `inputs/` (`.bam`, `.fa[.gz]`, `.fq[.gz]`); `""` = proteins only. `braker3` only | `PhaMi.flnc.bam` |
+| `isoseq_reads` | FLNC/HiFi reads in `inputs/` (`.bam`, `.fa[.gz]`, `.fq[.gz]`); `""` = proteins only. With `braker4` + RNA-seq: BRAKER4 dual mode | `PhaMi.flnc.bam` |
 | `rnaseq_dir` | `braker4`: directory of the **trimmed** Illumina pairs ([Pre-processing](Pre-processing)); absolute path allowed | — |
 | `rnaseq_r1`, `rnaseq_r2` | file names of R1/R2, `{lib}` = library | `{lib}_R1.fq.gz`, `{lib}_R2.fq.gz` |
 | `rnaseq_libraries` | library names; empty = every file matching `rnaseq_r1` | `[]` |

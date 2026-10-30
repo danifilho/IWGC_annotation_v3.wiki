@@ -9,7 +9,7 @@
 - A built-in GeneMark file-count cleanup, BAI→CSI fallback for large chromosomes, and a BUSCO guard against giant proteins.
 - Gene models whose BRAKER protein has an internal stop codon (a few GeneMark.hmm3 predictions) are dropped before ID numbering (`drop_internal_stop_models`).
 - **EDTA replaces RepeatModeler/RepeatMasker** for masking (`edta` → bedtools `softmask`), with the lab's EDTA 1.9.6 command; `te_annotation_gff` reuses an EDTA run.
-- **BRAKER4** as a second predictor (`predictor: braker4`): proteins + trimmed Illumina RNA-seq, run as BRAKER4's own Snakemake workflow on SLURM; `braker4_results` reuses a finished run.
+- **BRAKER4** as a second predictor (`predictor: braker4`): proteins + trimmed Illumina RNA-seq, run as BRAKER4's own Snakemake workflow on SLURM; `braker4_results` reuses a finished run. With `isoseq_reads` also set, BRAKER4 runs in dual mode (Illumina + Iso-Seq). BRAKER4's Snakemake is run with `--scheduler greedy`.
 - **Pre-processing script** `pre_processing_IWGC.py` for Illumina RNA-seq trimming (FastQC → fastp → FastQC → MultiQC).
 - **Phase fix in `finalize_gff3.py`:** GeneMark models that start mid-codon keep their 5′ frame (before, the first CDS phase was always 0 and those few models were translated in the wrong frame).
 

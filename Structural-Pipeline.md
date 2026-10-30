@@ -11,7 +11,7 @@ trimmed RNA-seq (pre-processing) ───────────────�
                                      augustus_config ──────┘
 ```
 
-`predictor` chooses the gene predictor: **`braker3`** (proteins + Iso-Seq reads, one `braker.pl` run on one node) or **`braker4`** (proteins + trimmed Illumina RNA-seq, the BRAKER4 Snakemake workflow on SLURM). The Illumina reads are trimmed beforehand by [Pre-processing](Pre-processing).
+`predictor` chooses the gene predictor: **`braker3`** (proteins + Iso-Seq reads, one `braker.pl` run on one node) or **`braker4`** (proteins + trimmed Illumina RNA-seq, optionally + Iso-Seq reads = **dual mode**, the BRAKER4 Snakemake workflow on SLURM). The Illumina reads are trimmed beforehand by [Pre-processing](Pre-processing).
 
 Each section below gives what the step does, the tool, its outputs, and **the result on *Phalaris minor*** (allotetraploid, 4.92 Gb, 15 sequences: Chr01C–Chr07C, Chr01B–Chr07B, Chr00).
 
@@ -61,8 +61,12 @@ Concatenates every file in `protein_files` and keeps only the first word of each
 
 | Rule | Tool | Output |
 |---|---|---|
-| `isoseq_fasta` | `samtools fasta` (BAM input) or passthrough (FASTA/FASTQ) | temporary `braker_inputs/isoseq_reads.fa.gz` |
+| `isoseq_fasta` | `samtools fasta` (BAM input) or passthrough (FASTA/FASTQ) | `braker_inputs/isoseq_reads.fa.gz` (temporary with `braker3`; kept with `braker4`) |
 | `minimap2` | `minimap2 -ax splice:hq -uf -I 16G` (2.26) → `samtools sort` (1.19) | `braker_inputs/isoseq.minimap2.bam` (+ `.bai`, or `.csi` for very large chromosomes), `isoseq.flagstat.txt` |
+
+With **`braker4`** the `minimap2` rule does not run. The FASTA goes into BRAKER4's `samples.csv` (`isoseq_fastq`), and BRAKER4 aligns it itself with the same `splice:hq` preset.
+- With Illumina also present, this is BRAKER4's **dual mode**: one GeneMark-ETP run with the short-read BAMs and the Iso-Seq BAM (`--long_bam`, StringTie `--mix`).
+- *A. palmeri*: UTRs on both ends rose from 53.4 % to 64.4 % of transcripts, and the median 3′ UTR from 70 to 230 bp. BUSCO was unchanged at 98.7 % ([Figuring out, test 13](Figuring-Out-Amaranthus-BRAKER4#test-13-run-2-end-to-end-snakefile-edta--braker4-dual)).
 
 These are exactly the minimap2 options the BRAKER documentation requires for long reads. Use **reads** (FLNC or HiFi), not collapsed transcripts.
 
