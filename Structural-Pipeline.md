@@ -66,7 +66,7 @@ Concatenates every file in `protein_files` and keeps only the first word of each
 
 With **`braker4`** the `minimap2` rule does not run. The FASTA goes into BRAKER4's `samples.csv` (`isoseq_fastq`), and BRAKER4 aligns it itself with the same `splice:hq` preset.
 - With Illumina also present, this is BRAKER4's **dual mode**: one GeneMark-ETP run with the short-read BAMs and the Iso-Seq BAM (`--long_bam`, StringTie `--mix`).
-- *A. palmeri*: UTRs on both ends rose from 53.4 % to 64.4 % of transcripts, and the median 3′ UTR from 70 to 230 bp. BUSCO was unchanged at 98.7 % ([Figuring out, test 13](Figuring-Out-Amaranthus-BRAKER4#test-13-run-2-end-to-end-snakefile-edta--braker4-dual)).
+- *A. palmeri*: transcripts with UTRs on both ends rose from 52.6 % to 63.7 % (v1 MAKER: 55.4 %). BUSCO was unchanged at 98.7 % ([Figuring out, test 13](Figuring-Out-Amaranthus-BRAKER4#test-13-run-2-end-to-end-snakefile-edta--braker4-dual)).
 
 These are exactly the minimap2 options the BRAKER documentation requires for long reads. Use **reads** (FLNC or HiFi), not collapsed transcripts.
 

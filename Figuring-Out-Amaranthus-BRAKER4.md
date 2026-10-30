@@ -26,7 +26,7 @@
 | 10 | [BUSCO gap: how far is 99 %?](#test-10-busco-gap-how-far-is-99-) | 9 BUSCOs complete in the genome but not in the annotation; only 3 lie outside BRAKER genes | non-overlapping Helixer genes can reach 98.8 % at most; 99 % needs fixing split/truncated BRAKER models |
 | 11 | [Old vs new EDTA masking](#test-11-old-vs-new-edta-masking) | 97 % of masked bases shared; new masks 1 pt less; CDS masked 3.98 → 3.07 %; the 9 gap BUSCOs masked identically | re-running with the new EDTA is not expected to change BUSCO; worth it only for provenance / end-to-end test |
 | 12 | [Iso-Seq: lima + isoseq refine](#test-12-iso-seq-lima--isoseq-refine) | AmaPa primer file (NEB primers + AmaPa barcode): 89.8 % full-length, 4.02 M FLNC with poly-A (87.9 %); the PhaMi primer file keeps 1.7 % | `AmaPa.flnc.bam` ready for BRAKER4 dual mode; barcode to be confirmed by Corteva |
-| 13 | [Run 2: end-to-end Snakefile, EDTA + BRAKER4 dual](#test-13-run-2-end-to-end-snakefile-edta--braker4-dual) | ~26 h end-to-end (after a scheduler fix); 24,693 genes; BUSCO 98.7 % (same as Run 1); transcripts with both UTRs 53.4 → 64.4 %, 3′ UTR median 70 → 230 bp | Snakefile works end-to-end with Iso-Seq; Iso-Seq improves UTRs, not BUSCO |
+| 13 | [Run 2: end-to-end Snakefile, EDTA + BRAKER4 dual](#test-13-run-2-end-to-end-snakefile-edta--braker4-dual) | ~26 h end-to-end (after a scheduler fix); 24,693 genes; BUSCO 98.7 % (same as Run 1); transcripts with both UTRs 52.6 → 63.7 % (v1 MAKER 55.4 %) | Snakefile works end-to-end with Iso-Seq; Iso-Seq improves UTRs, not BUSCO |
 
 ---
 
@@ -655,13 +655,15 @@ Run 2 = new EDTA mask + Iso-Seq. Run 1 = old EDTA mask, Illumina only.
 | AUGUSTUS accuracy (weighted) | 78.0 % | 78.3 % (nucleotide Sp 85.5 → 89.3 %) |
 | **BUSCO C** | **98.7 %** (S 93.6, D 5.0, F 0.3, M 1.0) | **98.7 %** (S 93.5, D 5.1, F 0.3, M 1.0) |
 
-UTRs, from `braker_utr.gtf` (not yet in the GFF3):
+UTRs, from `braker_utr.gtf` (not yet in the GFF3). The test 9 artefacts are excluded: the ~29.7 k "3′ UTR" features that are only the stop codon, and UTR segments that overlap the CDS. v1 = MAKER `AmaPa_v01.0.gff`.
 
-| | Run 1 | Run 2 |
-|---|---|---|
-| Transcripts with 5′ **and** 3′ UTR | 15,841 (53.4 %) | **18,900 (64.4 %)** |
-| With 5′ UTR (median length) | 15,842 (166 bp) | 18,901 (163 bp) |
-| With 3′ UTR (median length) | 29,655 (70 bp) | 29,347 (**230 bp**) |
+| | v1 (MAKER) | Run 1 | Run 2 |
+|---|---|---|---|
+| mRNAs | 24,873 | 29,665 | 29,353 |
+| With any UTR | 15,196 (61.1 %) | 16,210 (54.6 %) | **19,143 (65.2 %)** |
+| With 5′ **and** 3′ UTR | 13,774 (55.4 %) | 15,599 (52.6 %) | **18,687 (63.7 %)** |
+| With 5′ UTR (median length) | 14,057 (56.5 %; 126 bp) | 15,838 (53.4 %; 166 bp) | 18,900 (64.4 %; 163 bp) |
+| With 3′ UTR (median length) | 14,913 (60.0 %; 315 bp) | 15,971 (53.8 %; 290 bp) | 18,930 (64.5 %; 325 bp) |
 
 **The 9 gap BUSCOs of test 10:**
 - Run 2 recovers **2**: 182010 (was missing) and 1307661 (was fragmented). They are now complete.
@@ -672,9 +674,11 @@ UTRs, from `braker_utr.gtf` (not yet in the GFF3):
 **Conclusions.**
 1. The end-to-end v3 Snakefile works with EDTA + BRAKER4 dual mode, after the `--scheduler greedy` fix.
 2. Iso-Seq does not change BUSCO or gene structure much, as expected for a gene set that already matches the genome ceiling.
-3. Iso-Seq clearly improves the UTRs:
-   - +11 points of transcripts with both UTRs;
-   - 3′ UTRs about 3× longer (median 230 vs 70 bp), consistent with full-length, poly-A-anchored Iso-Seq reads.
+3. Iso-Seq improves the UTRs:
+   - +11 points of transcripts with both UTRs (52.6 → 63.7 %);
+   - Run 2 is above v1 (55.4 %);
+   - UTR lengths change little (3′ median 290 → 325 bp).
+   - (A first count, corrected the same day, had included the stop-codon artefacts and wrongly reported a 3′ median of 70 → 230 bp.)
 4. Iso-Seq is worth using whenever UTRs go into the final GFF3 (the add_utrs option from test 9).
 
 Outputs: `$A/v3_structural_run2/final_outputs/`, `busco_outputs/`, `braker4_run/output/AmaPa/results/`.
@@ -790,4 +794,4 @@ Scan of the first 50,000 reads:
 - BRAKER4 dual mode checked in the code: one combined GeneMark-ETP run (Iso-Seq BAM via `--long_bam`, StringTie `--mix`), not two runs merged; corrected in test 13 and `braker4_setup.py`. Run 2 at 64/84 BRAKER4 steps at 18:50 (GeneMark-ETP 5 h 05 min; AUGUSTUS optimization running).
 
 **2026-10-30**
-- Run 2 done (finished 2026-10-29 21:51): 24,693 genes, BUSCO 98.7 %. 2 gap BUSCOs recovered and 2 others lost. Transcripts with both UTRs 64.4 % (Run 1: 53.4 %), 3′ UTR median 230 bp (Run 1: 70 bp).
+- Run 2 done (finished 2026-10-29 21:51): 24,693 genes, BUSCO 98.7 %. 2 gap BUSCOs recovered and 2 others lost. Transcripts with both UTRs 63.7 % (Run 1: 52.6 %; v1 MAKER: 55.4 %), counted without the stop-codon artefacts.
