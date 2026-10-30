@@ -8,7 +8,7 @@ Each entry says what we tried, why, the exact commands, where the files are, and
 
 | Topic | Started | Status |
 |---|---|---|
-| [*Amaranthus palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | 9 tests; `AmaPa.v3.gff3` delivered (24,442 genes, BUSCO 98.7 %); next: Iso-Seq, STAR, new EDTA |
+| [*Amaranthus palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | 13 tests. `AmaPa.v3.gff3` delivered (Run 1: 24,442 genes, BUSCO 98.7 %). Run 2 with Iso-Seq: same BUSCO, UTRs on 70 % of genes (v1 MAKER 55 %). Next: `add_utrs`, STAR, functional annotation |
 
 ## Closed topics
 
