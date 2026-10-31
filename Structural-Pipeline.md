@@ -19,7 +19,7 @@ Each section below gives what the step does, the tool, its outputs, and **the re
 
 ## 1. Repeat masking: `edta` → `softmask`
 
-**EDTA** replaces the RepeatModeler/RepeatMasker masking of the v2 pipeline. The command is the one used by the lab in `Weed_lab/projects/Run_EDTA` (John Lemas), with the inputs taken from the config:
+**EDTA** replaces the RepeatModeler/RepeatMasker masking of the v2 pipeline. The command is the one used by the lab in `Weed_lab/projects/Run_EDTA`, with the inputs taken from the config:
 
 ```bash
 EDTA.pl --genome inputs/<fasta_file> --species others --step all [--cds inputs/<edta_cds>] \

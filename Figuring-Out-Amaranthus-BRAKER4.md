@@ -23,15 +23,6 @@ Re-annotation of *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**,
 
 ¹ From BRAKER4's `braker_utr.gtf`, without its artefacts. The v3 GFF3 has no UTRs yet ([UTRs](#test-9-utrs-from-braker4)).
 
-**Answers to John's questions**
-
-| Question | Answer |
-|---|---|
-| 1. How is BRAKER4 different from BRAKER3? | BRAKER4 is a Snakemake workflow with one container per tool, not one `braker.pl` ([Installing BRAKER4](#installing-braker4)). Iso-Seq + Illumina runs in one GeneMark-ETP ([test 13](#test-13-run-2-end-to-end-snakefile-edta--braker4-dual)). Full write-up pending. |
-| 2. Does BRAKER4's built-in alignment work as well as our own? | **Yes** ([test 2](#test-2-alignment-braker4-built-in-vs-manual-hisat2)). The STAR comparison (test C) is pending. |
-| 3. How do we integrate the Iso-Seq reads? | **lima + isoseq refine → FLNC** ([test 12](#test-12-iso-seq-lima--isoseq-refine)) → BRAKER4 dual mode ([test 13](#test-13-run-2-end-to-end-snakefile-edta--braker4-dual)). BUSCO unchanged, UTRs much better. |
-| 4. Compare BUSCO between runs | Run 1 = Run 2 = 98.7 %. 99 % is above what the assembly supports ([test 10](#test-10-busco-gap-how-far-is-99-)). The MAKER v1 BUSCO is still pending. |
-
 ---
 
 ## Contents
@@ -61,7 +52,7 @@ Also: [Where everything is](#where-everything-is) · [Open items](#open-items-an
 
 Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checked, the deliverables.
 
-**Inputs** (organized by John): `/mnt/research/Weed_lab/Amaranthus/`. Inside containers use the real path **`/mnt/ufs18/rs-028/Weed_lab/Amaranthus/`**.
+**Inputs:** `/mnt/research/Weed_lab/Amaranthus/`. Inside containers use the real path **`/mnt/ufs18/rs-028/Weed_lab/Amaranthus/`**.
 
 | File / folder | Content |
 |---|---|
@@ -203,7 +194,7 @@ default-resources:
 
 **Why.**
 - We first aligned raw reads, which was a mistake.
-- John pointed out that reads from the facility usually still carry adapters, so they should go through **fastp**, with **FastQC + MultiQC** to check them.
+- Reads from the sequencing facility usually still carry adapters, so they should go through **fastp**, with **FastQC + MultiQC** to check them.
 - The raw-read jobs were cancelled before any alignment ran.
 
 A check on the first 200,000 reads confirmed the adapter is **Nextera**, with no TruSeq:
@@ -296,7 +287,7 @@ The symlinked path works because the script binds real paths.
 
 ### Test 2: Alignment: BRAKER4 built-in vs manual HISAT2
 
-**Why.** John's question 2. If our own BAMs were better, every later BRAKER4 run could reuse them through the `bam_files` column of `samples.csv`.
+**Why.** If our own BAMs were better, every later BRAKER4 run could reuse them through the `bam_files` column of `samples.csv`.
 
 **What is compared.** Both tests use **HISAT2 from the same container** (`teambraker/braker3:v3.1.1`). So this is not HISAT2 vs another aligner: it is **BRAKER4's automatic alignment** vs **an alignment we control**.
 
@@ -348,7 +339,7 @@ Jobs:
 - The lowest libraries in both are AZ7650020 (61 %) and AZ7650017 (66–67 %): the ones with the most adapter dimers.
 - The report's `mapped_reads` (`samtools flagstat` "mapped") counts alignment records, including both mates and secondary alignments, so it is larger than the read count. Compare `overall_align_rate` and `properly_paired_pct` instead.
 
-**Decision:** use BRAKER4's built-in alignment on the trimmed reads. **Still to do (John):** test C with STAR (`--outSAMstrandField intronMotif`).
+**Decision:** use BRAKER4's built-in alignment on the trimmed reads. **Still to do:** test C with STAR (`--outSAMstrandField intronMotif`).
 
 ### Test 12: Iso-Seq: lima + isoseq refine
 
@@ -376,7 +367,7 @@ Scan of the first 50,000 reads:
 - The output is FLNC reads, the input for BRAKER4.
 - lima needs the primer sequences as input; it does not discover them.
 
-**Primer file.** John suggested the PhaMi file `Phalaris_minor/inputs/Mplex_NEBNext_cDNA_primers_AO062_P1.fa`. It is the same NEB kit, but its 3′ entry is barcode bc1001 + the 3′ primer (`AO0620001_dT_bc1001_3p`). Counts in the first 50,000 AmaPa reads:
+**Primer file.** First try: the PhaMi file `Phalaris_minor/inputs/Mplex_NEBNext_cDNA_primers_AO062_P1.fa`. It is the same NEB kit, but its 3′ entry is barcode bc1001 + the 3′ primer (`AO0620001_dT_bc1001_3p`). Counts in the first 50,000 AmaPa reads:
 
 | Sequence | Reads (fwd + revcomp) |
 |---|---|
@@ -392,7 +383,7 @@ GCAATGAAGTCGCAGGGTTG
 >AmaPa_dT_bc_3p
 TCACGTGCTCACTGTGAAGCAGTGGTATCAACGCAGAGT
 ```
-The barcode was inferred from the reads. John asked Corteva for the official barcode sequences (2026-10-28).
+The barcode was inferred from the reads. The official barcode sequences were requested from Corteva (2026-10-28).
 
 **How.** `$A/isoseq/lima_refine.sb` (32 CPUs; lima 26.2.1 and isoseq 26.2.0 from biocontainers, `singularity_images/`):
 ```bash
@@ -422,7 +413,7 @@ Tested first on 100,000 reads (`test100k/`), then on the full BAM (`full/`, job 
 
 ### Test 3: Soft-masking with EDTA
 
-**Why.** BRAKER needs a **soft-masked** genome: repeats in lowercase, with the sequence kept. John's EDTA outputs (2026-10-24, `EDTA_out/`):
+**Why.** BRAKER needs a **soft-masked** genome: repeats in lowercase, with the sequence kept. EDTA outputs from the lab (2026-10-24, `EDTA_out/`):
 
 | File | What it is |
 |---|---|
@@ -454,14 +445,14 @@ Checks:
 
 **Decision:** bedtools soft-masking is the method. It is now the `softmask` rule of the Snakefile (test 7).
 
-**New EDTA (2026-10-27).** John re-ran EDTA with a new image and replaced `EDTA_out/`.
+**New EDTA (2026-10-27).** EDTA was re-run with a new image and replaced `EDTA_out/`.
 - The new `.sum` gives 47.43 % TE, against 48.4 % before.
 - Soft-masked with bedtools: `$A/genome/AmaPa.EDTA_20261027.softmasked.fa`, 45.69 % of all bases, 48.09 % of non-N.
 - **Run 1 used the first EDTA.** Run 2 ran EDTA itself (test 13).
 
 ### Test 7: EDTA rule of the Snakefile
 
-**Why.** John: EDTA should replace RepeatModeler/RepeatMasker in the Snakefile, following his commands in `Weed_lab/projects/Run_EDTA/02_scripts/run_cmd.sb`, but without hardcoded inputs.
+**Why.** EDTA should replace RepeatModeler/RepeatMasker in the Snakefile, following the lab's commands in `Weed_lab/projects/Run_EDTA/02_scripts/run_cmd.sb`, but without hardcoded inputs.
 
 **How.** Rule `edta`, with options from the config (`edta_species`, `edta_cds`, `edta_sensitive`, `edta_threads`):
 
@@ -472,9 +463,9 @@ EDTA.pl --genome inputs/<fasta_file> --species others --step all [--cds inputs/<
 
 The `softmask` rule then runs bedtools with `*.mod.EDTA.TEanno.gff3`. It first checks that every sequence in the GFF exists in the genome, because EDTA may shorten names longer than 15 characters.
 
-**Image.** John's `Run_EDTA/images/EDTA_1.9.6.sif` is `quay.io/biocontainers/edta:1.9.6` + GNU grep/sed/gawk/findutils.
+**Image.** The lab's `Run_EDTA/images/EDTA_1.9.6.sif` is `quay.io/biocontainers/edta:1.9.6` + GNU grep/sed/gawk/findutils.
 - The other image there, `EDTA_v1.9.6.sif`, has busybox `grep` and fails ("wrong built-in grep").
-- In the pipeline it is `images/EDTA.sif`, the name John suggested.
+- In the pipeline it is `images/EDTA.sif`.
 
 **Test.** `$A/edta_test/`, job `20002255`: Chr17A only (15.1 Mb), `--cds` = MAKER CDS of AmaPa, 8 threads.
 
@@ -488,12 +479,12 @@ The `softmask` rule then runs bedtools with `*.mod.EDTA.TEanno.gff3`. It first c
 The TE % is lower than for the whole genome because the TE library was built from 15 Mb only. The test checks the rule, not the masking level.
 
 Whole genome:
-- John's run (`AmaPa_EDTA-19912043`): **15 h 54 min**, 8 CPUs, 21 GB RAM, 47.43 % TE;
+- lab run (`AmaPa_EDTA-19912043`): **15 h 54 min**, 8 CPUs, 21 GB RAM, 47.43 % TE;
 - the Snakefile rule in Run 2: **14 h 44 min**, 47.51 % TE.
 
 ### Test 11: Old vs new EDTA masking
 
-**Why.** John replaced `EDTA_out/` with a re-run (same EDTA 1.9.6, new image, clean log). `AmaPa.v3` used the first run. Would re-annotating with the new one help?
+**Why.** `EDTA_out/` was replaced with a re-run (same EDTA 1.9.6, new image, clean log). `AmaPa.v3` used the first run. Would re-annotating with the new one help?
 
 **How.** Base-by-base comparison of the two bedtools soft-masked genomes (`genome/AmaPa.EDTA.softmasked.fa` vs `genome/AmaPa.EDTA_20261027.softmasked.fa`), over:
 - the non-N bases;
@@ -528,7 +519,7 @@ Scripts and output: `$A/edta_compare/` (`compare_mask.py`, `busco_loci_mask.py`)
 
 ### Test 4: Run 1: BRAKER4, Illumina + proteins
 
-**Why.** John (2026-10-26): "use the EDTA outputs, the Illumina data, and built-in alignment and see how it goes". STAR and Iso-Seq come later.
+**Why.** First full run (2026-10-26): EDTA outputs, Illumina data and built-in alignment. STAR and Iso-Seq come later.
 
 | | |
 |---|---|
@@ -630,7 +621,7 @@ Documentation: [Structural pipeline](Structural-Pipeline#braker4-predictor-brake
 - Dry-runs on `$A/v3_structural/`:
   - with the Run 1 inputs: "Nothing to be done";
   - full BRAKER4 run with EDTA: 9 jobs (`edta`, `softmask`, `faidx_masked`, `protein_db`, `braker`, `finalize_gff3`, `extract_sequences`, `busco`, `all`);
-  - with John's EDTA via `te_annotation_gff`: 8 jobs (no `edta`).
+  - with the existing EDTA via `te_annotation_gff`: 8 jobs (no `edta`).
 - A dry-run does not schedule jobs, so it missed the scheduler problem found in test 13.
 
 ### Test 13: Run 2: end-to-end Snakefile, EDTA + BRAKER4 dual
@@ -655,7 +646,7 @@ Documentation: [Structural pipeline](Structural-Pipeline#braker4-predictor-brake
 |---|---|
 | `fasta_file` | `Amaranthus_palmeri.reference.genome.fasta` (unmasked; EDTA runs) |
 | `te_annotation_gff`, `softmasked_genome` | empty: EDTA rule + bedtools |
-| `edta_cds` | MAKER `Amaranthus_palmeri_reference.cds.fa` (same as John's `Run_EDTA`) |
+| `edta_cds` | MAKER `Amaranthus_palmeri_reference.cds.fa` (same as `Run_EDTA`) |
 | `isoseq_reads` | `AmaPa.flnc.bam` (test 12, 4.02 M FLNC) |
 | `rnaseq_dir` | `$A/qc_trim/trimmed` (21 libraries, test 1) |
 | `protein_files` | `Viridiplantae.fa` (OrthoDB v12) |
@@ -710,7 +701,7 @@ Without the failed attempt, end-to-end time is about **26 h**.
 
 ### Test 10: BUSCO gap: how far is 99 %?
 
-**Why.** John wants complete BUSCOs at 99 %, possibly by adding Helixer models where BRAKER has no gene. Before running Helixer: which BUSCOs are missing from the annotation, and could Helixer fill them?
+**Why.** The target is 99 % complete BUSCOs, possibly by adding Helixer models where BRAKER has no gene. Before running Helixer: which BUSCOs are missing from the annotation, and could Helixer fill them?
 
 **How.**
 - BUSCO 6.1.0 `-m genome` (miniprot) on the soft-masked genome, run again because BRAKER4 keeps only the summary (job `20009847`, 32 CPUs, 7 min).
@@ -812,13 +803,13 @@ python3 utr_stats.py \
 |---|---|
 | Copy Run 2 to Weed_lab (`AmaPa_v3_braker4_isoseq_out/`) and decide which run is the AmaPa v3 deliverable | to decide |
 | `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | proposed |
-| Test C: STAR alignment vs BRAKER4's HISAT2 | John's plan |
+| Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
 | Helixer on AmaPa (GPU, `Run_Helixer`), then: which of the 9 gap BUSCOs (test 10) its models recover, and how many non-overlapping models pass filters (length, exon size, TE overlap, evidence) | on hold |
 | BUSCO of the v1 MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |
-| Functional annotation of `AmaPa.v3`; keep the old CYP (P450) family names (John) | not started |
+| Functional annotation of `AmaPa.v3`; keep the old CYP (P450) family names | not started |
 | Regenerate `PhaMi.v3.gff3` with the phase fix | to decide |
-| Confirm the Iso-Seq barcode with Corteva | John asked (2026-10-28) |
-| Write up BRAKER4 vs BRAKER3 (question 1) | pending |
+| Confirm the Iso-Seq barcode with Corteva | requested (2026-10-28) |
+| Write up BRAKER4 vs BRAKER3 | pending |
 | ~~Iso-Seq: lima → refine → FLNC~~ | done (test 12) |
 | ~~BRAKER4 Illumina + Iso-Seq run; first end-to-end Snakefile run~~ | done (test 13) |
 
@@ -827,23 +818,23 @@ python3 utr_stats.py \
 ## Log
 
 **2026-10-23**
-- John reorganized the inputs in `Weed_lab/Amaranthus/`.
+- Inputs reorganized in `Weed_lab/Amaranthus/`.
 - Installed BRAKER4 (Snakemake 8.18.2 + SLURM plugin 2.6.0). Fixed the pip keyring hang, the NVIDIA index, the `~/.local` packages and the pandas pin. Created the `weedlab_slurm` profile.
 - OrthoDB v12 Viridiplantae downloaded (job `19709899`). BUSCO lineage `embryophyta_odb12`.
-- Alignment tests first submitted on **raw** reads; the index failed on the `/mnt/research` symlink path. John: trim first. Raw-read jobs cancelled.
+- Alignment tests first submitted on **raw** reads; the index failed on the `/mnt/research` symlink path. Decision: trim first. Raw-read jobs cancelled.
 - Test 1 (QC/trimming, ~55 min) done. Test B done. Test A failed on the profile `tmpdir` quoting; fixed and resubmitted.
 
 **2026-10-24**
 - Test A done (52 min). Test 2 conclusion: the alignments are practically identical; use BRAKER4's built-in alignment.
-- John added the EDTA outputs. Test 3: soft-masked genome with bedtools (42 s).
+- EDTA outputs added. Test 3: soft-masked genome with bedtools (42 s).
 
 **2026-10-26**
 - Iso-Seq CCS BAM inspected: raw; NEB primers + one symmetric barcode inferred from the reads.
-- John: run BRAKER4 with EDTA + Illumina (built-in alignment). Run 1 submitted (`19914622`) and done in 11 h 40 min.
+- Plan: run BRAKER4 with EDTA + Illumina (built-in alignment). Run 1 submitted (`19914622`) and done in 11 h 40 min.
 
 **2026-10-27**
 - Test 4 results: 24,442 genes, BUSCO 98.7 % (genome 98.8 %).
-- John replaced `EDTA_out/` with a re-run (new image, 47.43 % TE).
+- `EDTA_out/` replaced with a re-run (new image, 47.43 % TE).
 - v3 Snakefile adapted to BRAKER4 (test 6). `AmaPa.v3.gff3` generated from Run 1 (test 5). Phase bug found and fixed.
 - Trimming moved to `pre_processing_IWGC.py` (test 8). EDTA replaces RepeatModeler/RepeatMasker in the Snakefile (test 7).
 - UTRs in `braker_utr.gtf` analysed (test 9).
@@ -853,9 +844,9 @@ python3 utr_stats.py \
 
 **2026-10-28**
 - AmaPa Iso-Seq BAM confirmed in `isoseq_data/`. The PhaMi primer file has the wrong barcode for AmaPa, so an AmaPa primer file was built.
-- Test 12: lima + refine → 4.02 M FLNC reads (87.9 %) in ~5 min. John asked Corteva for the barcodes.
+- Test 12: lima + refine → 4.02 M FLNC reads (87.9 %) in ~5 min. Barcodes requested from Corteva.
 - Iso-Seq wired into the `braker4` mode of the Snakefile. Test 13 (Run 2: end-to-end, EDTA + BRAKER4 dual) submitted (`20054326`).
-- Weed_lab organized for John:
+- Weed_lab organized:
   - `AmaPa_isoseq_flnc/` (FLNC BAM, lima/refine reports, primers);
   - `AmaPa_v3_braker4_out/analyses/` (tests 10, 11);
   - READMEs and md5sums updated.
