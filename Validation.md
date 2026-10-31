@@ -135,6 +135,6 @@ The first independent check (October 2026) blasted 5 spot-check proteins remotel
 - **5 genes is too few.** Even 5/5 would only say the error rate is below ~50 %.
 - **The 5 were easy cases** (RefSeq hit + InterPro).
 - **Top-5 nr hits are mostly unnamed proteins** of recently sequenced grasses (*Festuca*, *Lolium*), so the test often could not confirm a name. It reached 2 confirmed and 2 "consistent but not confirmable" out of the 4 that finished.
-- **The NCBI remote queue took 5–8 h per protein,** and the 5th did not return after 8 h.
+- **The NCBI remote queue took 5–8 h per protein.** The 5th (PhaMiChr05Bg391970, a Rab GTPase) first returned an empty result after 8 h, and its rerun was cancelled by the cluster, so the check was closed at 4/5.
 
 None of the 4 completed proteins contradicted the GFF3. The earlier 5-gene spot check of technical consistency (5/5 identical) is now covered by Part 1 (300 genes).
