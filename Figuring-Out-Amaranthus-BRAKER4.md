@@ -4,9 +4,9 @@
 
 Re-annotation of *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**, using Illumina RNA-seq, PacBio Iso-Seq and proteins. This page records what was tried, why, the exact commands, where the files are, and the results.
 
-**Status (2026-10-30)**
+**Status (2026-11-03)**
 - **Delivered:** `AmaPa.v3.gff3` from **Run 1** (Illumina + proteins), in `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
-- **Done:** **Run 2** (Illumina + Iso-Seq + proteins, new EDTA mask). It is the first end-to-end run of the v3 Snakefile. It is not copied to Weed_lab yet.
+- **Done:** **Run 2** (Illumina + Iso-Seq + proteins, new EDTA mask). It is the first end-to-end run of the v3 Snakefile. In `Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/`.
 - **Pipeline:** `main` (`4c02be0`) runs EDTA → bedtools soft-mask → BRAKER4, with Iso-Seq optional (dual mode) → IWGC GFF3 → BUSCO.
 
 ---
@@ -76,6 +76,16 @@ Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checke
 | `analyses/` | test 10 (`busco_gap/`: `cmp.tsv`, `loci.txt`, both `full_table.tsv`) and test 11 (`edta_old_vs_new/`: scripts + outputs), with a `README.md` |
 | `reports/` | `trimming_summary.tsv` (21 libraries), MultiQC raw/trimmed, fastp JSON, alignment test A vs B |
 | `run_config/` | v3 `config.yaml`, BRAKER4 `samples.csv` + `config.ini` + profile, submit scripts, orchestrator log |
+
+`Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/` (Run 2, test 13, 407 MB): same layout as Run 1 (`annotation/`, `busco/`, `braker4_raw/`, `augustus_model/`, `genome/`, `run_config/`), plus:
+
+| Folder | Content |
+|---|---|
+| `genome/` | the soft-masked genome used (EDTA run by the Snakefile) |
+| `edta/` | this run's EDTA `TEanno.gff3`, `TEanno.sum`, `TElib.fa`, `intact.gff3` |
+| `analyses/utr_vs_v1/` | `utr_stats.py` + `utr_stats.tsv` (test 9) |
+| `analyses/run1_vs_run2/` | `compare_models.py` + `compare_models.tsv`, `busco_status_changes.tsv` (test 13) |
+| `run_config/logs/` | EDTA, BRAKER4, minimap2 and orchestrator logs |
 
 `Weed_lab/Amaranthus/AmaPa_isoseq_flnc/` (test 12, 4.1 GB):
 
@@ -690,6 +700,24 @@ Without the failed attempt, end-to-end time is about **26 h**.
 
 - The gap BUSCOs are covered in [test 10](#test-10-busco-gap-how-far-is-99-): 2 were recovered and 2 others lost, so the net change is 0.
 
+**Gene models, Run 1 vs Run 2.** `$A/run1_vs_run2/compare_models.py` compares the two GFF3 files by CDS: a transcript matches when its whole CDS chain is identical, and genes match when they overlap on the same strand.
+```bash
+python3 compare_models.py AmaPa_v3_braker4_out/annotation/AmaPa.v3.gff3 v3_structural_run2/final_outputs/AmaPa.v3.gff3
+```
+
+| | Genes |
+|---|---|
+| Run 1 genes with exactly the same CDS (all isoforms) in Run 2 | 19,995 (82 %) |
+| Run 1 genes sharing ≥ 1 identical isoform | 22,507 (92 %) |
+| Run 1 genes overlapping > 1 Run 2 gene (split) / Run 2 genes overlapping > 1 Run 1 gene (merged) | 522 / 505 |
+| Run 1 only (no overlapping Run 2 gene) | 1,381: 69 % single-exon, median 181 aa, 26 % < 100 aa |
+| Run 2 only | 1,579: 52 % single-exon, median 164 aa, 26 % < 100 aa |
+| All genes, for comparison | Run 1: 25 % single-exon, median 356 aa, 6 % < 100 aa; Run 2: 25 %, 358 aa, 6 % |
+
+The genes that differ are mostly small and single-exon, so the core gene set is stable. Iso-Seq mainly changes UTRs and isoforms.
+
+In Run 2, minimap2 aligned the 4.02 M FLNC reads in 4 min (48 CPUs). The BAM is temporary in BRAKER4, so its mapping rate was not kept.
+
 **Conclusions.**
 1. The end-to-end v3 Snakefile works with EDTA + BRAKER4 dual mode, after the `--scheduler greedy` fix.
 2. Iso-Seq does not change BUSCO or gene structure much. This is expected, because the gene set already matches the genome ceiling.
@@ -801,7 +829,7 @@ python3 utr_stats.py \
 
 | Item | Status |
 |---|---|
-| Copy Run 2 to Weed_lab (`AmaPa_v3_braker4_isoseq_out/`) and decide which run is the AmaPa v3 deliverable | to decide |
+| Decide which run is the AmaPa v3 deliverable (Run 2 copied to `AmaPa_v3_braker4_isoseq_out/`) | to decide |
 | `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | proposed |
 | Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
 | Helixer on AmaPa (GPU, `Run_Helixer`), then: which of the 9 gap BUSCOs (test 10) its models recover, and how many non-overlapping models pass filters (length, exon size, TE overlap, evidence) | on hold |
@@ -860,3 +888,7 @@ python3 utr_stats.py \
 - Iso-Seq changes committed to `main` (`4c02be0`).
 - UTRs compared with v1 MAKER (`utr_stats.py`, artefacts excluded). Genes with a 5′ + 3′ UTR: v1 55.4 %, Run 1 58.1 %, Run 2 70.2 %. An earlier count that included the stop-codon artefacts was corrected.
 - Page reorganized by stage: evidence, masking, runs, quality.
+
+**2026-11-03**
+- Run 2 copied to `Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/` (407 MB, md5sums OK).
+- Run 1 vs Run 2 gene models compared: 82 % of Run 1 genes identical; the ~1,400–1,600 genes unique to each run are mostly small single-exon models.
