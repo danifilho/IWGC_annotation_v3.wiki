@@ -492,6 +492,28 @@ Whole genome:
 - lab run (`AmaPa_EDTA-19912043`): **15 h 54 min**, 8 CPUs, 21 GB RAM, 47.43 % TE;
 - the Snakefile rule in Run 2: **14 h 44 min**, 47.51 % TE.
 
+Both were one job for the whole genome (not one per chromosome). Chr17A alone was only the rule test above.
+
+**Exact command of Run 2** (from the Snakemake log, `.snakemake/log/2026-10-28T132356.384355.snakemake.log`), run in `edta_outputs/` inside `images/EDTA.sif`:
+```bash
+EDTA.pl --genome $A/v3_structural_run2/inputs/Amaranthus_palmeri.reference.genome.fasta \
+    --species others --step all \
+    --cds $A/v3_structural_run2/inputs/Amaranthus_palmeri_reference.cds.fa \
+    --anno 1 --evaluate 0 --sensitive 0 --overwrite 1 \
+    --threads 8 > $A/v3_structural_run2/logs/edta.log 2>&1
+```
+- Same options as the lab script `Run_EDTA/02_scripts/run_cmd.sb`. Only the genome, the CDS and `--species` differ (the lab script is currently set to `Maize` for *Z. mays*).
+
+**LTR module.** EDTA 1.9.6 `--step all` runs **LTRharvest** and **LTR_FINDER** by default and filters their candidates with LTR_retriever. No option is needed. Run 2 files in `edta_outputs/*.mod.EDTA.raw/LTR/`:
+
+| Candidates | |
+|---|---|
+| LTRharvest (`*.harvest.combine.scn`) | 5,671 |
+| LTR_FINDER (`*.finder.combine.scn`) | 2,720 |
+| combined, input of LTR_retriever (`*.rawLTR.scn`) | 8,391 |
+
+LTRharvest took about 4 min (13:29 → 13:33). The lab `EDTA_out/` keeps only the final files, but it is the same EDTA 1.9.6 with `--step all`.
+
 ### Test 11: Old vs new EDTA masking
 
 **Why.** `EDTA_out/` was replaced with a re-run (same EDTA 1.9.6, new image, clean log). `AmaPa.v3` used the first run. Would re-annotating with the new one help?
@@ -771,6 +793,8 @@ In Run 2, minimap2 aligned the 4.02 M FLNC reads in 4 min (48 CPUs). The BAM is 
 - The other 6 need **replacing** wrong BRAKER models (split or truncated genes), not adding new ones.
 - So 99 % is just above what the assembly supports (genome BUSCO 98.8 %).
 
+**Helixer:** see [Figuring out: Helixer](Figuring-Out-Helixer#h3-integration-with-braker4-run-2). Adding the non-overlapping Helixer genes to Run 2 recovers 4 of the 9 (98.9 %), but adds 2,998 genes, mostly without evidence. TSEBRA-filtered additions recover 1–2.
+
 **Note on `Run_Helixer/02_scripts/integrate_results.sb`.**
 - `agat_sp_complement_annotations.pl` adds whole Helixer **genes** whose CDS do not overlap a reference CDS. It does not transfer UTRs to reference genes.
 - In `LolRi_v01.0_final.gff3`: 48,588 `IWGC_v1` genes (with their own 12,786 5′ UTRs) + **43,377 `Helixer` genes**. All `Helixer` UTRs are on those added genes.
@@ -832,7 +856,7 @@ python3 utr_stats.py \
 | Decide which run is the AmaPa v3 deliverable (Run 2 copied to `AmaPa_v3_braker4_isoseq_out/`) | to decide |
 | `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | proposed |
 | Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
-| Helixer on AmaPa (GPU, `Run_Helixer`), then: which of the 9 gap BUSCOs (test 10) its models recover, and how many non-overlapping models pass filters (length, exon size, TE overlap, evidence) | on hold |
+| Helixer: integration and optional Snakefile branch, see [Figuring out: Helixer](Figuring-Out-Helixer) | in progress |
 | BUSCO of the v1 MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |
 | Functional annotation of `AmaPa.v3`; keep the old CYP (P450) family names | not started |
 | Regenerate `PhaMi.v3.gff3` with the phase fix | to decide |
@@ -892,3 +916,7 @@ python3 utr_stats.py \
 **2026-11-03**
 - Run 2 copied to `Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/` (407 MB, md5sums OK).
 - Run 1 vs Run 2 gene models compared: 82 % of Run 1 genes identical; the ~1,400–1,600 genes unique to each run are mostly small single-exon models.
+
+**2026-11-05 – 06**
+- Helixer tests moved to their own page: [Figuring out: Helixer](Figuring-Out-Helixer).
+- Test 7: exact EDTA command of Run 2 and the LTR module (LTRharvest + LTR_FINDER → LTR_retriever) documented.

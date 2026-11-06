@@ -9,6 +9,7 @@ Each entry says what we tried, why, the exact commands, where the files are, and
 | Topic | Started | Status |
 |---|---|---|
 | [*Amaranthus palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | 13 tests. `AmaPa.v3.gff3` delivered (Run 1: 24,442 genes, BUSCO 98.7 %). Run 2 with Iso-Seq: same BUSCO, UTRs on 70 % of genes (v1 MAKER 55 %). Next: `add_utrs`, STAR, functional annotation |
+| [Helixer](Figuring-Out-Helixer) | 2026-11-05 | 4 tests. Runs on CPU too (identical models, ~2.3× slower than a V100S). TSEBRA adds 392–671 supported Helixer genes to AmaPa Run 2 (+1–2 BUSCOs). Optional `helixer: true` branch in the Snakefile: end-to-end test running |
 
 ## Closed topics
 
