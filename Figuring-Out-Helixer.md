@@ -7,11 +7,11 @@
 2. What does it need to be configured?
 3. How should its models be integrated with BRAKER's?
 
-**Status (2026-11-06)**
+**Status (2026-11-09)**
 - **1. CPU:** yes, with no changes. Same image and model; identical predictions; ~2.3× slower than a V100S ([H2](#h2-helixer-on-cpu-only)).
 - **2. Configuration:** container + `land_plant` model + unmasked genome ([H1](#h1-helixer-on-gpu-amapa-genome)).
 - **3. Integration:** TSEBRA with BRAKER's own hints, keeping every BRAKER model and adding only supported Helixer genes at new loci ([H3](#h3-integration-with-braker4-run-2)). Gain: +1 to +2 BUSCOs.
-- **Pipeline:** optional branch `helixer: true` in the structural Snakefile ([H4](#h4-optional-helixer-branch-in-the-snakefile)). End-to-end test running; not yet on `main`.
+- **Pipeline:** optional branch `helixer: true` in the structural Snakefile ([H4](#h4-optional-helixer-branch-in-the-snakefile)). End-to-end test passed on AmaPa; not yet on `main`.
 
 ---
 
@@ -31,7 +31,7 @@
 | [H1](#h1-helixer-on-gpu-amapa-genome) Helixer on GPU, AmaPa genome | Finished in 64.5 min. The `.err` "errors" are TensorFlow start-up messages. | Use these models for H3. |
 | [H2](#h2-helixer-on-cpu-only) Helixer on CPU only | Chr17A in 5.9 min; identical gene models. | CPU is a valid fallback. |
 | [H3](#h3-integration-with-braker4-run-2) Integration with BRAKER4 Run 2 | AGAT complement adds 2,998 genes, 36 % TE-like; TSEBRA adds 392–671 supported genes. | TSEBRA, new loci only. |
-| [H4](#h4-optional-helixer-branch-in-the-snakefile) Optional branch in the Snakefile | `helixer: true` adds 3 rules; GPU requested through the SLURM executor. | Test running. |
+| [H4](#h4-optional-helixer-branch-in-the-snakefile) Optional branch in the Snakefile | `helixer: true` adds 3 rules. End-to-end on AmaPa: 25,364 genes (671 Helixer), BUSCO 98.8 %. | Ready to merge. |
 
 Also: [Where everything is](#where-everything-is) · [Open items](#open-items) · [Log](#log)
 
@@ -227,10 +227,23 @@ helixer_intron_support: 0.5
 | SLURM executor plugin: "The --generic-resources-(GRES) option is not allowed in the 'slurm_extra' parameter" | GPU requested with the plugin's `gres: "gpu:1"` resource |
 | CPU mode used the 16 GB default, but H2 needed 20 GB | `helixer_mem_mb` (64 GB) in both modes |
 | Test workdir: `faidx_masked` failed, `images/samtools.sif` missing | test set-up error: image added |
+| `finalize_gff3.py` folded a stop codon into the CDS only when it touched the last CDS segment. 28 added Helixer models lost it: 9 with the codon split by an intron (CDS 1–2 nt short, not a multiple of 3) and 19 with the codon alone on its last exon | a stop codon, or part of one, after an intron becomes its own CDS segment. BRAKER models unchanged, so the delivered Run 1 and Run 2 GFF3 are not affected |
 
 **Test.** `$A/v3_structural_helixer_test/`: Run 2 BRAKER4 results reused (`braker4_results`), Run 2 soft-masked genome (`softmasked_genome`), `helixer: true`, `helixer_intron_support: 0.5`.
-- Orchestrator `20512827`. The `helixer` rule was submitted to `general-long-gpu` with `gres/gpu:1` (`20512855`) and runs on `nvl-005`.
-- Expected result: the same 671 added genes and BUSCO 98.8 % as H3 set C.
+- Orchestrator `20512827`. The `helixer` rule was submitted to `general-long-gpu` with `gres/gpu:1` (`20512855`) and ran on `nvl-005` in **64 min**.
+- `helixer_merge`: 1 min (`20520787`); 671 genes added, 1,325 Helixer alternatives at BRAKER loci dropped. The list of 671 genes is identical to H3 set C.
+- After the stop-codon fix, `finalize_gff3`, `extract_sequences` and `busco` were rerun (`20710049`).
+
+| Final `AmaPa.v3.gff3` | Run 2 | Run 2 + Helixer |
+|---|---|---|
+| Genes / mRNAs | 24,693 / 29,353 | **25,364 / 30,024** (24,693 `BRAKER4` + 671 `Helixer`) |
+| BUSCO C [S, D], F, M | 98.7 % [93.5, 5.1], 0.3, 1.0 | **98.8 %** [93.6, 5.2], 0.3, 0.9 |
+| Proteins with internal stop | 0 | 0 |
+| Proteins not starting with M | 6 | 7 |
+| CDS length not a multiple of 3 (`stats.txt`) | 3 | 3 |
+
+- The `helixer_gpu: false` path was checked by dry-run only (no GPU partition or gres requested). The CPU run itself is H2.
+- 8 BRAKER models have a CDS not divisible by 3 in the GFF3, in Run 2 too: 5 are partial at the 5′ end, 3 were not investigated.
 
 ---
 
@@ -238,7 +251,7 @@ helixer_intron_support: 0.5
 
 | Item | Status |
 |---|---|
-| H4 end-to-end test, then merge the branch into `main` and document it in [Structural pipeline](Structural-Pipeline) and [Configuration](Configuration) | running |
+| Merge the branch into `main` and document it in [Structural pipeline](Structural-Pipeline) and [Configuration](Configuration) | test passed, to merge |
 | Choose `helixer_intron_support` (1.0 conservative, 0.5 recovers 1 more BUSCO for +279 genes) | to decide |
 | Flag soft-masked (TE-like) Helixer genes, e.g. with the functional annotation | proposed |
 | Whole-genome CPU run, to confirm the ~2.5 h estimate and the RAM | proposed |
@@ -257,4 +270,8 @@ helixer_intron_support: 0.5
 
 **2026-11-06**
 - H2: Chr17A on CPU in 5.9 min, models identical to the GPU run.
-- H4: Helixer branch added to the Snakefile (`helixer: true`); end-to-end test submitted (`20512827`).
+- H4: Helixer branch added to the Snakefile (`helixer: true`); end-to-end test submitted (`20512827`). Helixer rule on GPU in 64 min; 671 genes added, same as H3 set C.
+
+**2026-11-09**
+- H4: stop codons after an intron were lost in `finalize_gff3.py` for 28 Helixer models. Fixed; BRAKER models unchanged.
+- Final steps rerun (`20710049`): 25,364 genes, BUSCO 98.8 %. End-to-end test passed.
