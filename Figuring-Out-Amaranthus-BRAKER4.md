@@ -42,7 +42,7 @@ Re-annotation of *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**,
 | | [6](#test-6-braker4-inside-the-v3-snakefile) BRAKER4 in the Snakefile | Same BRAKER4 inputs as Run 1; dry-runs OK. | Merged into `main`. |
 | | [13](#test-13-run-2-end-to-end-snakefile-edta--braker4-dual) Run 2: end-to-end, dual | ~26 h; 24,693 genes; BUSCO 98.7 %. | The Snakefile works end-to-end with Iso-Seq. |
 | **[4. Quality](#4-quality-of-the-annotation)** | [10](#test-10-busco-gap-how-far-is-99-) BUSCO gap to 99 % | 9 BUSCOs are complete in the genome but not in the annotation; only 3 lie outside BRAKER genes. | Non-overlapping additions reach 98.8 % at most. |
-| | [9](#test-9-utrs-from-braker4) UTRs (+ v1 comparison) | Both UTRs: v1 55.4 %, Run 1 52.6 %, Run 2 63.7 % of mRNAs. | Use Iso-Seq. `add_utrs` option still to do. |
+| | [9](#test-9-utrs-from-braker4) UTRs (+ v1 comparison) | Both UTRs: v1 55.4 %, Run 1 52.6 %, Run 2 63.7 % of mRNAs. | Use Iso-Seq. `add_utrs` option implemented ([Helixer H5](Figuring-Out-Helixer#h5-utrs-from-braker-and-helixer-labelled-by-source)). |
 
 Also: [Where everything is](#where-everything-is) · [Open items](#open-items-and-next-steps) · [Log](#log)
 
@@ -842,10 +842,10 @@ python3 utr_stats.py \
 - The first Run 1 count (2026-10-27) gave 16,212 mRNAs with a UTR (15,842 5′, 15,975 3′) and median **segment** lengths of 131 / 266 bp. The table above sums segments per mRNA, hence the slightly different numbers.
 - Correction: a first count of Run 1/Run 2 (2026-10-30) included the stop-codon artefacts. It gave 3′ UTRs on ~100 % of mRNAs and a wrong median of 70 → 230 bp.
 
-**Proposed (not done): an `add_utrs` option.**
-- `finalize_gff3.py` would read `braker_utr.gtf`, drop the artefacts, build exons = CDS + UTR, and write `five_prime_UTR`/`three_prime_UTR` features.
-- The CDS, proteins and gene numbering stay unchanged (numbering by CDS position).
-- It should be used with Iso-Seq (Run 2).
+**`add_utrs` option (2026-11-11).** Implemented as `scripts/add_utrs.py` after `finalize_gff3`, with Helixer UTRs as an optional second source: see [Figuring out: Helixer, H5](Figuring-Out-Helixer#h5-utrs-from-braker-and-helixer-labelled-by-source).
+- It drops the artefacts above and clips the stop codon from 3′ UTRs (BRAKER's 3′ UTR starts on it).
+- CDS, proteins and gene numbering are unchanged.
+- AmaPa Run 2 BRAKER UTRs: 18,566 of 29,353 BRAKER mRNAs (63.3 %) with both UTRs.
 
 ---
 
@@ -854,7 +854,7 @@ python3 utr_stats.py \
 | Item | Status |
 |---|---|
 | Decide which run is the AmaPa v3 deliverable (Run 2 copied to `AmaPa_v3_braker4_isoseq_out/`) | to decide |
-| `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | proposed |
+| `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | implemented and tested (Helixer H5), not on `main` yet |
 | Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
 | Helixer: integration and optional Snakefile branch, see [Figuring out: Helixer](Figuring-Out-Helixer) | in progress |
 | BUSCO of the v1 MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |

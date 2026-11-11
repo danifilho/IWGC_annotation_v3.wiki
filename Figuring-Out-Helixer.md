@@ -7,11 +7,12 @@
 2. What does it need to be configured?
 3. How should its models be integrated with BRAKER's?
 
-**Status (2026-11-09)**
+**Status (2026-11-11)**
 - **1. CPU:** yes, with no changes. Same image and model; identical predictions; ~2.3× slower than a V100S ([H2](#h2-helixer-on-cpu-only)).
 - **2. Configuration:** container + `land_plant` model + unmasked genome ([H1](#h1-helixer-on-gpu-amapa-genome)).
 - **3. Integration:** TSEBRA with BRAKER's own hints, keeping every BRAKER model and adding only supported Helixer genes at new loci ([H3](#h3-integration-with-braker4-run-2)). Gain: +1 to +2 BUSCOs.
 - **Pipeline:** optional branch `helixer: true` in the structural Snakefile ([H4](#h4-optional-helixer-branch-in-the-snakefile)). End-to-end test passed on AmaPa; not yet on `main`.
+- **UTRs:** optional `add_utrs: true` adds BRAKER's evidence-based UTRs, then Helixer UTRs where BRAKER has none and the CDS is identical; column 2 of each line gives its source ([H5](#h5-utrs-from-braker-and-helixer-labelled-by-source)). AmaPa: 74 % of mRNAs with UTRs.
 
 ---
 
@@ -23,6 +24,7 @@
 | Same, Chr17A (15.1 Mb) on CPU only | **5.9 min**, ~8 cores, 20 GB RAM; models identical to the GPU run |
 | BUSCO C (`embryophyta_odb12`): Helixer alone / BRAKER4 Run 2 | 95.8 % / 98.7 % |
 | Run 2 + Helixer genes added by AGAT complement / TSEBRA (all introns) / TSEBRA (≥ 50 % introns) | 98.9 % (+2,998 genes) / 98.7 % (+392) / 98.8 % (+671) |
+| UTRs: Helixer / BRAKER4 Run 2 / final GFF3 with BRAKER + Helixer UTRs (mRNAs with both UTRs) | 100 % / 63.7 % / 73.8 % |
 
 ## Contents
 
@@ -32,6 +34,7 @@
 | [H2](#h2-helixer-on-cpu-only) Helixer on CPU only | Chr17A in 5.9 min; identical gene models. | CPU is a valid fallback. |
 | [H3](#h3-integration-with-braker4-run-2) Integration with BRAKER4 Run 2 | AGAT complement adds 2,998 genes, 36 % TE-like; TSEBRA adds 392–671 supported genes. | TSEBRA, new loci only. |
 | [H4](#h4-optional-helixer-branch-in-the-snakefile) Optional branch in the Snakefile | `helixer: true` adds 3 rules. End-to-end on AmaPa: 25,364 genes (671 Helixer), BUSCO 98.8 %. | Ready to merge. |
+| [H5](#h5-utrs-from-braker-and-helixer-labelled-by-source) UTRs from BRAKER and Helixer | Helixer UTRs on 100 % of transcripts; near BRAKER's where both exist (median ~60 bp). `add_utrs`: 73.8 % of mRNAs with both UTRs, source in column 2. | BRAKER first, Helixer only on identical CDS. |
 
 Also: [Where everything is](#where-everything-is) · [Open items](#open-items) · [Log](#log)
 
@@ -245,6 +248,101 @@ helixer_intron_support: 0.5
 - The `helixer_gpu: false` path was checked by dry-run only (no GPU partition or gres requested). The CPU run itself is H2.
 - 8 BRAKER models have a CDS not divisible by 3 in the GFF3, in Run 2 too: 5 are partial at the 5′ end, 3 were not investigated.
 
+## H5: UTRs from BRAKER and Helixer, labelled by source
+
+**Why.** Two requests:
+- flag the Helixer-predicted genes as "Helixer" rather than "BRAKER" in column 2;
+- Helixer predicts 5′ and 3′ UTRs on every transcript (probably too often). Merge the UTRs into the gene models, but show which features come from Helixer and which from BRAKER.
+
+**Column 2.** Already done in H4: genes added from Helixer have `Helixer` in column 2 (all their lines), BRAKER genes have `BRAKER4`. Column 2 is set per line in GFF3, so a gene can mix sources.
+
+### How often each tool predicts UTRs
+
+`$A/utr_compare/utr_stats.py` (BRAKER artefacts dropped, [test 9](Figuring-Out-Amaranthus-BRAKER4#test-9-utrs-from-braker4)):
+
+| | Helixer (`AmaPa_helixer.gff3`) | BRAKER4 Run 2 (`braker_utr.gtf`) |
+|---|---|---|
+| mRNAs | 24,796 | 29,353 |
+| with 5′ and 3′ UTR | **24,796 (100 %)** | 18,687 (63.7 %) |
+| median 5′ / 3′ UTR length | 171 / 294 bp | 163 / 325 bp |
+
+- Helixer puts both UTRs on every transcript: it is a model prediction, with no evidence.
+- BRAKER4 adds a UTR only where a StringTie transcript (RNA-seq + Iso-Seq) supports it (`stringtie2utr`).
+
+### Do Helixer UTRs agree with BRAKER's?
+
+`$A/helixer/integration/utr_agree.py` pairs BRAKER and Helixer transcripts with an **identical CDS** and compares their UTRs. For the outer end (5′ start, 3′ end) it gives the distance in bp when both have a UTR.
+
+```bash
+python3 utr_agree.py AmaPa_helixer.gff3 $A/v3_structural_run2/braker4_run/output/AmaPa/results/braker_utr.gtf.gz
+```
+
+14,118 of 29,353 BRAKER transcripts have the same CDS as a Helixer transcript:
+
+| | 5′ UTR | 3′ UTR |
+|---|---|---|
+| UTR in both | 11,344 | 11,350 |
+| Helixer only | 2,774 | 2,768 |
+| BRAKER only | 0 | 0 |
+| Outer-end distance when both: median / ≤ 50 bp / ≤ 200 bp | 59 bp / 44.5 % / 86.0 % | 60 bp / 44.5 % / 80.3 % |
+
+- Where there is transcript evidence, the Helixer UTR ends are close to BRAKER's, so they are not random.
+- The "Helixer only" UTRs (~20 % of the pairs) have no transcript behind them: they may be right or not.
+
+### `add_utrs` option
+
+`add_utrs: true` in `config.yaml` (default `false`) adds rule `add_utrs` after `finalize_gff3`. `finalize_gff3` then writes `braker_outputs/<SP>.v3.cds_only.gff3`, and `scripts/add_utrs.py` writes `final_outputs/<SP>.v3.gff3`.
+
+Per transcript and per side (5′, 3′):
+1. **BRAKER's UTR** from `braker_utr.gtf` (BRAKER4 results; BRAKER3 only with `--addUTR=on`). Column 2 = the gene's label (`BRAKER4`).
+2. Else, with `helixer: true`, **the UTR of the Helixer transcript with the identical CDS**. Column 2 = `Helixer`.
+3. Genes added from Helixer keep their own Helixer UTRs.
+
+- The CDS is never changed. A source is used only if its CDS + stop codon is identical to the GFF3 CDS (0 mismatches on AmaPa).
+- `braker_utr.gtf` artefacts are removed:
+  - UTR features identical to the stop codon are dropped;
+  - BRAKER's 3′ UTR **starts on the stop codon** (e.g. `g135.t1`: stop 3,359,018–3,359,020, 3′ UTR 3,359,018–3,359,784). The GFF3 CDS includes the stop codon, so these 3 bp are clipped;
+  - a side whose UTR still overlaps the CDS, or lies on the wrong side of it, is dropped.
+- Exons = union of CDS and UTR segments, renumbered 5′ → 3′; mRNA and gene coordinates grow to include the UTRs. Exons keep the gene's label.
+- UTR IDs as in the IWGC v1 files: `<mRNA>:five_prime_utr`, `<mRNA>:three_prime_utr`; line order exons, CDS, 5′ UTR, 3′ UTR.
+- `final_outputs/<SP>.v3.utr_summary.tsv` counts UTRs by source; `stats.txt` gets "mRNAs with 5′ / 3′ / both UTRs" lines by source.
+- Functional GFF3 (`iwgc_functional_gff.py`): column 2 becomes `gff_source` (`IWGC_v3`) except lines with `Helixer`, which keep `Helixer`. So the release GFF3 shows the Helixer genes and Helixer UTRs.
+
+Example, a BRAKER gene whose 3′ UTR comes from Helixer:
+```
+Chr01A  BRAKER4  mRNA             ...
+Chr01A  BRAKER4  exon             ...
+Chr01A  BRAKER4  CDS              ...
+Chr01A  BRAKER4  five_prime_UTR   ...   transcript evidence
+Chr01A  Helixer  three_prime_UTR  ...   from the Helixer model with the same CDS
+```
+
+### Test on AmaPa
+
+1. `add_utrs.py` alone on the H4 GFF3 (CDS only), with and without Helixer: 11 s.
+2. Pipeline: `$A/v3_structural_helixer_test/` with `helixer: true`, `add_utrs: true` (orchestrator `20861978`: `finalize_gff3`, `add_utrs`, `extract_sequences`, `busco`). Final GFF3 identical to step 1.
+
+Checks (`tmp/utr/check_gff.py`, gffread), all passed:
+- CDS lines, gene and mRNA IDs identical to the CDS-only GFF3; proteins from gffread identical, sequence by sequence;
+- no overlapping exons; exons = CDS + UTR exactly; no UTR overlaps the CDS or lies on the wrong side; mRNAs inside their genes and never shorter than before.
+
+| `AmaPa.v3.gff3` (25,364 genes, 30,024 mRNAs) | BRAKER UTRs only | **BRAKER + Helixer UTRs** |
+|---|---|---|
+| mRNAs with 5′ UTR | 18,809 (62.6 %) | **22,267 (74.2 %)**: 18,809 BRAKER4 + 3,458 Helixer |
+| mRNAs with 3′ UTR | 18,880 (62.9 %) | **22,332 (74.4 %)**: 18,880 BRAKER4 + 3,452 Helixer |
+| mRNAs with both UTRs | 18,566 (61.8 %) | **22,152 (73.8 %)** |
+| genes with a both-UTR mRNA | | 20,456 (80.6 %) |
+| BUSCO C | 98.8 % | 98.8 % (proteins unchanged) |
+
+- "BRAKER UTRs only" = `add_utrs.py` without the Helixer GFF3. Per BRAKER mRNA it is 18,566 / 29,353 = 63.3 % with both UTRs, against 63.7 % in test 9: the difference is the sides dropped for overlapping the CDS.
+- Helixer UTR sides: 671 genes added from Helixer + 2,915 BRAKER mRNAs that received at least one Helixer UTR. 557 BRAKER mRNAs have their 5′ and 3′ UTRs from different sources.
+- Line counts by column 2: `BRAKER4` five_prime_UTR 23,092 / three_prime_UTR 21,489; `Helixer` 4,285 / 3,936 (UTR lines, one per segment).
+
+**Conclusions.**
+1. Each UTR line says where it came from; BRAKER (evidence) wins over Helixer.
+2. With Helixer, 74 % of mRNAs have UTRs (64 % with BRAKER alone; v1 MAKER 55 %).
+3. CDS and proteins do not change, so BUSCO and the functional annotation are unaffected.
+
 ---
 
 ## Open items
@@ -255,6 +353,7 @@ helixer_intron_support: 0.5
 | Choose `helixer_intron_support` (1.0 conservative, 0.5 recovers 1 more BUSCO for +279 genes) | to decide |
 | Flag soft-masked (TE-like) Helixer genes, e.g. with the functional annotation | proposed |
 | Whole-genome CPU run, to confirm the ~2.5 h estimate and the RAM | proposed |
+| `add_utrs` (H5): merge into `main` with the Helixer branch | test passed, to merge |
 
 ---
 
@@ -275,3 +374,7 @@ helixer_intron_support: 0.5
 **2026-11-09**
 - H4: stop codons after an intron were lost in `finalize_gff3.py` for 28 Helixer models. Fixed; BRAKER models unchanged.
 - Final steps rerun (`20710049`): 25,364 genes, BUSCO 98.8 %. End-to-end test passed.
+
+**2026-11-11**
+- Column 2 already marks Helixer genes (H4); the functional GFF3 now keeps `Helixer` too.
+- H5: Helixer UTRs on 100 % of transcripts; compared with BRAKER UTRs on 14,118 CDS-identical pairs. `add_utrs` option added and tested on AmaPa (`20861978`): 22,152 mRNAs (73.8 %) with both UTRs, proteins and BUSCO unchanged.
