@@ -34,6 +34,17 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 | `braker4_extra_args` | extra arguments for BRAKER4's Snakemake | `--set-resources hisat2_align:mem_mb=32000` |
 | `braker4_config` | overrides of BRAKER4's `config.ini`, by section (e.g. `SLURM_ARGS: {mem_of_node: 180000, max_runtime: 10080}`, `containers: {braker3_image: ...}`) | — |
 | `braker4_results` | a finished BRAKER4 `output/<sample>/results` to reuse instead of running BRAKER4 | `""` |
+| `helixer` | `true`: add Helixer genes at loci where BRAKER has no gene, TSEBRA-filtered ([4b](Structural-Pipeline#4b-optional-helixer-genes-helixer--braker_hints--helixer_merge)) | `false` |
+| `helixer_gff` | a Helixer GFF3 already made, in `inputs/`: Helixer is not run | `""` |
+| `helixer_image` | Helixer image (`gglyptodon/helixer-docker:helixer_v0.3.7_cuda_12.2.2-cudnn8_1`) | `images/helixer.sif` |
+| `helixer_lineage` | `land_plant`, `vertebrate`, `invertebrate` or `fungi` | `land_plant` |
+| `helixer_model_dir` | models from `fetch_helixer_models.py` (absolute; add to `extra_binds` if outside `volume_name`); `""` = Helixer downloads them (needs internet) | — |
+| `helixer_gpu` | ask SLURM for a GPU (`helixer_partition`, `gres: gpu:1`); `false` = CPU node. Same predictions either way | `true` |
+| `helixer_partition` | SLURM partition of the GPU job | `general-long-gpu` |
+| `helixer_threads` / `helixer_mem_mb` | Helixer CPUs / memory (TensorFlow uses ~8 cores on CPU) | 8 / 64000 |
+| `helixer_extra_args` | other `Helixer.py` options | `""` |
+| `helixer_intron_support` | fraction of a Helixer model's introns that BRAKER's hints must support (TSEBRA `intron_support`; BRAKER uses 1.0) | 0.5 |
+| `add_utrs` | `true`: add 5′/3′ UTRs, BRAKER's first, else Helixer's on an identical CDS, labelled by source in column 2 ([5b](Structural-Pipeline#5b-optional-utrs-add_utrs)) | `false` |
 | `busco_lineage` | local lineage directory | `busco_downloads/lineages/poales_odb10` |
 | `busco_image` | BUSCO image; `*_odb12` lineages need BUSCO 6 | `images/busco.sif` |
 | `busco_max_protein_length` | longer proteins are excluded from BUSCO | 10000 |
@@ -50,7 +61,7 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 | `mmseqs_databases` | list of `{name, path}`; the `ncbi` entry is required and also needs `ncbidata` (FASTA with descriptions) |
 | `multiloc_script` | `ml2_one_by_one.sh` (do not change) |
 | `ncbi_prefer_named_hits` | report the best NCBI hit **with a description** (default `true`); the database contains 49,542 unnamed oat proteins that would otherwise be the best hit of most grass genes |
-| `annotation_version`, `gff_source` | release tag and column-2 source of the functional GFF3 (`v3`, `IWGC_v3`) |
+| `annotation_version`, `gff_source` | release tag and column-2 source of the functional GFF3 (`v3`, `IWGC_v3`); lines from Helixer keep `Helixer` |
 | `functional_tools` | text of the `##Tool` header line |
 | `ncbi_geneid_map` | optional `protein<TAB>GeneID` table for the `Dbxref` GeneID field (e.g. from NCBI `gene2refseq`) |
 

@@ -5,13 +5,17 @@ Snakefile: [`structural/Snakefile`](https://github.com/danifilho/IWGC_annotation
 ```
 genome.fasta ──► edta ──► softmask ───────────────────────┐   (te_annotation_gff skips edta; softmasked_genome skips both)
                                                           ▼
-protein_files ──► protein_db ───────────────────────► braker ──► finalize_gff3 ──► extract_sequences ──► busco
-isoseq_reads ──► isoseq_fasta ──► minimap2 ─────────────┘  ▲        (predictor: braker3)
-trimmed RNA-seq (pre-processing) ───────────────────────┘           (predictor: braker4)
-                                     augustus_config ──────┘
+protein_files ──► protein_db ───────────────────────► braker ──┬───────────────────────────► finalize_gff3 ──► [add_utrs] ──► extract_sequences ──► busco
+isoseq_reads ──► isoseq_fasta ──► minimap2 ─────────────┘  ▲    │                                   ▲
+trimmed RNA-seq (pre-processing) ───────────────────────┘  │    └─► braker_hints ─┐                 │
+                                     augustus_config ──────┘                       ▼                 │
+genome.fasta ──► [helixer] ────────────────────────────────────────────────► [helixer_merge] ───────┘
 ```
+`[...]` = optional: `helixer: true` adds `helixer`, `braker_hints`, `helixer_merge` ([4b](#4b-optional-helixer-genes-helixer--braker_hints--helixer_merge)); `add_utrs: true` adds `add_utrs` ([5b](#5b-optional-utrs-add_utrs)).
 
 `predictor` chooses the gene predictor: **`braker3`** (proteins + Iso-Seq reads, one `braker.pl` run on one node) or **`braker4`** (proteins + trimmed Illumina RNA-seq, optionally + Iso-Seq reads = **dual mode**, the BRAKER4 Snakemake workflow on SLURM). The Illumina reads are trimmed beforehand by [Pre-processing](Pre-processing).
+
+Two options work with either predictor: **`helixer`** adds Helixer gene models at loci where BRAKER has no gene, and **`add_utrs`** adds 5′/3′ UTRs. Column 2 of each GFF3 line then says whether it comes from BRAKER or Helixer.
 
 Each section below gives what the step does, the tool, its outputs, and **the result on *Phalaris minor*** (allotetraploid, 4.92 Gb, 15 sequences: Chr01C–Chr07C, Chr01B–Chr07B, Chr00).
 
@@ -134,6 +138,24 @@ The rule runs on the orchestrator job (`run_structural_braker4.sb`), which itsel
 
 Details in [Figuring out: *A. palmeri*](Figuring-Out-Amaranthus-BRAKER4).
 
+## 4b. Optional Helixer genes: `helixer` → `braker_hints` → `helixer_merge`
+
+With `helixer: true`. [Helixer](https://github.com/weberlab-hhu/Helixer) 0.3.7 predicts genes *ab initio* with a deep-learning model; TSEBRA, the BRAKER combiner, keeps only the Helixer models that BRAKER's own evidence supports. Tests and numbers: [Figuring out: Helixer](Figuring-Out-Helixer).
+
+| Rule | Tool (image) | Output |
+|---|---|---|
+| `helixer` | `Helixer.py --lineage <helixer_lineage> --downloaded-model-path <helixer_model_dir>` on the **unmasked** genome (`helixer.sif`) | `helixer_outputs/<SP>.helixer.gff3`, `logs/helixer.log` |
+| `braker_hints` | copy of BRAKER's `hintsfile.gff` (RNA-seq, Iso-Seq, protein hints) | `helixer_outputs/hintsfile.gff` (temporary) |
+| `helixer_merge` | `helixer2gtf.py` → `tsebra.py --keep_gtf braker.gtf --gtf helixer.gtf` (BRAKER3 TSEBRA settings, `intron_support` = `helixer_intron_support`) → `helixer_merge.py` (BRAKER image) | `helixer_outputs/braker_helixer.gtf` (input of `finalize_gff3`), `<SP>.helixer_added.tsv` |
+
+- **Every BRAKER model is kept** (`--keep_gtf`). Of the Helixer transcripts that TSEBRA accepts, only those whose CDS overlaps **no** BRAKER CDS are added; Helixer alternatives at BRAKER loci are dropped.
+- `helixer2gtf.py`: Helixer CDS include the stop codon, BRAKER GTFs do not, so the stop codon becomes `stop_codon` lines; also adds `start_codon` and `intron` lines.
+- **GPU or CPU.** The rule always runs `singularity exec --nv`: Helixer (TensorFlow) uses the GPU when the node has one and the CPU otherwise, with identical predictions. `helixer_gpu: true` only asks SLURM for one (`helixer_partition`, `gres: gpu:1`).
+- `helixer_gff`: a Helixer GFF3 already made, in `inputs/`; the `helixer` rule then only copies it.
+- Not the lab's `agat_sp_complement_annotations.pl`: on *A. palmeri* it would add 2,998 genes, 55 % of the multi-exon ones with no supported intron and 36 % mostly soft-masked.
+
+***A. palmeri* (BRAKER4 Run 2):** Helixer 64 min on a V100S (CPU estimate ~2.5 h); `helixer_intron_support: 0.5` adds **671 genes**, BUSCO 98.7 → **98.8 %** (`1.0`: 392 genes, 98.7 %).
+
 ## 5. Lab-format GFF3: `finalize_gff3`
 
 [`scripts/finalize_gff3.py`](https://github.com/danifilho/IWGC_annotation_v3/blob/main/structural/scripts/finalize_gff3.py) turns `braker.gtf` into a clean GFF3 that follows the **IWGC/lab ID scheme**. `braker.gtf` mixes AUGUSTUS, GeneMark.hmm3 and GeneMarkS-T records.
@@ -149,14 +171,37 @@ Chr01C  BRAKER3  CDS   1429893 1430284 . - 0 ID=PhaMiChr01Cg000010-mRNA-1:cds;Pa
 - **Gene IDs:** `<species><seqid>g<NNNNNN>`, with the counter increasing **by 10 across the whole genome** and never reset per chromosome.
 - **Transcripts:** isoforms are `-mRNA-1..n`, ordered by start coordinate; `braker_id=` keeps the original BRAKER ID.
 - **Internal stops:** with `drop_internal_stop_models: true`, transcripts whose `braker.aa` protein has an internal stop (a few GeneMark.hmm3 models) are dropped **before** numbering, and listed in `<SP>.v3.excluded_internal_stop.txt`.
-- **Exons and CDS:** BRAKER predicts no UTRs, so exons equal CDS. Stop codons are folded into the CDS whenever a source omits them.
+- **Exons and CDS:** exons equal CDS (UTRs come later, with `add_utrs`). Stop codons are folded into the CDS whenever a source omits them; a stop codon, or part of one, that lies after an intron becomes its own CDS segment (fixed 2026-11-09; it affected Helixer models only).
 - **CDS phase:** computed from the cumulative coding length, **starting from the GTF frame of the 5′-most CDS**. That frame is 0 for complete models, and 1 or 2 for the few GeneMark models that start mid-codon (partial at the 5′ end).
   - Before 2026-10-27 the first phase was always 0, so those partial models were translated in the wrong frame.
   - *A. palmeri*: 8 of 29,665 models were affected (5 with internal stops); the fix changes only the phase column.
   - *P. minor*: the released GFF3 has 6 CDS not ×3 and 1 internal stop of 49,216, which includes such models.
-- **Column 2** is `BRAKER3` or `BRAKER4`, depending on `predictor`.
+- **Column 2** is `BRAKER3` or `BRAKER4`, depending on `predictor`, and `Helixer` for the genes added by `helixer_merge` (their Helixer ID is in `braker_id=`).
+- With `add_utrs: true` this GFF3 is written to `braker_outputs/<SP>.v3.cds_only.gff3` and `add_utrs` writes the final one.
 
 ***P. minor*:** 44,965 genes, 49,216 mRNAs, 0 warnings. The released GFF3 was produced before the internal-stop filter existed; it contains 1 such model.
+
+## 5b. Optional UTRs: `add_utrs`
+
+With `add_utrs: true`, [`scripts/add_utrs.py`](https://github.com/danifilho/IWGC_annotation_v3/blob/main/structural/scripts/add_utrs.py) adds 5′/3′ UTRs, per transcript and per side:
+1. **BRAKER's UTR**, from `braker_utr.gtf` (UTRs from the RNA-seq / Iso-Seq StringTie transcripts; always written by BRAKER4, by BRAKER3 only with `--addUTR=on`). Column 2 = `BRAKER4`/`BRAKER3`.
+2. Else, with `helixer: true`, the UTR of the **Helixer model with the identical CDS**. Column 2 = `Helixer`.
+3. Genes added from Helixer keep their own Helixer UTRs.
+
+```
+Chr01A  BRAKER4  mRNA             ...
+Chr01A  BRAKER4  exon             ...
+Chr01A  BRAKER4  CDS              ...
+Chr01A  BRAKER4  five_prime_UTR   ...   ID=<mRNA>:five_prime_utr   transcript evidence
+Chr01A  Helixer  three_prime_UTR  ...   ID=<mRNA>:three_prime_utr  Helixer model with the same CDS
+```
+
+- The CDS is never changed, and a source is used only if its CDS + stop codon equals the GFF3 CDS. Proteins, CDS FASTA and BUSCO are the same as without UTRs.
+- `braker_utr.gtf` artefacts are removed: UTR features identical to the stop codon; the stop codon at the start of BRAKER's 3′ UTRs is clipped (the GFF3 CDS includes it); a side that still overlaps the CDS, or lies on the wrong side, is dropped.
+- Exons = CDS + UTR segments joined, renumbered 5′ → 3′; mRNA and gene coordinates include the UTRs. IDs and line order (exons, CDS, 5′ UTR, 3′ UTR) as in the IWGC v1 files.
+- Output also: `final_outputs/<SP>.v3.utr_summary.tsv` (UTR sides by source).
+
+***A. palmeri* (Run 2 + Helixer):** mRNAs with both UTRs 61.8 % with BRAKER UTRs only, **73.8 %** with BRAKER + Helixer (v1 MAKER: 55.4 %). Helixer alone predicts both UTRs on 100 % of its transcripts; where BRAKER also has a UTR, the ends are a median ~60 bp apart. Details: [Figuring out: Helixer, H5](Figuring-Out-Helixer#h5-utrs-from-braker-and-helixer-labelled-by-source).
 
 ## 6. Sequences and statistics: `extract_sequences`
 
@@ -167,7 +212,7 @@ Chr01C  BRAKER3  CDS   1429893 1430284 . - 0 ID=PhaMiChr01Cg000010-mRNA-1:cds;Pa
 | `final_outputs/<SP>.v3.gff3` | final annotation |
 | `<SP>.v3.proteins.fa` / `<SP>.v3.cds.fa` | all isoforms, same IDs and order as the GFF3 |
 | `<SP>.v3.longest.proteins.fa` | one protein per gene |
-| `<SP>.v3.stats.txt` | counts, single-exon %, exons per transcript, median protein length, sanity checks, genes per sequence, BRAKER mode and accuracy |
+| `<SP>.v3.stats.txt` | counts, single-exon %, exons per transcript, mRNAs with 5′ / 3′ / both UTRs by source (with `add_utrs`), median protein length, sanity checks, genes per sequence, BRAKER mode and accuracy |
 
 ***P. minor*:**
 
@@ -205,5 +250,7 @@ A high D is expected for an allopolyploid, because both homeologs are annotated.
 | BRAKER3 (ETP) | 48 | < 400 GB requested | 10 h 50 min |
 | finalize + gffread | 1 | < 4 GB | ~1 min |
 | BUSCO | 16 | < 64 GB | ~10 min |
+
+*A. palmeri* (384 Mb), optional rules: `helixer` 64 min on 1 V100S (10.8 GB RAM; CPU only ~2.5 h estimated, ~8 cores, 20 GB on a 15 Mb chromosome), `helixer_merge` 1 min, `add_utrs` ~10 s.
 
 For comparison, MAKER v2 needed about 5 days of wall-clock and roughly 12–13 k CPU-hours across about 30 per-chromosome jobs (repeat masking excluded from both).

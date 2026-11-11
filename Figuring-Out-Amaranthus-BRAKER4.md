@@ -854,7 +854,7 @@ python3 utr_stats.py \
 | Item | Status |
 |---|---|
 | Decide which run is the AmaPa v3 deliverable (Run 2 copied to `AmaPa_v3_braker4_isoseq_out/`) | to decide |
-| `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | implemented and tested (Helixer H5), not on `main` yet |
+| `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | `add_utrs` on `main` (`444231e`); still to do: AmaPa v3 GFF3 with the Run 2 UTRs |
 | Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
 | Helixer: integration and optional Snakefile branch, see [Figuring out: Helixer](Figuring-Out-Helixer) | in progress |
 | BUSCO of the v1 MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |

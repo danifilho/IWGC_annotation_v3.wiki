@@ -11,7 +11,7 @@
 - **1. CPU:** yes, with no changes. Same image and model; identical predictions; ~2.3× slower than a V100S ([H2](#h2-helixer-on-cpu-only)).
 - **2. Configuration:** container + `land_plant` model + unmasked genome ([H1](#h1-helixer-on-gpu-amapa-genome)).
 - **3. Integration:** TSEBRA with BRAKER's own hints, keeping every BRAKER model and adding only supported Helixer genes at new loci ([H3](#h3-integration-with-braker4-run-2)). Gain: +1 to +2 BUSCOs.
-- **Pipeline:** optional branch `helixer: true` in the structural Snakefile ([H4](#h4-optional-helixer-branch-in-the-snakefile)). End-to-end test passed on AmaPa; not yet on `main`.
+- **Pipeline:** optional branch `helixer: true` in the structural Snakefile ([H4](#h4-optional-helixer-branch-in-the-snakefile)). End-to-end test passed on AmaPa; on `main` since `444231e` (2026-11-11), documented in [Structural pipeline](Structural-Pipeline#4b-optional-helixer-genes-helixer--braker_hints--helixer_merge) and [Configuration](Configuration).
 - **UTRs:** optional `add_utrs: true` adds BRAKER's evidence-based UTRs, then Helixer UTRs where BRAKER has none and the CDS is identical; column 2 of each line gives its source ([H5](#h5-utrs-from-braker-and-helixer-labelled-by-source)). AmaPa: 74 % of mRNAs with UTRs.
 
 ---
@@ -33,7 +33,7 @@
 | [H1](#h1-helixer-on-gpu-amapa-genome) Helixer on GPU, AmaPa genome | Finished in 64.5 min. The `.err` "errors" are TensorFlow start-up messages. | Use these models for H3. |
 | [H2](#h2-helixer-on-cpu-only) Helixer on CPU only | Chr17A in 5.9 min; identical gene models. | CPU is a valid fallback. |
 | [H3](#h3-integration-with-braker4-run-2) Integration with BRAKER4 Run 2 | AGAT complement adds 2,998 genes, 36 % TE-like; TSEBRA adds 392–671 supported genes. | TSEBRA, new loci only. |
-| [H4](#h4-optional-helixer-branch-in-the-snakefile) Optional branch in the Snakefile | `helixer: true` adds 3 rules. End-to-end on AmaPa: 25,364 genes (671 Helixer), BUSCO 98.8 %. | Ready to merge. |
+| [H4](#h4-optional-helixer-branch-in-the-snakefile) Optional branch in the Snakefile | `helixer: true` adds 3 rules. End-to-end on AmaPa: 25,364 genes (671 Helixer), BUSCO 98.8 %. | On `main` (`444231e`). |
 | [H5](#h5-utrs-from-braker-and-helixer-labelled-by-source) UTRs from BRAKER and Helixer | Helixer UTRs on 100 % of transcripts; near BRAKER's where both exist (median ~60 bp). `add_utrs`: 73.8 % of mRNAs with both UTRs, source in column 2. | BRAKER first, Helixer only on identical CDS. |
 
 Also: [Where everything is](#where-everything-is) · [Open items](#open-items) · [Log](#log)
@@ -349,11 +349,11 @@ Checks (`tmp/utr/check_gff.py`, gffread), all passed:
 
 | Item | Status |
 |---|---|
-| Merge the branch into `main` and document it in [Structural pipeline](Structural-Pipeline) and [Configuration](Configuration) | test passed, to merge |
+| ~~Merge the branch into `main` and document it in [Structural pipeline](Structural-Pipeline) and [Configuration](Configuration)~~ | done (`444231e`) |
 | Choose `helixer_intron_support` (1.0 conservative, 0.5 recovers 1 more BUSCO for +279 genes) | to decide |
 | Flag soft-masked (TE-like) Helixer genes, e.g. with the functional annotation | proposed |
 | Whole-genome CPU run, to confirm the ~2.5 h estimate and the RAM | proposed |
-| `add_utrs` (H5): merge into `main` with the Helixer branch | test passed, to merge |
+| ~~`add_utrs` (H5): merge into `main` with the Helixer branch~~ | done (`444231e`) |
 
 ---
 
@@ -377,4 +377,5 @@ Checks (`tmp/utr/check_gff.py`, gffread), all passed:
 
 **2026-11-11**
 - Column 2 already marks Helixer genes (H4); the functional GFF3 now keeps `Helixer` too.
+- Helixer branch and `add_utrs` committed to `main` (`444231e`); Structural pipeline, Configuration and Changelog pages updated.
 - H5: Helixer UTRs on 100 % of transcripts; compared with BRAKER UTRs on 14,118 CDS-identical pairs. `add_utrs` option added and tested on AmaPa (`20861978`): 22,152 mRNAs (73.8 %) with both UTRs, proteins and BUSCO unchanged.

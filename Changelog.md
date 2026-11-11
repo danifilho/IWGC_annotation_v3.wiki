@@ -12,6 +12,9 @@
 - **BRAKER4** as a second predictor (`predictor: braker4`): proteins + trimmed Illumina RNA-seq, run as BRAKER4's own Snakemake workflow on SLURM; `braker4_results` reuses a finished run. With `isoseq_reads` also set, BRAKER4 runs in dual mode (Illumina + Iso-Seq). BRAKER4's Snakemake is run with `--scheduler greedy`.
 - **Pre-processing script** `pre_processing_IWGC.py` for Illumina RNA-seq trimming (FastQC → fastp → FastQC → MultiQC).
 - **Phase fix in `finalize_gff3.py`:** GeneMark models that start mid-codon keep their 5′ frame (before, the first CDS phase was always 0 and those few models were translated in the wrong frame).
+- **Optional Helixer genes** (`helixer: true`): Helixer runs on the unmasked genome (GPU if the node has one, else CPU), TSEBRA scores its models with BRAKER's hints, and only supported Helixer genes at loci with no BRAKER gene are added, labelled `Helixer` in column 2. `helixer_gff` reuses a Helixer run.
+- **Optional UTRs** (`add_utrs: true`): 5′/3′ UTRs from BRAKER's `braker_utr.gtf` (artefacts removed), else from the Helixer model with the identical CDS; each UTR line has its source in column 2. CDS and proteins are unchanged.
+- `finalize_gff3.py`: a stop codon (or part of one) after an intron is kept as its own CDS segment instead of being dropped.
 
 **Functional (vs. IWGC_Funcional)**
 - **Database fix:** `GenomesDatabase.v1.prot` had glued FASTA headers that merged 49,542 proteins into one 18.9 M aa record, the best hit of 58 % of *P. minor* genes. The repaired FASTA is now required (`fix_fasta_headers.py`), and the `mmseqs2` rule refuses a FASTA with glued headers.
@@ -19,6 +22,7 @@
 - **Bug fix:** the parallel MMseqs2 searches shared `/tmp` and raced on MMseqs' `latest` symlink, which **silently dropped the NCBI search**. Each database now has its own tmp directory.
 - **New rule `order_tsv`:** the TSV is written in assembly order, taken from the input GFF3 (AGAT sorts sequence names alphabetically, so its order cannot be used), and gets five position columns: `Gene ID`, `Chromosome`, `Start`, `End`, `Strand`. An alphabetical copy is kept.
 - **New rule `functional_gff`** (`iwgc_functional_gff.py`): writes the functional GFF3 in the **IWGC release layout**, the same layout as the IWGC v1 files such as `SalTr_v01.0.gff` (GeneIDs from NCBI gene2refseq via `make_geneid_map.sh`). It replaces the earlier AGAT step (`agat_sp_manage_functional_annotation.pl`), which only accepts hits whose FASTA header has the UniProt `PE=` tag and wrote `product=hypothetical protein` for **every** gene. This affected the MAKER v2 functional GFF as well; see [TROUBLESHOOTING #27](Troubleshooting#27-agat-functional-gff-every-gene-is-hypothetical-protein).
+- `functional_gff` keeps `Helixer` in column 2 for Helixer genes and UTRs; every other line gets `gff_source`.
 - The duplicate `configfile:` line was removed, and `egrep \>` became `grep '^>'` (it raised a Python `SyntaxWarning`).
 
 
