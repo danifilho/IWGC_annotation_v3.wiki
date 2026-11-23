@@ -4,8 +4,9 @@
 
 Re-annotation of *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**, using Illumina RNA-seq, PacBio Iso-Seq and proteins. This page records what was tried, why, the exact commands, where the files are, and the results.
 
-**Status (2026-11-03)**
-- **Delivered:** `AmaPa.v3.gff3` from **Run 1** (Illumina + proteins), in `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
+**Status (2026-11-23)**
+- **Final version:** `Weed_lab/Amaranthus/AmaPa_v3_final/`: Run 2 + UTRs + 671 Helixer genes (25,364 genes, 73.8 % of mRNAs with both UTRs, BUSCO 98.8 %). Column 2 of each line says `BRAKER4` or `Helixer`.
+- **Delivered earlier:** `AmaPa.v3.gff3` from **Run 1** (Illumina + proteins), in `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
 - **Done:** **Run 2** (Illumina + Iso-Seq + proteins, new EDTA mask). It is the first end-to-end run of the v3 Snakefile. In `Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/`.
 - **Pipeline:** `main` (`4c02be0`) runs EDTA → bedtools soft-mask → BRAKER4, with Iso-Seq optional (dual mode) → IWGC GFF3 → BUSCO.
 
@@ -77,7 +78,18 @@ Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checke
 | `reports/` | `trimming_summary.tsv` (21 libraries), MultiQC raw/trimmed, fastp JSON, alignment test A vs B |
 | `run_config/` | v3 `config.yaml`, BRAKER4 `samples.csv` + `config.ini` + profile, submit scripts, orchestrator log |
 
-`Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/` (Run 2, test 13, 407 MB): same layout as Run 1 (`annotation/`, `busco/`, `braker4_raw/`, `augustus_model/`, `genome/`, `run_config/`), plus:
+`Weed_lab/Amaranthus/AmaPa_v3_final/` (**final AmaPa v3**, 2026-11-23, 57 MB): BRAKER4 Run 2 with `add_utrs: true` and `helixer: true` (pipeline `444231e`; [Helixer H4/H5](Figuring-Out-Helixer)).
+
+| Folder | Content |
+|---|---|
+| `annotation/` | **`AmaPa.v3.gff3`** with UTRs (gene, mRNA, exon, CDS, five_prime_UTR, three_prime_UTR), proteins, CDS, longest proteins, `stats.txt`, `utr_summary.tsv` |
+| `busco/` | BUSCO summary + run archive |
+| `helixer/` | raw Helixer GFF3, the 671 added genes, TSEBRA settings |
+| `run_config/` | config, submit script, logs |
+
+- BRAKER4 models identical to Run 2 (same CDS and proteins); gene IDs renumbered because the Helixer genes are now in the counter. `braker_id=` gives the BRAKER or Helixer ID.
+
+`Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/` (Run 2, test 13, 407 MB; GFF3 **without UTRs**, the BRAKER4 run the final version is built from): same layout as Run 1 (`annotation/`, `busco/`, `braker4_raw/`, `augustus_model/`, `genome/`, `run_config/`), plus:
 
 | Folder | Content |
 |---|---|
@@ -853,8 +865,8 @@ python3 utr_stats.py \
 
 | Item | Status |
 |---|---|
-| Decide which run is the AmaPa v3 deliverable (Run 2 copied to `AmaPa_v3_braker4_isoseq_out/`) | to decide |
-| `add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3` | `add_utrs` on `main` (`444231e`); still to do: AmaPa v3 GFF3 with the Run 2 UTRs |
+| ~~Decide which run is the AmaPa v3 deliverable~~ | done: Run 2 + UTRs + Helixer, `AmaPa_v3_final/` (2026-11-23) |
+| ~~`add_utrs` option (test 9), then the UTRs of Run 2 in `AmaPa.v3.gff3`~~ | done: `AmaPa_v3_final/` |
 | Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
 | Helixer: integration and optional Snakefile branch, see [Figuring out: Helixer](Figuring-Out-Helixer) | in progress |
 | BUSCO of the v1 MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |
@@ -920,3 +932,8 @@ python3 utr_stats.py \
 **2026-11-05 – 06**
 - Helixer tests moved to their own page: [Figuring out: Helixer](Figuring-Out-Helixer).
 - Test 7: exact EDTA command of Run 2 and the LTR module (LTRharvest + LTR_FINDER → LTR_retriever) documented.
+
+**2026-11-23**
+- Run 2 files in Weed_lab had kept group `psm` (`cp -p`), so lab members could not open them; set to `Weed_lab` with setgid on every folder.
+- The delivered Run 2 GFF3 had no UTRs: BRAKER4 writes them to `braker_utr.gtf`, which the GFF3 step did not read before `add_utrs`.
+- **Final AmaPa v3** copied to `Weed_lab/Amaranthus/AmaPa_v3_final/`: Run 2 + UTRs + 671 Helixer genes, 25,364 genes, 22,152 mRNAs (73.8 %) with both UTRs, BUSCO 98.8 %; README + md5sums. Run 2 README points to it.
