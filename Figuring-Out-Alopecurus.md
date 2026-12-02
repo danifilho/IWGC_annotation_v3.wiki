@@ -6,7 +6,7 @@ Structural annotation of blackgrass (species code **AloMy**) with the v3 pipelin
 
 **Status (2026-12-02)**
 - RNA-seq trimmed (21 libraries, shared by both assemblies).
-- Both annotations submitted: BASF (orchestrator `22189899`) and BAYER (`22189900`).
+- Both annotations submitted: BASF (orchestrator `22190030`) and BAYER (`22190031`).
 
 ---
 
@@ -100,9 +100,10 @@ Full table: `$AL/qc_trim/rnaseq/trimming_summary.tsv`. As for AmaPa, the librari
 **Dry-runs.** 13 jobs each: `protein_db`, `isoseq_fasta`, `softmask`, `faidx_masked`, `braker`, `helixer`, `braker_hints`, `helixer_merge`, `finalize_gff3`, `add_utrs`, `extract_sequences`, `busco`, `all` (no `edta`).
 
 ```bash
-cd $AL/BASF  && sbatch run_structural_braker4.sb   # 22189899
-cd $AL/BAYER && sbatch run_structural_braker4.sb   # 22189900
+cd $AL/BASF  && sbatch --job-name=AloMy_BASF  run_structural_braker4.sb   # 22190030
+cd $AL/BAYER && sbatch --job-name=AloMy_BAYER run_structural_braker4.sb   # 22190031
 ```
+- First submission (`22189899`/`22189900`) clashed with an identical submission from another session (`22189906`/`22189907`); both sides cancelled their own jobs at the same time, so all four were cancelled before starting. Resubmitted once per folder. Two orchestrators in one workdir must be avoided: `run_structural_braker4.sb` runs `snakemake --unlock` first.
 
 ---
 
@@ -121,4 +122,4 @@ cd $AL/BAYER && sbatch run_structural_braker4.sb   # 22189900
 **2026-12-02**
 - Inputs found in Weed_lab: both assemblies + EDTA (82 % TE), 21 RNA-seq libraries, Iso-Seq already FLNC.
 - B1: trimming, 30 min, 81.9 % of pairs kept.
-- B2: workdirs, configs, dry-runs; home quota worked around; BASF and BAYER submitted.
+- B2: workdirs, configs, dry-runs; home quota worked around; BASF and BAYER submitted (`22190030`, `22190031`) after a double submission was cancelled.
