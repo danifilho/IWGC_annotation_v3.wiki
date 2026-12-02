@@ -1,0 +1,124 @@
+# Figuring out: *Alopecurus myosuroides* (blackgrass)
+
+[← Figuring out](Figuring-Out)
+
+Structural annotation of blackgrass (species code **AloMy**) with the v3 pipeline. There are two independent chromosome-level assemblies, from **BASF** and from **Bayer**. Each one is annotated **separately**, with the same evidence and the same settings.
+
+**Status (2026-12-02)**
+- RNA-seq trimmed (21 libraries, shared by both assemblies).
+- Both annotations submitted: BASF (orchestrator `22189899`) and BAYER (`22189900`).
+
+---
+
+## Where everything is
+
+`$AL` = `/mnt/gs21/scratch/dasilvaf/IWGC_annotation/Alopecurus_myosuroides/`. Everything runs in this folder. Weed_lab is input only.
+
+| What | Path |
+|---|---|
+| Pipeline copy (`main` `444231e`) | `$AL/pipeline/` |
+| RNA-seq trimming (shared) | `$AL/qc_trim/` (`trim_AloMy.sb`, `rnaseq/trimmed/`, `rnaseq/trimming_summary.tsv`, `rnaseq/multiqc/`) |
+| Shared evidence and set-up scripts | `$AL/shared/` (`AloMy.flnc.bam`, `Lolium_rigidum_protein.fa`, `busco_downloads/lineages/poales_odb12`, `setup_AloMy.sb`, `make_configs.py`, `inputs.md5`, `source.md5`) |
+| BASF annotation | `$AL/BASF/` (structural workdir: `config.yaml`, `inputs/`, `images/`, outputs) |
+| BAYER annotation | `$AL/BAYER/` |
+
+**Inputs in Weed_lab** (prepared by the lab):
+
+| | BASF | BAYER |
+|---|---|---|
+| Genome | `Alopecurus_myosuroides/AloMy_BASF/AloMy_BASF_v1.0.fasta` | `Alopecurus_myosuroides/AloMy_BAYER/Alopecurus_myosuroides_BAYER.fasta` |
+| Sequences | `Chr01`–`Chr07` + `Chr00` (192 scaffolds < 300 kb joined with 2,000 N; see `AloMy_BASF/README.txt`) | `Chr1`–`Chr7` + `Chr0` |
+| Size / case | 3.6 Gb, upper case | 3.6 Gb, upper case |
+| EDTA | `AloMy_BASF/EDTA_out/*.mod.EDTA.TEanno.gff3`: **82.18 % TE** | `AloMy_BAYER/EDTA_out/*.mod.EDTA.TEanno.gff3`: **82.38 % TE** |
+| Previous annotation (not used as evidence) | `AloMy_Chr.v2.gff` | `AloMy_v01.0.gff` |
+
+Shared evidence, in `Weed_lab/IWGC2_Reannottion_data/AloMy/`:
+- RNA-seq: 21 libraries `AZ7400001`–`AZ7400021` (`-pairsR1/R2.fq.gz` + `-singles.fq.gz`, 100 bp).
+- Iso-Seq: `Alomy_IsoSeq_Anther_Flower_Leaf_Pollen_Root.bam` (5.2 GB). Its header shows ccs 5.0.0 (`--min-rq 0.99`), lima 2.0.0 (5-plex barcodes) and isoseq refine 3.4.0 for each tissue (anther, flower, leaf, pollen, root), merged with `samtools cat`. So it is already **FLNC**: no lima/refine needed, unlike AmaPa.
+
+---
+
+## B1: RNA-seq trimming
+
+**Adapter check.** First 100,000 R1 reads of 3 libraries:
+
+| Library | Nextera `CTGTCTCTTATACACATCT` | TruSeq `AGATCGGAAGAGC` | poly-G (20 G) |
+|---|---|---|---|
+| AZ7400001 | 1,743 | 0 | 242 |
+| AZ7400008 | 47,863 | 0 | 39,293 |
+| AZ7400021 | 23,456 | 0 | 9,637 |
+
+Nextera, as for AmaPa (same sequencing facility, `AZ` library names), with much poly-G in some libraries.
+
+**How.** `$AL/qc_trim/trim_AloMy.sb` (job `22188653`, 80 CPUs):
+```bash
+python3 $AL/pipeline/preprocessing/pre_processing_IWGC.py trim --images $AL/images --name AloMy \
+    --reads-dir /mnt/ufs18/rs-028/Weed_lab/IWGC2_Reannottion_data/AloMy \
+    --r1 "{lib}-pairsR1.fq.gz" --r2 "{lib}-pairsR2.fq.gz" \
+    --adapter CTGTCTCTTATACACATCT --out rnaseq --jobs 5 --threads 16
+```
+
+**Result.** **30.3 min**. 807,397,839 → **661,025,356 pairs (81.9 %)**; Q30 98.3–98.4 % in every library.
+
+| Library | Pairs raw | Kept | With adapter |
+|---|---|---|---|
+| AZ7400008 | 116,848,733 | **48.2 %** | 54.3 % |
+| AZ7400013 | 53,671,022 | 57.0 % | 53.3 % |
+| AZ7400009 | 52,536,860 | 68.0 % | 41.0 % |
+| AZ7400004 | 39,914,837 | 76.3 % | 30.3 % |
+| other 17 libraries | 20.4–44.0 M | 79.4–98.9 % | 5.6–30.2 % |
+
+Full table: `$AL/qc_trim/rnaseq/trimming_summary.tsv`. As for AmaPa, the libraries with many adapter reads lose the most pairs (short inserts, adapter dimers).
+
+---
+
+## B2: Set-up of the BASF and BAYER workdirs
+
+**How.** `$AL/shared/setup_AloMy.sb` (job `22188669`):
+- copies each genome and its EDTA `TEanno.gff3` from Weed_lab into `<assembly>/inputs/`, and the Iso-Seq BAM and *Lolium rigidum* proteins into `shared/` (md5 of the copies = md5 of the sources: `shared/inputs.md5`, `shared/source.md5`);
+- hard-links the shared evidence and the images (`braker3`, `busco_v6.1.0`, `gffread`, `samtools`, `bedtools`, `helixer`) into each workdir;
+- downloads BUSCO `poales_odb12` (BUSCO 6.1.0 image).
+
+`$AL/shared/make_configs.py` writes each `config.yaml` from the pipeline template:
+
+| Key | Value | Why |
+|---|---|---|
+| `species_abbreviation` | `AloMy` (both) | gene IDs differ by sequence name: `AloMyChr01g…` (BASF), `AloMyChr1g…` (BAYER) |
+| `predictor` | `braker4` | dual mode: Illumina + Iso-Seq + proteins, as AmaPa Run 2 |
+| `te_annotation_gff` | the lab's EDTA `TEanno.gff3` | only bedtools soft-masking runs; the EDTA `MAKER.masked` is hard-masked and is not used |
+| `isoseq_reads` | `AloMy.flnc.bam` | |
+| `rnaseq_dir` | `$AL/qc_trim/rnaseq/trimmed` (21 libraries) | |
+| `protein_files` | *Lolium rigidum* (APGP CSIRO) + OrthoDB v12 Viridiplantae | close grass relative + broad set, as for *P. minor* |
+| `braker4_jobs` | 1 | BASF and BAYER run at the same time: 2 × 48 threads |
+| `braker4_config` | `mem_of_node: 360000` | 3.6 Gb genome (AmaPa, 384 Mb, used 180000) |
+| `helixer` / `add_utrs` | `true` / `true` | Helixer genes at loci BRAKER missed, UTRs labelled by source (as the final AmaPa v3) |
+| `helixer_mem_mb` | 180000 | chromosomes of ~500 Mb |
+| `busco_lineage` | `poales_odb12` | grass |
+
+**Home over quota.** The first dry-run failed: `OSError: [Errno 122] Disk quota exceeded: '/mnt/home/dasilvaf/.cache/snakemake/...'`. Snakemake writes its source cache to `~/.cache`. In both `run_structural_braker4.sb` copies: `export XDG_CACHE_HOME=$WD/tmp/cache`.
+
+**Dry-runs.** 13 jobs each: `protein_db`, `isoseq_fasta`, `softmask`, `faidx_masked`, `braker`, `helixer`, `braker_hints`, `helixer_merge`, `finalize_gff3`, `add_utrs`, `extract_sequences`, `busco`, `all` (no `edta`).
+
+```bash
+cd $AL/BASF  && sbatch run_structural_braker4.sb   # 22189899
+cd $AL/BAYER && sbatch run_structural_braker4.sb   # 22189900
+```
+
+---
+
+## Open items
+
+| Item | Status |
+|---|---|
+| BASF and BAYER annotation runs | running |
+| Species code / release names for the two assemblies | to confirm (both `AloMy` now) |
+| Free space in `/mnt/home` (over quota) | to do |
+
+---
+
+## Log
+
+**2026-12-02**
+- Inputs found in Weed_lab: both assemblies + EDTA (82 % TE), 21 RNA-seq libraries, Iso-Seq already FLNC.
+- B1: trimming, 30 min, 81.9 % of pairs kept.
+- B2: workdirs, configs, dry-runs; home quota worked around; BASF and BAYER submitted.
