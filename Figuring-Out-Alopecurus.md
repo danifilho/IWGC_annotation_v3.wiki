@@ -7,7 +7,7 @@ Structural annotation of blackgrass (species code **AloMy**) with the v3 pipelin
 **Status (2026-12-03)**
 - RNA-seq trimmed (21 libraries, shared by both assemblies).
 - First runs failed in BRAKER4's GeneMark-ES (scratch file-count limit, B3). Helixer BASF done.
-- BASF resubmitted (`22247727`); BAYER waits until BASF is done (one at a time).
+- GeneMark-ES now runs on the node-local disk (B4). BASF (`22256768`) and BAYER (`22256769`) running together.
 
 ---
 
@@ -122,7 +122,26 @@ GeneMark-ES cannot be skipped: in dual mode BRAKER4 also runs ProtHint, which is
 | Helixer BAYER | cancelled after 8.0 h when its orchestrator ended (`22190137`); reruns with BAYER |
 | BRAKER4 HISAT2, minimap2, hints | done; BRAKER4 resumes from them |
 
-**Fix.** The two `GeneMark-ES/` folders were removed (Alopecurus: 470k → 65k files). BASF and BAYER now run **one at a time**: BASF resubmitted as `22247727` (8 jobs left: `braker` … `busco`); BAYER after it. One GeneMark-ES at a time peaks at ~300k files.
+**First fix.** The two `GeneMark-ES/` folders were removed (Alopecurus: 470k → 65k files) and BASF was resubmitted alone (`22247727`). Not enough: after 2 h 46 min its GeneMark-ES already had 76k files, scratch was at ~719k, and the expected peak (≥ 300k files for GeneMark-ES, plus other projects) reached ~990k. Cancelled; replaced by B4.
+
+---
+
+## B4: GeneMark-ES on the node-local disk
+
+**What.** A copy of BRAKER4 for blackgrass, `$AL/BRAKER4` (same commit `6a5ee16`; `shared_data` is a symlink to the AmaPa clone, which is unchanged). One rule changed, `rules/genemark/run_genemark_es.smk`, patch in the repo: `structural/patches/braker4_genemark_es_local_tmp.patch` (+ README):
+- GeneMark-ES runs in `mktemp -d /tmp/local/$SLURM_JOB_ID/gmes_AloMy_XXXXXX` (SLURM `TmpFS = /tmp/local`; compute nodes have `TmpDisk=150000` MB) and the job asks `--tmp=100G` (`slurm_extra`). The container sees the node `/tmp` (`mount tmp = yes`).
+- Only `genemark.gtf` comes back; `gmes.log` is written in the output dir as before; the temporary dir is deleted on exit.
+- Same `gmes_petap.pl` command and inputs: same predictions.
+- On failure, GeneMark's `*.log` are saved to `GeneMark-ES/failed_run_logs/gmes_logs.tgz` (B3's failure left no message).
+
+**Config changes** (both workdirs): `braker4_dir: $AL/BRAKER4`; `braker4_jobs: 2`. With 1, BRAKER4 ran one SLURM job at a time: in B3 only 1 of the 21 HISAT2 alignments was done when GeneMark-ES (11 h) failed. Each BRAKER4 job is its own SLURM job, so 2 lets GeneMark-ES and the alignments run together.
+
+**Dry-run** (BRAKER4, BASF): 61 jobs left, incl. `hisat2_align` ×20, `run_genemark_es` (with `slurm_extra=--tmp=100G`), `run_prothint`, `run_genemark_etp_isoseq`.
+
+```bash
+cd $AL/BASF  && sbatch --job-name=AloMy_BASF  run_structural_braker4.sb   # 22256768
+cd $AL/BAYER && sbatch --job-name=AloMy_BAYER run_structural_braker4.sb   # 22256769
+```
 
 ---
 
@@ -130,8 +149,9 @@ GeneMark-ES cannot be skipped: in dual mode BRAKER4 also runs ProtHint, which is
 
 | Item | Status |
 |---|---|
-| BASF annotation run | running (`22247727`) |
-| BAYER annotation run | submit after BASF finishes |
+| BASF and BAYER annotation runs | running (`22256768`, `22256769`) |
+| Other BRAKER4 steps with many files (GeneMark-ETP, ProtHint) | to watch; same fix if needed |
+| Ask ICER for a higher scratch file limit ("initial limit" 1M) | to consider |
 | Species code / release names for the two assemblies | to confirm (both `AloMy` now) |
 | Free space in `/mnt/home` (over quota) | to do |
 
@@ -145,4 +165,5 @@ GeneMark-ES cannot be skipped: in dual mode BRAKER4 also runs ProtHint, which is
 - B2: workdirs, configs, dry-runs; home quota worked around; BASF and BAYER submitted (`22190030`, `22190031`) after a double submission was cancelled.
 
 **2026-12-03**
-- B3: both runs failed in GeneMark-ES (scratch 1 M file limit). GeneMark-ES folders removed; Helixer BASF kept; BASF resubmitted (`22247727`), BAYER after it.
+- B3: both runs failed in GeneMark-ES (scratch 1 M file limit). GeneMark-ES folders removed; Helixer BASF kept.
+- B4: GeneMark-ES moved to the node-local disk (BRAKER4 copy + patch); `braker4_jobs: 2`; BASF `22256768` and BAYER `22256769` submitted together.
