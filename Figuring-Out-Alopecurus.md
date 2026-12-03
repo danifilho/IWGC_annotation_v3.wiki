@@ -4,9 +4,10 @@
 
 Structural annotation of blackgrass (species code **AloMy**) with the v3 pipeline. There are two independent chromosome-level assemblies, from **BASF** and from **Bayer**. Each one is annotated **separately**, with the same evidence and the same settings.
 
-**Status (2026-12-02)**
+**Status (2026-12-03)**
 - RNA-seq trimmed (21 libraries, shared by both assemblies).
-- Both annotations submitted: BASF (orchestrator `22190030`) and BAYER (`22190031`).
+- First runs failed in BRAKER4's GeneMark-ES (scratch file-count limit, B3). Helixer BASF done.
+- BASF resubmitted (`22247727`); BAYER waits until BASF is done (one at a time).
 
 ---
 
@@ -105,13 +106,32 @@ cd $AL/BAYER && sbatch --job-name=AloMy_BAYER run_structural_braker4.sb   # 2219
 ```
 - First submission (`22189899`/`22189900`) clashed with an identical submission from another session (`22189906`/`22189907`); both sides cancelled their own jobs at the same time, so all four were cancelled before starting. Resubmitted once per folder. Two orchestrators in one workdir must be avoided: `run_structural_braker4.sb` runs `snakemake --unlock` first.
 
+## B3: First runs failed: scratch file-count limit
+
+Both orchestrators failed after ~14 h (`22190030` BASF at 22:51, `22190031` BAYER at 21:47 on 12-02). BRAKER4's `run_genemark_es` failed in both (`22197251`, `22200021`, after 11.7 h and 9.9 h), and the Snakemake log of BAYER shows `[Errno 122] Disk quota exceeded`. The same error hit the AmaPa functional run.
+
+**Cause.** The scratch space has a limit of **1,000,000 files** (and 50 TB; [ICER docs](https://docs.icer.msu.edu/Scratch_File_Systems)). `quota` does not show it. GeneMark-ES splits the 3.6 Gb genome into many pieces and writes one prediction file per piece: at the failure the BASF `GeneMark-ES/` had **299,497 files (25 GB)**, BAYER 105,975. With the other projects, scratch had ~1.04 M files.
+
+GeneMark-ES cannot be skipped: in dual mode BRAKER4 also runs ProtHint, which is seeded with the GeneMark-ES genes. Snakemake deleted `gmes.log` (a declared output of the failed job), so GeneMark's own message is lost.
+
+**What survived.**
+
+| | Result |
+|---|---|
+| Helixer BASF | finished, **512.8 min** on a GPU (`22190141`), `helixer_outputs/AloMy.helixer.gff3`, kept |
+| Helixer BAYER | cancelled after 8.0 h when its orchestrator ended (`22190137`); reruns with BAYER |
+| BRAKER4 HISAT2, minimap2, hints | done; BRAKER4 resumes from them |
+
+**Fix.** The two `GeneMark-ES/` folders were removed (Alopecurus: 470k → 65k files). BASF and BAYER now run **one at a time**: BASF resubmitted as `22247727` (8 jobs left: `braker` … `busco`); BAYER after it. One GeneMark-ES at a time peaks at ~300k files.
+
 ---
 
 ## Open items
 
 | Item | Status |
 |---|---|
-| BASF and BAYER annotation runs | running |
+| BASF annotation run | running (`22247727`) |
+| BAYER annotation run | submit after BASF finishes |
 | Species code / release names for the two assemblies | to confirm (both `AloMy` now) |
 | Free space in `/mnt/home` (over quota) | to do |
 
@@ -123,3 +143,6 @@ cd $AL/BAYER && sbatch --job-name=AloMy_BAYER run_structural_braker4.sb   # 2219
 - Inputs found in Weed_lab: both assemblies + EDTA (82 % TE), 21 RNA-seq libraries, Iso-Seq already FLNC.
 - B1: trimming, 30 min, 81.9 % of pairs kept.
 - B2: workdirs, configs, dry-runs; home quota worked around; BASF and BAYER submitted (`22190030`, `22190031`) after a double submission was cancelled.
+
+**2026-12-03**
+- B3: both runs failed in GeneMark-ES (scratch 1 M file limit). GeneMark-ES folders removed; Helixer BASF kept; BASF resubmitted (`22247727`), BAYER after it.
