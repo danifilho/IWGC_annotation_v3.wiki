@@ -36,6 +36,7 @@ cd ../functional && ./run.sh
 - `setup.sh` runs `singularity build --fakeroot`. On Apptainer it retries with `--ignore-fakeroot-command`, which worked for all three recipes on MSU HPCC compute nodes (Apptainer 1.4.1, no `/etc/subuid` entry).
 - The MultiLoc2 recipe installs nothing with `apt`, because `apt`/`dpkg` fail in such builds.
 - If no build works on your machine, build the image elsewhere and copy it into `images/`.
+- Lab copies of the three built images: `Weed_lab/software/IWGC_images/` (README + md5sums; `sigtarp.sif` is for lab use only, because of the DTU licence). Use them with `--images-from /mnt/ufs18/rs-028/Weed_lab/software/IWGC_images`.
 
 ## 1. Software
 
