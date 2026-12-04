@@ -104,7 +104,7 @@ structural GFF3 ──► AGAT: longest isoform per gene ──► gffread -J: p
 | # | Name | Content in the functional GFF3 |
 |---|---|---|
 | 1 | **seqid** | chromosome or scaffold (`Chr01C`, …), copied from the structural GFF3 |
-| 2 | **source** | `gff_source` from `config.yaml`, the same for every line (`IWGC_v3`; `IWGC_v1` in the v1 files) |
+| 2 | **source** | kept from the structural GFF3: `BRAKER4` / `BRAKER3`, or `Helixer` for genes added from Helixer and UTRs taken from Helixer. With `gff_source` set (e.g. `IWGC_v3`, like `IWGC_v1` in the v1 files), that label replaces every source except `Helixer` |
 | 3 | **type** | `gene`, `mRNA`, `exon`, `CDS`. MAKER-based annotations also have `five_prime_UTR`, `three_prime_UTR` and `tRNA` |
 | 4 | **start** | 1-based start, copied from the structural GFF3 |
 | 5 | **end** | 1-based end, inclusive, copied |
@@ -134,7 +134,7 @@ Format: **`<protein accession>:<GeneID>:<bitscore>`**
 | Part | Source | Example |
 |---|---|---|
 | protein accession | the NCBI best hit (see [NCBI best hit rules](#ncbi-best-hit-rules)), from the TSV column `NCBI Subject; E-value; Bit score` | `XP_003577295.1` |
-| GeneID | NCBI Gene ID of that protein, from `ncbi_geneid_map` (built from NCBI `gene2refseq` by `scripts/make_geneid_map.sh`). Without a map, the number of a `LOC<number>` in the description is used (that number *is* the GeneID), otherwise `NA` | `100842279` |
+| GeneID | NCBI Gene ID of that protein, from the `ncbi_geneid` rule (`scripts/geneid_map.py`): NCBI `gene2refseq` for the same accession.version, else another version of the same accession (RefSeq replaced the protein since the database was made), else the GeneID of the same accession in an older IWGC functional GFF3 (`ncbi_geneid_previous_gffs`). Otherwise the number of a `LOC<number>` in the description (that number *is* the GeneID), else `NA` | `100842279` |
 | bitscore | MMseqs2 bitscore of the hit, with one decimal | `802.0` |
 
 - `Dbxref` is **omitted** when the protein has no NCBI hit.
@@ -218,11 +218,11 @@ To stay compatible with the IWGC v1 layout, the GFF3 carries only the NCBI hit, 
 
 | | IWGC v1 (`SalTr_v01.0.gff`) | This pipeline |
 |---|---|---|
-| Column 2 | `IWGC_v1` | `gff_source` (e.g. `IWGC_v3`) |
+| Column 2 | `IWGC_v1` | source of the structural GFF3 (`BRAKER4`, `Helixer`), or `gff_source` |
 | mRNA score | a number (meaning not documented) | copied from the structural GFF3 (`.` for BRAKER3) |
 | Isoforms | one mRNA per gene (MAKER) | BRAKER3 may predict several; annotation comes from the longest |
 | UTRs | yes (MAKER) | none with BRAKER3; kept when present (MAKER v2) |
-| `Dbxref` middle field | NCBI GeneID, or `cogeFid…` for `AA` hits | NCBI GeneID from `gene2refseq`, or `NA` |
+| `Dbxref` middle field | NCBI GeneID, or `cogeFid…` for `AA` hits | NCBI GeneID (`gene2refseq`, other version, or the v1 GFF3), or `NA` |
 | NCBI best hit | best hit; in the v1 database the `AA` proteins were merged into one record | best **named** hit, from the repaired database |
 
 The original v1 pipeline ([PattersonWeedLab/IWGC_annotation_pipeline](https://github.com/PattersonWeedLab/IWGC_annotation_pipeline)) ran these steps in `Functional_Annotation_v4.sh`. The GFF3 itself was written by an unpublished Python package (`keyGene`, referenced in `pipeline_config.sh`), so this layout was reproduced from the v1 release files.
@@ -251,12 +251,12 @@ Most frequent species of the NCBI best hits (v3): *Triticum dicoccoides* 20,077,
 | Genes in the GFF3 | 25,364 | 26,353 (incl. 1,480 tRNA) |
 | Proteins annotated (TSV rows) | 25,356 | — |
 | Genes with `Dbxref` (NCBI hit) | 24,486 | 20,996 |
-| … with a GeneID | 18,926 | 20,960 |
+| … with a GeneID | 24,018 | 20,960 |
 | Genes with `Ontology_term` | 17,518 | 13,476 |
 | `Note` with an InterProScan match | 22,137 | 18,565 |
 | `Note=Unknown Protein` | 880 | 5,357 |
 
-Most frequent species of the NCBI best hits: *Beta vulgaris* 9,168, *Chenopodium quinoa* 7,439, *Spinacia oleracea* 4,902. Fewer GeneIDs than v1: 5,558 `XP_` best hits are no longer in the current NCBI `gene2refseq`. Details: [Figuring out: A. palmeri, test 14](Figuring-Out-Amaranthus-BRAKER4).
+Most frequent species of the NCBI best hits: *Beta vulgaris* 9,168, *Chenopodium quinoa* 7,439, *Spinacia oleracea* 4,902. GeneIDs: 13,153 best-hit accessions found as such in the current `gene2refseq`, 4,093 through another version of the same accession, 1,287 through `AmaPa_v01.0.gff`; 692 accessions (468 genes) have none. With the exact accession only, 18,926 genes had a GeneID: about a quarter of the database proteins have been replaced by a new version in RefSeq since the database was made. Details: [Figuring out: A. palmeri, test 14](Figuring-Out-Amaranthus-BRAKER4).
 
 ---
 

@@ -43,6 +43,14 @@ All images go in `images/` inside each working directory, **with the file names 
 
 **BRAKER4** (`predictor: braker4`) is not one image: clone [Gaius-Augustus/BRAKER4](https://github.com/Gaius-Augustus/BRAKER4), install its Snakemake 8.18.2 + `snakemake-executor-plugin-slurm` in a separate environment, and make a SLURM profile; BRAKER4 pulls its own per-tool containers. Setup notes for MSU HPCC: [Figuring out: *A. palmeri*](Figuring-Out-Amaranthus-BRAKER4#installing-braker4).
 
+**Helixer** (optional, `helixer: true`):
+
+| File in `images/` | Pull command | Notes |
+|---|---|---|
+| `helixer.sif` | `singularity pull helixer.sif docker://gglyptodon/helixer-docker:helixer_v0.3.7_cuda_12.2.2-cudnn8_1` | Helixer 0.3.7; runs on a GPU when the node has one, else on the CPU |
+
+Helixer downloads its model on the first run (needs internet). For offline nodes fetch it once with `singularity exec images/helixer.sif fetch_helixer_models.py --lineage land_plant --custom-path <dir>` and set `helixer_model_dir: <dir>` (add it to `extra_binds` if it is outside `volume_name`).
+
 ### Pre-processing
 
 | File in `--images` | Pull command | Tools inside |
@@ -116,12 +124,9 @@ If the database directory is shared with another workdir as hard links, delete t
 
 ### NCBI GeneIDs (optional)
 
-To fill the GeneID field of `Dbxref` in the functional GFF3, after the MMseqs2 NCBI search has finished, run this on a node with internet access:
-```bash
-bash scripts/make_geneid_map.sh inputs/ncbi_protein2geneid.tsv mmseqs_output/<SP>_ncbi_best_hit.out
-# then set  ncbi_geneid_map: inputs/ncbi_protein2geneid.tsv  and rerun:  snakemake ... -R functional_gff
-```
-The script downloads NCBI `gene2refseq` (~2.4 GB), keeps only the best-hit accessions and deletes the download.
+Nothing to set up: the `ncbi_geneid` rule fills the GeneID field of `Dbxref` during the run. It streams NCBI `gene2refseq` (~2.4 GB, not stored), so the node needs internet; for an offline node download `https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2refseq.gz` once and set `ncbi_gene2refseq` to its path. Optionally list the species' v1 functional GFF3 in `ncbi_geneid_previous_gffs` ([Configuration](Configuration)).
+
+A working directory made before this rule existed (Snakemake `--rerun-triggers mtime`) does not see the new input: run `snakemake ... --forcerun functional_gff` once.
 
 ## 4. Working directories
 

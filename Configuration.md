@@ -61,8 +61,11 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 | `mmseqs_databases` | list of `{name, path}`; the `ncbi` entry is required and also needs `ncbidata` (FASTA with descriptions) |
 | `multiloc_script` | `ml2_one_by_one.sh` (do not change) |
 | `ncbi_prefer_named_hits` | report the best NCBI hit **with a description** (default `true`); the database contains 49,542 unnamed oat proteins that would otherwise be the best hit of most grass genes |
-| `annotation_version`, `gff_source` | release tag and column-2 source of the functional GFF3 (`v3`, `IWGC_v3`); lines from Helixer keep `Helixer` |
+| `annotation_version` | release tag of the functional GFF3 header (`v3`) |
+| `gff_source` | `""` (default): column 2 is kept from the structural GFF3 (`BRAKER4`/`BRAKER3`, `Helixer`). A label such as `IWGC_v3` replaces it on every line except the `Helixer` ones |
 | `functional_tools` | text of the `##Tool` header line |
-| `ncbi_geneid_map` | optional `protein<TAB>GeneID` table for the `Dbxref` GeneID field (e.g. from NCBI `gene2refseq`) |
+| `ncbi_geneid` | `true` (default): rule `ncbi_geneid` fills the GeneID field of `Dbxref` automatically from NCBI `gene2refseq` (streamed; the node needs internet). `false`: LOC number of the description, else `NA` |
+| `ncbi_gene2refseq` | URL of `gene2refseq.gz` (default NCBI FTP), or a local copy for nodes without internet |
+| `ncbi_geneid_previous_gffs` | older IWGC functional GFF3 files of the species (e.g. the v1 release): their `Dbxref` GeneIDs are used for best hits whose protein NCBI has since replaced and removed |
 
 
