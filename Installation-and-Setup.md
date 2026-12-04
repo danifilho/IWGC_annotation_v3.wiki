@@ -2,17 +2,52 @@
 
 Everything needed before the first run: software, container images (with verified versions), input data, databases, and the working-directory layout. The short version is in the [README](https://github.com/danifilho/IWGC_annotation_v3#readme).
 
+## 0. Quick start: `setup.sh`
+
+`setup.sh` (repository root) does sections 1 to 4 on any Linux machine with conda and Singularity/Apptainer, a workstation as well as a SLURM cluster:
+
+```bash
+git clone https://github.com/danifilho/IWGC_annotation_v3.git && cd IWGC_annotation_v3
+./setup.sh --project /path/to/MySp_v3 --species MySp --genome genome.fa \
+    --proteins relative.fa [--rnaseq-dir trimmed/] [--isoseq flnc.bam] [--helixer] [--utrs] \
+    --busco-lineage eudicots_odb10 --iwgc-db /path/to/IWGC_functional_databases \
+    --signalp-targetp /path/to/dtu_downloads [--executor slurm --slurm-account A --slurm-partition P]
+cd /path/to/MySp_v3/structural && ./run.sh        # local; on SLURM: ./submit_slurm.sh
+cd ../functional && ./run.sh
+```
+
+| Step | What `setup.sh` does |
+|---|---|
+| checks | Linux, conda, `singularity` or `apptainer`, git, wget/curl (and `sbatch` for `--executor slurm`) |
+| environment | `conda env create -f environment.yml` (name `iwgc`, versions pinned) |
+| module folders | `structural/` and `functional/` with Snakefile, scripts, `config.yaml`, `run.sh`, `run_settings.sh`; for SLURM also `profiles/slurm/config.yaml` and `submit_slurm.sh` |
+| inputs | genome, proteins, Iso-Seq reads are hard-linked (or copied) into `inputs/`; the RNA-seq folder is bound (`extra_binds`) |
+| images | public images are pulled (table in section 2); EDTA, MultiLoc2 and SignalP/TargetP are built from the recipes in `*/containers/` |
+| data | OrthoDB Viridiplantae (v12 by default), BUSCO lineage, Helixer `land_plant` model, UniRef50, Pfam-A, InterProScan 5.77-108.0 data; the two IWGC databases from `--iwgc-db` |
+| BRAKER4 | clone (commit `6a5ee16`), its Snakemake 8.18.2 environment and a local or SLURM profile |
+| config | both `config.yaml` (paths, species, options, threads capped at `--cores`) |
+| check | dry run of both modules; list of anything still missing |
+
+- **Caches:** container caches and temporary files go to `<project>/tmp`, never to `$HOME`.
+- **Re-running `setup.sh`:** it skips what is already there.
+- **Reusing images and databases:** `--images-from DIR` symlinks existing images, and `--databases-from DIR` hard-links an existing `databases/` folder.
+
+**Building images without root:**
+- `setup.sh` runs `singularity build --fakeroot`. On Apptainer it retries with `--ignore-fakeroot-command`, which worked for all three recipes on MSU HPCC compute nodes (Apptainer 1.4.1, no `/etc/subuid` entry).
+- The MultiLoc2 recipe installs nothing with `apt`, because `apt`/`dpkg` fail in such builds.
+- If no build works on your machine, build the image elsewhere and copy it into `images/`.
+
 ## 1. Software
 
 | Software | Version used | Notes |
 |---|---|---|
 | Snakemake | 9.13.7 | conda env (`iwgc`); also needs `biopython` 1.86 and `pandas` 2.3.3 |
 | SingularityCE / Apptainer | SingularityCE 4.1.2 (Apptainer 1.4.1 also used for pulls) | |
-| SLURM | — | optional; the `run_*.sb` wrappers run Snakemake on a single node |
+| SLURM | — | optional: `run.sh` runs everything on one machine; with `EXECUTOR=slurm` (`--executor slurm`) every step is its own SLURM job |
 | Python | 3.13 (host) | only the standard library is used by the host-side scripts |
 
 ```bash
-conda create -n iwgc -c conda-forge -c bioconda snakemake=9.13.7 biopython pandas
+conda env create -f environment.yml      # Snakemake 9.13.7 + SLURM executor plugin, biopython, pandas, pyyaml
 ```
 
 **Hardware used for a 4.9 Gb genome:**
@@ -35,10 +70,10 @@ All images go in `images/` inside each working directory, **with the file names 
 | `braker3.sif` (only for protein-only runs) | `singularity pull braker3.sif docker://teambraker/braker3:latest` | BRAKER 3.0.8, AUGUSTUS 3.5.0, GeneMark-ETP/EP, TSEBRA |
 | `minimap2.sif` | `singularity pull minimap2.sif docker://staphb/minimap2:2.26` | minimap2 2.26-r1175 |
 | `samtools.sif` | `singularity pull samtools.sif docker://staphb/samtools:1.19` | samtools 1.19 |
-| `gffread.sif` | `singularity pull -U gffread.sif library://danifilho/functional_annotation_images/gffread:latest` | gffread 0.12.7 |
+| `gffread.sif` | `singularity pull gffread.sif docker://quay.io/biocontainers/gffread:0.12.7--h077b44d_6` | gffread 0.12.7 |
 | `busco.sif` | `singularity pull busco.sif docker://ezlabgva/busco:v5.8.2_cv1` | BUSCO 5.8.2 |
 | `busco_v6.1.0.sif` (`*_odb12` lineages, set `busco_image`) | `singularity pull busco_v6.1.0.sif docker://ezlabgva/busco:v6.1.0_cv2` | BUSCO 6.1.0 |
-| `EDTA.sif` (masking) | copy `Weed_lab/projects/Run_EDTA/images/EDTA_1.9.6.sif` | EDTA 1.9.6 (`quay.io/biocontainers/edta:1.9.6` + GNU grep/sed/gawk/findutils; the plain biocontainers image has busybox grep and fails) |
+| `EDTA.sif` (masking) | `singularity build --fakeroot EDTA.sif structural/containers/EDTA_1.9.6.def` (lab copy: `Weed_lab/projects/Run_EDTA/images/EDTA_1.9.6.sif`) | EDTA 1.9.6 (`quay.io/biocontainers/edta:1.9.6` + GNU grep/sed/gawk/findutils; the plain biocontainers image has busybox grep and fails) |
 | `bedtools.sif` (masking) | `singularity pull bedtools.sif docker://quay.io/biocontainers/bedtools:2.31.1--h13024bc_3` | bedtools 2.31.1 |
 
 **BRAKER4** (`predictor: braker4`) is not one image: clone [Gaius-Augustus/BRAKER4](https://github.com/Gaius-Augustus/BRAKER4), install its Snakemake 8.18.2 + `snakemake-executor-plugin-slurm` in a separate environment, and make a SLURM profile; BRAKER4 pulls its own per-tool containers. Setup notes for MSU HPCC: [Figuring out: *A. palmeri*](Figuring-Out-Amaranthus-BRAKER4#installing-braker4).
@@ -61,18 +96,18 @@ Helixer downloads its model on the first run (needs internet). For offline nodes
 
 ### Functional
 
-Source: [library://danifilho/functional_annotation_images](https://cloud.sylabs.io/library/danifilho/functional_annotation_images).
+The images used to be on the Sylabs Cloud library (`library://danifilho/functional_annotation_images`). **That service no longer exists** (`library.sylabs.io` does not resolve, 2026-12-04), so they are now public images of the same versions, or built from recipes in `functional/containers/`.
 
-| File in `images/` | Pull command | Tools inside (verified versions) |
+| File in `images/` | Source | Tools inside |
 |---|---|---|
-| `agat.sif` | `singularity pull -U agat.sif library://danifilho/functional_annotation_images/agat:latest` | AGAT 1.4.0 (longest isoform only) |
-| `gffread.sif` | `singularity pull -U gffread.sif library://danifilho/functional_annotation_images/gffread:latest` | gffread 0.12.7 |
-| `mmseqs2.sif` | `singularity pull -U mmseqs2.sif library://danifilho/functional_annotation_images/mmseqs2:latest` | MMseqs2 (commit `ad5837b3444728411e6c90f8c6ba9370f665c443`) |
-| `iprscan.sif` | `singularity pull -U iprscan.sif library://danifilho/functional_annotation_images/iprscan:latest` | InterProScan 5.77-108.0 |
-| `hmmer3.sif` | `singularity pull -U hmmer3.sif library://danifilho/functional_annotation_images/hmmer3:latest` | HMMER 3.3 |
-| `sigtarp.sif` | `singularity pull -U sigtarp.sif library://danifilho/functional_annotation_images/sigtarp:latest` | SignalP 5.0b, TargetP 2.0 |
-| `multiloc2_v3.img` | `singularity pull -U multiloc2_v3.img library://danifilho/functional_annotation_images/multiloc2:latest` | MultiLoc2 (Python 2.7.18) |
-| `samtools.sif` | `singularity pull -U samtools.sif library://danifilho/functional_annotation_images/samtools:latest` | samtools 1.19.2 |
+| `agat.sif` | `docker://quay.io/biocontainers/agat:1.4.0--pl5321hdfd78af_0` | AGAT 1.4.0 (longest isoform only) |
+| `gffread.sif` | `docker://quay.io/biocontainers/gffread:0.12.7--h077b44d_6` | gffread 0.12.7 |
+| `mmseqs2.sif` | `docker://quay.io/biocontainers/mmseqs2:13.45111--h95f258a_1` | MMseqs2 13-45111. The earlier image was commit `ad5837b` (July 2021, 67 commits after release 13); on 500 *A. palmeri* proteins against the herbicide-resistance set both gave the same 647 hits |
+| `iprscan.sif` | `docker://interpro/interproscan:5.77-108.0` | InterProScan 5.77-108.0 (same image as before) |
+| `hmmer3.sif` | `docker://quay.io/biocontainers/hmmer:3.3--he1b5a44_0` | HMMER 3.3 |
+| `samtools.sif` | `docker://quay.io/biocontainers/samtools:1.19.2--h50ea8bc_1` | samtools 1.19.2 |
+| `multiloc2_v3.img` | build `functional/containers/multiloc2.def` | MultiLoc2 (NDHall/MultiLoc2-1 `noweb_nointerpro`, commit `9e03855`), Python 2.7.18, LIBSVM 3.24, BLAST+ 2.9.0; same predictions as the earlier image on 20 of 20 test proteins |
+| `sigtarp.sif` | build `functional/containers/sigtarp.def` from your own SignalP 5.0b and TargetP 2.0 downloads | SignalP 5.0b, TargetP 2.0 (DTU licence: not redistributable; free for academic use at https://services.healthtech.dtu.dk/) |
 
 > Versions were read from inside each image (`--version`) on 2026-10-21. `:latest` and `dfam/tetools` tags can move; check `--version` after pulling a new copy.
 
@@ -151,7 +186,7 @@ Each module runs in its **own working directory** (`volume_name`). Everything th
 structural_workdir/                     functional_workdir/
 ├── Snakefile                           ├── Snakefile
 ├── config.yaml                         ├── config.yaml
-├── run_structural.sb                   ├── run_functional.sb
+├── run.sh, run_settings.sh             ├── run.sh, run_settings.sh
 ├── scripts/                            ├── scripts/
 ├── images/      (structural images)    ├── images/      (functional images)
 ├── inputs/      genome, proteins,      ├── inputs/      genome + <SP>.v3.gff3
@@ -164,7 +199,8 @@ git clone https://github.com/danifilho/IWGC_annotation_v3.git
 mkdir -p $SCRATCH/PhaMi_v3 && cd $SCRATCH/PhaMi_v3
 cp -r IWGC_annotation_v3/structural structural
 cp -r IWGC_annotation_v3/functional functional
-# then: pull images into */images, place inputs, edit both config.yaml files
+cp IWGC_annotation_v3/common/run.sh structural/ && cp IWGC_annotation_v3/common/run.sh functional/
+# then: pull images into */images, place inputs, edit both config.yaml files (or let setup.sh do all of this)
 ```
 
 ---

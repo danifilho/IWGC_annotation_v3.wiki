@@ -126,7 +126,7 @@ With RNA-seq and proteins, BRAKER4 runs:
 - TSEBRA;
 - BUSCO/compleasm.
 
-The rule runs on the orchestrator job (`run_structural_braker4.sb`), which itself uses only 2 CPUs. Every other rule is its own SLURM job (`profiles/slurm`).
+The rule runs in the Snakemake process of `run.sh` (with SLURM: the small orchestrator job of `submit_slurm.sh`, and every other rule is its own SLURM job, `profiles/slurm`).
 
 `braker4_results` points to a BRAKER4 run that already finished (its `output/<sample>/results`). The `braker` rule then only copies its files, and the rest of the pipeline gives that run IWGC IDs.
 

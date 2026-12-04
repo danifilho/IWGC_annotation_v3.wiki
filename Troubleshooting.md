@@ -89,7 +89,7 @@ If file usage is still tight:
 
 **Cause.** `singularity pull` and `apptainer` keep their cache in `~/.singularity` and `~/.apptainer`. These caches had reached about 16 GB, which filled the 110 GB home quota.
 
-**Fix.** Point the cache and temporary directories to scratch before pulling or running. The `run_*.sb` scripts already do this:
+**Fix.** Point the cache and temporary directories to scratch before pulling or running. `run.sh` and `setup.sh` already do this:
 ```bash
 export APPTAINER_CACHEDIR=$PWD/tmp SINGULARITY_CACHEDIR=$PWD/tmp TMPDIR=$PWD/tmp
 ```
@@ -293,7 +293,7 @@ This is harmless: Snakemake falls back to the greedy scheduler. To silence it, a
 
 **Cause.** A previous Snakemake run was killed and left its lock behind.
 
-**Fix.** The `run_*.sb` scripts call `snakemake --unlock` first. Never run two Snakemake processes on the same workdir.
+**Fix.** `run.sh` calls `snakemake --unlock` first. Never run two Snakemake processes on the same workdir.
 
 ### 26. Snakemake reruns BRAKER after a small edit
 
@@ -302,7 +302,7 @@ Symptom: after editing a script, the config or the Snakefile, a rerun starts aga
 **Cause.** By default Snakemake also reruns jobs whose **code, parameters or software environment** changed, not only those whose inputs are newer. `isoseq_fasta` is a `temp()` output, so it is gone after the first run; any change upstream of it brings back the whole chain.
 
 **Fix.**
-- Always run with `--rerun-triggers mtime`, as `run_structural.sb` and `run_functional.sb` do.
+- Always run with `--rerun-triggers mtime`, as `run.sh` does.
 - To redo only the post-BRAKER steps, force them explicitly:
   ```bash
   snakemake --cores 16 --use-singularity --singularity-args "-B $PWD" --rerun-triggers mtime -R finalize_gff3

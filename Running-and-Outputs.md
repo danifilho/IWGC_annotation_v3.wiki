@@ -4,16 +4,18 @@
 
 ### Structural
 
+Each module folder (made by `setup.sh`, see [Installation and setup](Installation-and-Setup#0-quick-start-setupsh)) has `run.sh`. It activates the conda environment, keeps temporary files and caches in `tmp/`, binds `volume_name` + `extra_binds` into the containers, and runs Snakemake with `--rerun-triggers mtime --keep-going --rerun-incomplete`. Extra options go to Snakemake.
+
 ```bash
 cd structural_workdir
-snakemake -n                       # dry run: check the job list
-sbatch run_structural.sb           # or run directly:
-# snakemake --cores 64 --use-singularity --singularity-args "-B $PWD" --rerun-triggers mtime --keep-going --rerun-incomplete -p
+./run.sh -n                        # dry run: check the job list
+./run.sh                           # this machine (CORES in run_settings.sh, default: all)
+./submit_slurm.sh                  # SLURM (EXECUTOR=slurm): small orchestrator job, every step is its own job
 ```
 
-With `predictor: braker4`, trim the RNA-seq first ([Pre-processing](Pre-processing)), then submit the small orchestrator job. Every rule is submitted as its own SLURM job (`profiles/slurm`), and BRAKER4 submits its own jobs:
+- **Executor:** `run_settings.sh` holds the choice (`EXECUTOR=local|slurm`, `CORES`, `CONDA_ENV`, `CONDA_BASE`). The SLURM account, partition and memory per step are in `profiles/slurm/config.yaml`.
+- **BRAKER4:** with `predictor: braker4`, trim the RNA-seq first ([Pre-processing](Pre-processing)). BRAKER4 then runs as its own workflow with `braker4_profile`, which is local or SLURM like the rest.
 ```bash
-sbatch run_structural_braker4.sb   # 2 CPUs; A. palmeri: EDTA ~16 h + BRAKER4 ~12 h
 tail logs/braker4.log              # BRAKER4's Snakemake progress (x of N steps)
 ```
 
@@ -26,21 +28,20 @@ grep "will be executed in" braker_outputs/braker.log
 ### Functional
 
 ```bash
-cp structural_workdir/final_outputs/PhaMi.v3.gff3 functional_workdir/inputs/
-ln structural_workdir/inputs/<genome>.fasta functional_workdir/inputs/     # hard link
 cd functional_workdir
-snakemake -n
-sbatch run_functional.sb
+./run.sh -n
+./run.sh                           # or ./submit_slurm.sh
 ```
+`run.sh` takes `../structural/final_outputs/<SP>.v3.gff3` and the genome of `../structural/inputs/` by itself when they are not in `inputs/` yet (hard link, else copy).
 
 After each run, check for failed rules (`--keep-going` does not stop on errors):
 ```bash
-grep -n "Error in rule" *.err
+grep -n "Error in rule" .snakemake/log/*.log *.err 2>/dev/null
 ```
 
 
 ### Reruns: avoid redoing BRAKER
-Always keep `--rerun-triggers mtime`, as the `run_*.sb` wrappers do. Without it, a small code or config change makes Snakemake rerun BRAKER (hours). To redo only some steps, force them explicitly, e.g. `-R finalize_gff3` or `-R functional_gff`. See [Troubleshooting #26](Troubleshooting#26-snakemake-reruns-braker-after-a-small-edit).
+Always keep `--rerun-triggers mtime`, as `run.sh` does. Without it, a small code or config change makes Snakemake rerun BRAKER (hours). To redo only some steps, force them explicitly, e.g. `-R finalize_gff3` or `-R functional_gff`. See [Troubleshooting #26](Troubleshooting#26-snakemake-reruns-braker-after-a-small-edit).
 
 ## Outputs
 

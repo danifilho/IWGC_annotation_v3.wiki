@@ -16,6 +16,13 @@
 - **Optional UTRs** (`add_utrs: true`): 5′/3′ UTRs from BRAKER's `braker_utr.gtf` (artefacts removed), else from the Helixer model with the identical CDS; each UTR line has its source in column 2. CDS and proteins are unchanged.
 - `finalize_gff3.py`: a stop codon (or part of one) after an intron is kept as its own CDS segment instead of being dropped.
 
+**Portability (any Linux machine or SLURM cluster)**
+- **`setup.sh`** prepares a project: conda environment (`environment.yml`), module folders, inputs, images, public databases, BRAKER4, both `config.yaml`, then a dry run ([Installation and setup](Installation-and-Setup#0-quick-start-setupsh)).
+- **`run.sh`** (from `common/`) replaces `run_structural.sb`, `run_structural_braker4.sb` and `run_functional.sb`: local (all cores) or SLURM (`EXECUTOR=slurm`, generated `profiles/slurm` and `submit_slurm.sh`). No fixed conda path, partition or account.
+- **Images:** the Sylabs Cloud library no longer exists, so the functional images are public images of the same versions (MMseqs2 13-45111 for the earlier commit `ad5837b`, same hits on a test set). EDTA, MultiLoc2 and SignalP/TargetP are built from recipes in `*/containers/` (SignalP/TargetP from the user's DTU downloads).
+- Functional thread counts are config keys (`mmseqs_threads`, `interproscan_threads`, `hmmer_threads`, `multiloc_jobs`), capped by Snakemake at the available cores.
+- Tested on 2026-12-04 from a fresh folder, local executor, 32 cores: setup 11 min, structural 3 h, functional 2.5 h on *A. palmeri* Chr17A (15 Mb).
+
 **Functional (vs. IWGC_Funcional)**
 - **Database fix:** `GenomesDatabase.v1.prot` had glued FASTA headers that merged 49,542 proteins into one 18.9 M aa record, the best hit of 58 % of *P. minor* genes. The repaired FASTA is now required (`fix_fasta_headers.py`), and the `mmseqs2` rule refuses a FASTA with glued headers.
 - **Named NCBI hits:** `best_hits` reports the best NCBI hit that has a product name (`ncbi_prefer_named_hits`), so 96 % of *P. minor* proteins get a name instead of 36 %.

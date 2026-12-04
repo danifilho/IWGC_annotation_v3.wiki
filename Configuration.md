@@ -8,7 +8,7 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 |---|---|---|
 | `volume_name` | absolute path of the structural workdir | `/mnt/gs21/scratch/.../structural` |
 | `species_abbreviation` | IWGC code, used as the gene-ID prefix | `PhaMi` |
-| `predictor` | `braker3` (proteins + Iso-Seq, `run_structural.sb`) or `braker4` (proteins + trimmed Illumina RNA-seq, `run_structural_braker4.sb`) | `braker3` |
+| `predictor` | `braker3` (proteins + Iso-Seq) or `braker4` (proteins + trimmed Illumina RNA-seq) | `braker3` |
 | `extra_binds` | extra host directories bound into every container (e.g. targets of symlinks in `inputs/`) | `[]` |
 | `fasta_file` | unmasked genome in `inputs/` | `phalaris_swapped.fasta` |
 | `te_annotation_gff` | optional EDTA `*.mod.EDTA.TEanno.gff3` of this genome in `inputs/`: skips EDTA, only bedtools runs | `""` |
@@ -64,6 +64,7 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 | `annotation_version` | release tag of the functional GFF3 header (`v3`) |
 | `gff_source` | `""` (default): column 2 is kept from the structural GFF3 (`BRAKER4`/`BRAKER3`, `Helixer`). A label such as `IWGC_v3` replaces it on every line except the `Helixer` ones |
 | `functional_tools` | text of the `##Tool` header line |
+| `mmseqs_threads`, `interproscan_threads`, `hmmer_threads`, `multiloc_jobs` | threads per step (20, 30, 4, 20); Snakemake caps them at the cores it has |
 | `ncbi_geneid` | `true` (default): rule `ncbi_geneid` fills the GeneID field of `Dbxref` automatically from NCBI `gene2refseq` (streamed; the node needs internet). `false`: LOC number of the description, else `NA` |
 | `ncbi_gene2refseq` | URL of `gene2refseq.gz` (default NCBI FTP), or a local copy for nodes without internet |
 | `ncbi_geneid_previous_gffs` | older IWGC functional GFF3 files of the species (e.g. the v1 release): their `Dbxref` GeneIDs are used for best hits whose protein NCBI has since replaced and removed |
