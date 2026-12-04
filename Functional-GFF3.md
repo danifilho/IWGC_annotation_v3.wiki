@@ -244,6 +244,20 @@ The original v1 pipeline ([PattersonWeedLab/IWGC_annotation_pipeline](https://gi
 
 Most frequent species of the NCBI best hits (v3): *Triticum dicoccoides* 20,077, *Aegilops tauschii* 11,339, *Brachypodium distachyon* 8,664.
 
+### *Amaranthus palmeri* (AmaPa v3, BRAKER4 + Helixer + UTRs)
+
+| | v3 | v1 (MAKER, `AmaPa_v01.0.gff`) |
+|---|---|---|
+| Genes in the GFF3 | 25,364 | 26,353 (incl. 1,480 tRNA) |
+| Proteins annotated (TSV rows) | 25,356 | — |
+| Genes with `Dbxref` (NCBI hit) | 24,486 | 20,996 |
+| … with a GeneID | 18,926 | 20,960 |
+| Genes with `Ontology_term` | 17,518 | 13,476 |
+| `Note` with an InterProScan match | 22,137 | 18,565 |
+| `Note=Unknown Protein` | 880 | 5,357 |
+
+Most frequent species of the NCBI best hits: *Beta vulgaris* 9,168, *Chenopodium quinoa* 7,439, *Spinacia oleracea* 4,902. Fewer GeneIDs than v1: 5,558 `XP_` best hits are no longer in the current NCBI `gene2refseq`. Details: [Figuring out: A. palmeri, test 14](Figuring-Out-Amaranthus-BRAKER4).
+
 ---
 
 ## 10. How to check a functional GFF3

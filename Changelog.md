@@ -23,6 +23,7 @@
 - **New rule `order_tsv`:** the TSV is written in assembly order, taken from the input GFF3 (AGAT sorts sequence names alphabetically, so its order cannot be used), and gets five position columns: `Gene ID`, `Chromosome`, `Start`, `End`, `Strand`. An alphabetical copy is kept.
 - **New rule `functional_gff`** (`iwgc_functional_gff.py`): writes the functional GFF3 in the **IWGC release layout**, the same layout as the IWGC v1 files such as `SalTr_v01.0.gff` (GeneIDs from NCBI gene2refseq via `make_geneid_map.sh`). It replaces the earlier AGAT step (`agat_sp_manage_functional_annotation.pl`), which only accepts hits whose FASTA header has the UniProt `PE=` tag and wrote `product=hypothetical protein` for **every** gene. This affected the MAKER v2 functional GFF as well; see [TROUBLESHOOTING #27](Troubleshooting#27-agat-functional-gff-every-gene-is-hypothetical-protein).
 - `functional_gff` keeps `Helixer` in column 2 for Helixer genes and UTRs; every other line gets `gff_source`.
+- Run scripts set `XDG_CACHE_HOME=$WD/tmp/cache`: Snakemake wrote its source cache to `~/.cache` and failed when `$HOME` was over quota.
 - The duplicate `configfile:` line was removed, and `egrep \>` became `grep '^>'` (it raised a Python `SyntaxWarning`).
 
 

@@ -861,6 +861,68 @@ python3 utr_stats.py \
 
 ---
 
+## 5. Functional annotation
+
+### Test 14: Functional annotation of AmaPa v3
+
+**Why.** The final AmaPa v3 gene set (`AmaPa_v3_final/annotation/AmaPa.v3.gff3`, BRAKER4 Run 2 + UTRs + Helixer genes) needs the functional annotation. The functional TSV is written as before, and also a functional GFF3 in the IWGC v1 release layout ([Functional GFF3](Functional-GFF3)).
+
+**How.** The functional Snakefile (`functional/` of the repo) runs in its own folder, separate from the structural run:
+```
+/mnt/gs21/scratch/dasilvaf/IWGC_annotation/Amaranthus/functional_AmaPa_v3/
+  Snakefile, config.yaml, run_functional.sb, scripts/   # git archive of functional/
+  databases/   # hard links (cp -al) to IWGC_annotation/functional/databases (no extra files)
+  images/      # symlinks to the .sif images
+  inputs/AmaPa.v3.gff3                                  # from AmaPa_v3_final (md5 7f6f52ee…)
+  inputs/Amaranthus_palmeri.reference.genome.fasta      # real copy (a symlink to Weed_lab is not visible in the containers)
+  inputs/ncbi_protein2geneid.tsv                        # GeneID map, see below
+```
+`config.yaml`: `species_name: AmaPa`, `final_filtering_gff: AmaPa.v3.gff3`, `ncbi_geneid_map: inputs/ncbi_protein2geneid.tsv`. Run with `sbatch --job-name=AmaPa_functional run_functional.sb` (1 node).
+
+**Jobs.**
+
+| Job | What | Result |
+|---|---|---|
+| 22189897 | first run | failed: `$HOME` over quota (Snakemake source cache in `~/.cache`) → `XDG_CACHE_HOME=$WD/tmp/cache` in the run scripts (`898027a`); genome symlink to Weed_lab not visible → real copy |
+| 22191711 | run, 15 h | failed at 00:25 on 2026-12-03: scratch reached its **1,000,000-file limit** (not shown by `quota`), mostly BRAKER4 GeneMark-ES of the blackgrass runs. Done: AGAT, gffread, MMseqs2 UniRef50 + herbicide resistance, HMMER, SignalP/TargetP, InterProScan chunks 1–10 of 13 |
+| 22245763 | resumed, 8 h | InterProScan 11–13 and MultiLoc2 done. MMseqs2 NCBI refused the database: **its first header had no `>`** (see below) |
+| 22256275 | resumed, 9 min | MMseqs2 NCBI (8 min, 20 threads), best hits, TSV, functional GFF3 |
+| 22279052 | GeneID map + GFF3 again | 13,153 of the 19,225 NCBI best-hit accessions have a GeneID in the current `gene2refseq` |
+
+**Database fix.** `databases/current/GenomesDatabase.v1.fixed.prot` had been made in October with an older repair script that fixed the glued headers but not the missing `>` of the first record (`NP_001030613.1`). The check in the `mmseqs2` rule stopped the search. The file was rewritten with the `>` (5,989,485 records, no glued headers) in `IWGC_annotation/functional/databases/current/` and linked into the AmaPa folder; the old `.index` (samtools faidx, now off by one byte, not used by the pipeline) was renamed `*.index.stale_20261203`. Earlier runs that used this file only lost the name of that one Arabidopsis record (first line read as sequence), so at most a gene whose best hit was that protein is affected.
+
+**GeneID map.** The map made for *P. minor* only covers *P. minor* hits, and its `gene2refseq.gz` had been deleted. `geneid_gff.sb` (in the AmaPa folder) streams `gene2refseq.gz` from NCBI (not stored), keeps the AmaPa best hits, sets `ncbi_geneid_map` and reruns `functional_gff`. The 5,558 genes left with `NA` have an `XP_` best hit that is no longer in the current `gene2refseq` (suppressed or replaced RefSeq records), and 2 have an unnamed `AA` hit.
+
+**Results.** 25,356 proteins (longest isoform per gene). 8 genes have no protein: their models are incomplete (no start or stop codon) and `gffread -J` drops them; they are `Note=Unknown Protein` in the GFF3.
+
+| Proteins with | n | % |
+|---|---|---|
+| NCBI hit with a product name | 24,484 | 96.6 |
+| UniRef50 hit | 24,587 | 97.0 |
+| InterProScan domain (IPR) | 22,200 | 87.6 |
+| Pfam domain (HMMER) | 23,598 | 93.1 |
+| GO terms | 17,518 | 69.1 |
+| herbicide-resistance hit | 200 | 0.8 |
+
+Functional GFF3 compared with the v1 release `AmaPa_v01.0.gff` (MAKER; its 26,353 genes include 1,480 tRNA genes):
+
+| Genes | v1 | v3 |
+|---|---|---|
+| in the GFF3 | 26,353 | 25,364 |
+| with `Dbxref` (NCBI hit) | 20,996 | 24,486 |
+| … with a GeneID | 20,960 | 18,926 |
+| with `Ontology_term` | 13,476 | 17,518 |
+| `Note` with an InterProScan match | 18,565 | 22,137 |
+| `Note=Unknown Protein` | 5,357 | 880 |
+
+- Layout identical to v1: `Dbxref`, `Ontology_term`, `Note` on the gene line; mRNA/exon/CDS/UTR IDs as in v1. Coordinates and features identical to `AmaPa.v3.gff3` (`cut -f1,3-8` diff empty). Column 2: `Helixer` for Helixer genes and Helixer UTRs (16,155 lines), `IWGC_v3` otherwise.
+- Best-hit species: *Beta vulgaris* 9,168, *Chenopodium quinoa* 7,439, *Spinacia oleracea* 4,902. No subject dominates (most frequent: 246 genes).
+- **CYP (P450) names:** same naming as v1, because both come from the NCBI product names of the same database. 158 v3 genes vs 116 v1 genes have a `cytochrome P450` NCBI name; 61 of the 70 v1 names (e.g. `cytochrome P450 76AD1-like`) occur again.
+
+**Files.** `functional_AmaPa_v3/functional_outputs/`: `functional_annotation.tsv` (assembly order), `functional_annotation.alphabetical.tsv`, `AmaPa.functional.gff3`, `AmaPa_outputs_list`.
+
+---
+
 ## Open items and next steps
 
 | Item | Status |
@@ -870,7 +932,7 @@ python3 utr_stats.py \
 | Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
 | Helixer: integration and optional Snakefile branch, see [Figuring out: Helixer](Figuring-Out-Helixer) | in progress |
 | BUSCO of the v1 MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |
-| Functional annotation of `AmaPa.v3`; keep the old CYP (P450) family names | not started |
+| ~~Functional annotation of `AmaPa.v3`; keep the old CYP (P450) family names~~ | done (test 14); same NCBI naming as v1. Not yet copied to Weed_lab |
 | Regenerate `PhaMi.v3.gff3` with the phase fix | to decide |
 | Confirm the Iso-Seq barcode with Corteva | requested (2026-10-28) |
 | Write up BRAKER4 vs BRAKER3 | pending |
@@ -937,3 +999,7 @@ python3 utr_stats.py \
 - Run 2 files in Weed_lab had kept group `psm` (`cp -p`), so lab members could not open them; set to `Weed_lab` with setgid on every folder.
 - The delivered Run 2 GFF3 had no UTRs: BRAKER4 writes them to `braker_utr.gtf`, which the GFF3 step did not read before `add_utrs`.
 - **Final AmaPa v3** copied to `Weed_lab/Amaranthus/AmaPa_v3_final/`: Run 2 + UTRs + 671 Helixer genes, 25,364 genes, 22,152 mRNAs (73.8 %) with both UTRs, BUSCO 98.8 %; README + md5sums. Run 2 README points to it.
+
+**2026-12-02 – 04**
+- Test 14: functional annotation of AmaPa v3 in its own folder (`functional_AmaPa_v3/`). Two failures from the cluster (home quota, scratch file limit), one from the NCBI database (first header without `>`), all fixed and resumed.
+- Done: 25,356 proteins, 96.6 % with an NCBI product name, 87.6 % with an InterPro domain; functional GFF3 in the v1 layout, 18,926 genes with a GeneID.

@@ -267,6 +267,8 @@ python3 scripts/fix_fasta_headers.py databases/current/GenomesDatabase.v1.prot d
 ```
 The `mmseqs2` rule now refuses to search a FASTA target that has glued headers or does not start with `>`.
 
+A copy repaired with an older script can still lack the first `>`; the rule then stops with `ERROR: ... does not start with a FASTA header ('>')`. Add it (needs room for one more copy while it runs): `{ printf '>'; cat GenomesDatabase.v1.fixed.prot; } > new && mv new GenomesDatabase.v1.fixed.prot` (with hard-linked copies, re-link them with `ln -f`). Any samtools `.index`/`.fai` of the old file is then off by one byte: delete or rename it.
+
 ### 20. AGAT functional GFF rejects the InterProScan TSV
 
 **Cause.** `--pathways` adds a 15th column that `agat_sp_manage_functional_annotation.pl` does not accept.
