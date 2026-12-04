@@ -100,11 +100,26 @@ singularity exec images/busco.sif busco --download poales_odb10    # creates bus
 
 | Path | Content | Used by |
 |---|---|---|
-| `current/GenomesDatabase.v1.fixed.prot` | IWGC NCBI protein set (5.99 M proteins). **Must be repaired first** with `scripts/fix_fasta_headers.py`: the original `GenomesDatabase.v1.prot` merges 49,542 proteins into one record ([TROUBLESHOOTING #28](Troubleshooting#28-most-ncbi-best-hits-are-the-same-id-aa049522-ra)) | MMseqs2 `ncbi`: descriptions in the TSV and in the GFF3 `Note` |
-| `herb_res_prots/total_KO_labeled.fasta` | herbicide-resistance KO protein set | MMseqs2 `herbres` |
+| `current/GenomesDatabase.v1.fixed.prot` | IWGC NCBI protein set (5.99 M proteins), **already repaired**: the original `GenomesDatabase.v1.prot` merges 49,542 proteins into one record ([TROUBLESHOOTING #28](Troubleshooting#28-most-ncbi-best-hits-are-the-same-id-aa049522-ra)). Lab copy: `Weed_lab/software/IWGC_functional_databases/current/` | MMseqs2 `ncbi`: descriptions in the TSV and in the GFF3 `Note` |
+| `herb_res_prots/total_KO_labeled.fasta` | herbicide-resistance KO protein set (6,641 proteins). Lab copy: `Weed_lab/software/IWGC_functional_databases/herb_res_prots/` | MMseqs2 `herbres` |
 | `mmseqs_db/uniref50` | UniRef50 MMseqs2 database (`mmseqs databases UniRef50 ...`) | MMseqs2 `uniref` |
 | `Pfam-A.hmm` (+ `hmmpress` files) | Pfam-A HMMs | `hmmscan` |
 | `interproscan-5.77-108.0/data` | InterProScan data release **matching the image** (5.77-108.0) | InterProScan |
+
+The two IWGC databases are not public: take them from the lab folder (`/mnt/ufs18/rs-028/Weed_lab/software/IWGC_functional_databases/`, README + md5sums). The other three are public; download them once:
+```bash
+cd functional/databases
+cp -r /mnt/ufs18/rs-028/Weed_lab/software/IWGC_functional_databases/{current,herb_res_prots} .
+# UniRef50 as an MMseqs2 database
+mkdir -p mmseqs_db && singularity exec -B $PWD ../images/mmseqs2.sif mmseqs databases UniRef50 mmseqs_db/uniref50 tmp_mmseqs --threads 16
+# Pfam-A
+wget https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz && gunzip Pfam-A.hmm.gz
+singularity exec -B $PWD ../images/hmmer3.sif hmmpress Pfam-A.hmm
+# InterProScan data: the data/ folder of the release that matches the image (5.77-108.0)
+wget https://ftp.ebi.ac.uk/pub/software/unix/iprscan/5/5.77-108.0/interproscan-5.77-108.0-64-bit.tar.gz
+tar -xzf interproscan-5.77-108.0-64-bit.tar.gz    # creates interproscan-5.77-108.0/ (data/ is what the pipeline binds)
+```
+Follow the InterProScan installation notes for the release (they index the HMM files with `setup.py` after unpacking).
 
 Setting up a second working directory? Hard-link the databases instead of copying them. On the same filesystem this costs neither space nor file quota:
 ```bash
@@ -113,9 +128,9 @@ cp -al /path/old_workdir/databases /path/new_workdir/databases
 
 ---
 
-### Repairing the NCBI database (required)
+### Repairing the NCBI database (only for the original file)
 
-The IWGC `GenomesDatabase.v1.prot` has glued FASTA headers that merge 49,542 proteins into one record ([Troubleshooting #28](Troubleshooting#28-most-ncbi-best-hits-are-the-same-id-aa049522-ra)). Repair it once, and point `config.yaml` at the repaired copy:
+The lab copy above is already repaired. Starting from the original IWGC `GenomesDatabase.v1.prot` (glued FASTA headers that merge 49,542 proteins into one record, [Troubleshooting #28](Troubleshooting#28-most-ncbi-best-hits-are-the-same-id-aa049522-ra)), repair it once, and point `config.yaml` at the repaired copy:
 ```bash
 python3 scripts/fix_fasta_headers.py databases/current/GenomesDatabase.v1.prot databases/current/GenomesDatabase.v1.fixed.prot
 # records: 5989485  glued headers repaired: 49541  missing first '>' added: 1
