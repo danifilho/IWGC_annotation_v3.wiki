@@ -932,7 +932,7 @@ Functional GFF3 compared with the v1 release `AmaPa_v01.0.gff` (MAKER; its 26,35
 | Test C: STAR alignment vs BRAKER4's HISAT2 | planned |
 | Helixer: integration and optional Snakefile branch, see [Figuring out: Helixer](Figuring-Out-Helixer) | in progress |
 | BUSCO of the v1 MAKER annotation `AmaPa_v01.0` with `embryophyta_odb12` / BUSCO 6.1.0 | proposed |
-| ~~Functional annotation of `AmaPa.v3`; keep the old CYP (P450) family names~~ | done (test 14); same NCBI naming as v1. Not yet copied to Weed_lab |
+| ~~Functional annotation of `AmaPa.v3`; keep the old CYP (P450) family names~~ | done (test 14); same NCBI naming as v1. Delivered in `AmaPa_v3_final/functional/` (2026-12-04) |
 | Regenerate `PhaMi.v3.gff3` with the phase fix | to decide |
 | Confirm the Iso-Seq barcode with Corteva | requested (2026-10-28) |
 | Write up BRAKER4 vs BRAKER3 | pending |
@@ -1003,3 +1003,4 @@ Functional GFF3 compared with the v1 release `AmaPa_v01.0.gff` (MAKER; its 26,35
 **2026-12-02 – 04**
 - Test 14: functional annotation of AmaPa v3 in its own folder (`functional_AmaPa_v3/`). Two failures from the cluster (home quota, scratch file limit), one from the NCBI database (first header without `>`), all fixed and resumed.
 - Done: 25,356 proteins, 96.6 % with an NCBI product name, 87.6 % with an InterPro domain; functional GFF3 in the v1 layout, 18,926 genes with a GeneID.
+- Functional outputs copied to `Weed_lab/Amaranthus/AmaPa_v3_final/functional/` (GFF3, TSVs, raw tool outputs, run config; README + md5sums; group `Weed_lab`).
