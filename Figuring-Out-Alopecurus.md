@@ -7,7 +7,8 @@ Structural annotation of blackgrass (species code **AloMy**) with the v3 pipelin
 **Status (2026-12-03)**
 - RNA-seq trimmed (21 libraries, shared by both assemblies).
 - First runs failed in BRAKER4's GeneMark-ES (scratch file-count limit, B3). Helixer BASF done.
-- GeneMark-ES now runs on the node-local disk (B4). BASF (`22256768`) and BAYER (`22256769`) running together.
+- GeneMark-ES on the node-local disk works (B4): both done, scratch unchanged.
+- BASF running (`22256768`, BRAKER4 46/75 steps on 12-03 21:49). BAYER's BRAKER4 stopped on a temp-file clash with BASF (B5); resubmit when its Helixer ends.
 
 ---
 
@@ -143,13 +144,38 @@ cd $AL/BASF  && sbatch --job-name=AloMy_BASF  run_structural_braker4.sb   # 2225
 cd $AL/BAYER && sbatch --job-name=AloMy_BAYER run_structural_braker4.sb   # 22256769
 ```
 
+## B5: GeneMark-ES result; BAYER temp-file clash
+
+**GeneMark-ES on the node-local disk (B4) worked:**
+
+| | Node | Local files | Size | Genes |
+|---|---|---|---|---|
+| BASF | amr-246 | 331,687 | 25 GB | 128,937 |
+| BAYER | amr-220 | 314,592 | 27 GB | 127,347 |
+
+Alopecurus stayed at ~65–67k files in scratch (without the patch the two runs would have added ~650k).
+
+**BAYER: HISAT2 failed.** `hisat2_align` AZ7400015 (`22257286`): `hisat2-align exited with value 141` (SIGPIPE) because `samtools sort` died: `failed to create temporary file ".../Amaranthus/tmp/AloMy_AZ7400015.0000.bam": File exists`. BRAKER4 names the sort temp files `{resources.tmpdir}/{sample}_{library}`, and `tmpdir` comes from the shared SLURM profile (`Amaranthus/tmp`). BASF and BAYER have the same sample name (`AloMy`) and the same 21 libraries, so their sorts of AZ7400015 ran at the same time on the same file names. BAYER's BRAKER4 then stopped (1 of 75 steps); its Helixer (GPU) keeps running, so its orchestrator stays alive.
+
+BASF is fine: `samtools quickcheck` passes for its 21 BAMs, and AZ7400015 has 1.21 records per trimmed read, inside the range of the other libraries (1.15–2.24). No temp files were left.
+
+**Fix (BAYER only; BASF alone then uses `Amaranthus/tmp`).** The five BRAKER4 rules that use `{resources.tmpdir}/{sample}_…` (`hisat2_align`, `run_stringtie` of `add_utr`, `sort_isoseq_sam`, `check_isoseq_bam`, `check_bam_sorted`) get `tmpdir = $AL/BAYER/tmp/braker4`:
+```yaml
+braker4_extra_args: "--set-resources hisat2_align:mem_mb=32000 \"hisat2_align:tmpdir='/mnt/.../BAYER/tmp/braker4'\" \"run_stringtie:tmpdir='…'\" …"
+```
+The inner quotes matter: Snakemake evaluates the value as Python, so a bare path fails (tested with BRAKER4's Snakemake and the same profile layout). `{params.extra}` goes through the shell, hence the double quotes around each item.
+
+The BAYER GeneMark-ES result is kept, so its BRAKER4 resumes at the 20 remaining alignments.
+
 ---
 
 ## Open items
 
 | Item | Status |
 |---|---|
-| BASF and BAYER annotation runs | running (`22256768`, `22256769`) |
+| BASF annotation run | running (`22256768`) |
+| BAYER annotation run | resubmit when orchestrator `22256769` ends (Helixer GPU `22257237`) |
+| Two assemblies with the same species code share temp names | fixed for BAYER by `tmpdir`; a different `species_abbreviation` per assembly would avoid it |
 | Other BRAKER4 steps with many files (GeneMark-ETP, ProtHint) | to watch; same fix if needed |
 | Ask ICER for a higher scratch file limit ("initial limit" 1M) | to consider |
 | Species code / release names for the two assemblies | to confirm (both `AloMy` now) |
@@ -167,3 +193,4 @@ cd $AL/BAYER && sbatch --job-name=AloMy_BAYER run_structural_braker4.sb   # 2225
 **2026-12-03**
 - B3: both runs failed in GeneMark-ES (scratch 1 M file limit). GeneMark-ES folders removed; Helixer BASF kept.
 - B4: GeneMark-ES moved to the node-local disk (BRAKER4 copy + patch); `braker4_jobs: 2`; BASF `22256768` and BAYER `22256769` submitted together.
+- B5: GeneMark-ES on local disk worked (both). BAYER HISAT2 failed on a temp-file clash with BASF; BAYER `tmpdir` separated.
