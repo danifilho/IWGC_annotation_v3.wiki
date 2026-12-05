@@ -4,11 +4,9 @@
 
 Structural annotation of blackgrass (species code **AloMy**) with the v3 pipeline. There are two independent chromosome-level assemblies, from **BASF** and from **Bayer**. Each one is annotated **separately**, with the same evidence and the same settings.
 
-**Status (2026-12-03)**
-- RNA-seq trimmed (21 libraries, shared by both assemblies).
-- First runs failed in BRAKER4's GeneMark-ES (scratch file-count limit, B3). Helixer BASF done.
-- GeneMark-ES on the node-local disk works (B4): both done, scratch unchanged.
-- BASF running (`22256768`, BRAKER4 46/75 steps on 12-03 21:49). BAYER's BRAKER4 stopped on a temp-file clash with BASF (B5); resubmit when its Helixer ends.
+**Status (2026-12-05)**
+- Both annotations finished (B6): BASF 62,526 genes, BUSCO proteins C 95.5 %; BAYER 60,481 genes, C 97.5 % (poales_odb12).
+- Final files in `$AL/{BASF,BAYER}/final_outputs/AloMy.v3.*`. Not yet delivered.
 
 ---
 
@@ -169,14 +167,43 @@ The BAYER GeneMark-ES result is kept, so its BRAKER4 resumes at the 20 remaining
 
 ---
 
+## B6: Results of both annotations
+
+BASF `22256768` finished 2026-12-04 17:54 (28.2 h); BAYER `22284721` finished 2026-12-05 03:46 (27.0 h). No more failures after B5. Scratch back to ~586k files.
+
+| | BASF | BAYER |
+|---|---|---|
+| BRAKER4 genes / transcripts | 56,326 / 64,345 | 54,599 / 62,780 |
+| Helixer genes added | 6,200 | 5,882 |
+| **Final genes / mRNAs** | **62,526 / 70,545** | **60,481 / 68,662** |
+| Single-exon transcripts | 36.6 % | 37.5 % |
+| Mean CDS exons per transcript | 3.92 | 3.91 |
+| mRNAs with both UTRs | 60.6 % | 58.7 % |
+| 5' UTR from BRAKER4 / Helixer | 25,203 / 17,768 | 23,593 / 16,984 |
+| Median protein length (aa) | 303 | 304 |
+| Internal stops / not starting with M / CDS not ×3 | 0 / 13 / 6 | 0 / 21 / 3 |
+| Genes on unanchored sequence (Chr00 / Chr0) | 344 | 3,128 |
+| AUGUSTUS after optimization (gene Sn / Sp) | 44.7 / 24.2 % | 44.0 / 30.2 % |
+| **BUSCO proteins, final (poales_odb12, n = 6,282)** | **C 95.5 % [S 79.4, D 16.1], F 0.9, M 3.6** | **C 97.5 % [S 86.9, D 10.6], F 1.0, M 1.5** |
+| BUSCO genome (same lineage) | C 96.8 % [S 81.1, D 15.6], M 3.1 | C 98.7 % [S 88.8, D 9.9], M 1.1 |
+
+- Both annotations are within ~1.3 points of their own genome BUSCO, so almost all of the gene space the assemblies contain was annotated.
+- The BASF/BAYER differences (duplicated, missing) are already in the genome BUSCO, so they come from the assemblies, not from the annotation.
+- Chromosome names differ (`Chr01…Chr07`, `Chr00` in BASF; `Chr1…Chr7`, `Chr0` in BAYER). BAYER has more genes on the unanchored sequence.
+
+Outputs per assembly: `final_outputs/AloMy.v3.{gff3,proteins.fa,longest.proteins.fa,cds.fa,stats.txt,utr_summary.tsv}`, `busco_outputs/`, `braker_outputs/quality_control/`, `helixer_outputs/AloMy.helixer_added.tsv`.
+
+---
+
 ## Open items
 
 | Item | Status |
 |---|---|
-| BASF annotation run | running (`22256768`) |
-| BAYER annotation run | resubmit when orchestrator `22256769` ends (Helixer GPU `22257237`) |
+| BASF annotation run | done (B6) |
+| BAYER annotation run | done (B6) |
+| Delivery to Weed_lab (README, md5sums, group permissions) | to do |
 | Two assemblies with the same species code share temp names | fixed for BAYER by `tmpdir`; a different `species_abbreviation` per assembly would avoid it |
-| Other BRAKER4 steps with many files (GeneMark-ETP, ProtHint) | to watch; same fix if needed |
+| Other BRAKER4 steps with many files (GeneMark-ETP, ProtHint) | GeneMark-ETP reached ~93k files per run, then cleaned up; no fix needed |
 | Ask ICER for a higher scratch file limit ("initial limit" 1M) | to consider |
 | Species code / release names for the two assemblies | to confirm (both `AloMy` now) |
 | Free space in `/mnt/home` (over quota) | to do |
@@ -194,3 +221,10 @@ The BAYER GeneMark-ES result is kept, so its BRAKER4 resumes at the 20 remaining
 - B3: both runs failed in GeneMark-ES (scratch 1 M file limit). GeneMark-ES folders removed; Helixer BASF kept.
 - B4: GeneMark-ES moved to the node-local disk (BRAKER4 copy + patch); `braker4_jobs: 2`; BASF `22256768` and BAYER `22256769` submitted together.
 - B5: GeneMark-ES on local disk worked (both). BAYER HISAT2 failed on a temp-file clash with BASF; BAYER `tmpdir` separated.
+
+**2026-12-04**
+- BAYER resubmitted (`22284721`) with its own `tmpdir`; the 20 alignments ran without errors.
+- BASF finished at 17:54 (B6).
+
+**2026-12-05**
+- BAYER finished at 03:46 (B6). Results of both runs recorded.
