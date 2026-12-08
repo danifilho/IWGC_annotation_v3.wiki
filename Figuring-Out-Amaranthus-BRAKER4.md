@@ -865,7 +865,7 @@ python3 utr_stats.py \
 
 ### Test 14: Functional annotation of AmaPa v3
 
-**Why.** The final AmaPa v3 gene set (`AmaPa_v3_final/annotation/AmaPa.v3.gff3`, BRAKER4 Run 2 + UTRs + Helixer genes) needs the functional annotation. The functional TSV is written as before, and also a functional GFF3 in the IWGC v1 release layout ([Functional GFF3](Functional-GFF3)).
+**Why.** The final AmaPa v3 gene set (`AmaPa_v3_final/structural/AmaPa.v3.gff3`, BRAKER4 Run 2 + UTRs + Helixer genes) needs the functional annotation. The functional TSV is written as before, and also a functional GFF3 in the IWGC v1 release layout ([Functional GFF3](Functional-GFF3)).
 
 **How.** The functional Snakefile (`functional/` of the repo) runs in its own folder, separate from the structural run:
 ```
@@ -1008,3 +1008,6 @@ Functional GFF3 compared with the v1 release `AmaPa_v01.0.gff` (MAKER; its 26,35
 - Functional outputs copied to `Weed_lab/Amaranthus/AmaPa_v3_final/functional/` (GFF3, TSVs, raw tool outputs, run config; README + md5sums; group `Weed_lab`).
 - GeneIDs: v1 had more because its protein → GeneID table is older than RefSeq's version updates; the new automatic `ncbi_geneid` rule (other version of the accession, then the v1 GFF3) gives 24,018 genes with a GeneID. Functional GFF3 column 2 now keeps `BRAKER4` / `Helixer`. Fresh GitHub clone: both Snakefiles pass a dry run.
 - IWGC functional databases (repaired NCBI set, herbicide-resistance set) copied to `Weed_lab/software/IWGC_functional_databases/` (README + md5sums); setup page points there and lists the download commands of the public ones.
+
+**2026-12-08**
+- `AmaPa_v3_final/annotation/` renamed to `structural/`, next to `functional/` (READMEs and md5sums updated).
