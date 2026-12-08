@@ -82,9 +82,10 @@ Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checke
 
 | Folder | Content |
 |---|---|
-| `annotation/` | **`AmaPa.v3.gff3`** with UTRs (gene, mRNA, exon, CDS, five_prime_UTR, three_prime_UTR), proteins, CDS, longest proteins, `stats.txt`, `utr_summary.tsv` |
+| `structural/` | **`AmaPa.v3.gff3`** with UTRs (gene, mRNA, exon, CDS, five_prime_UTR, three_prime_UTR), proteins, CDS, longest proteins, `stats.txt`, `utr_summary.tsv` |
 | `busco/` | BUSCO summary + run archive |
 | `helixer/` | raw Helixer GFF3, the 671 added genes, TSEBRA settings |
+| `functional/` | functional GFF3 and TSV (test 14), raw tool outputs |
 | `run_config/` | config, submit script, logs |
 
 - BRAKER4 models identical to Run 2 (same CDS and proteins); gene IDs renumbered because the Helixer genes are now in the counter. `braker_id=` gives the BRAKER or Helixer ID.
