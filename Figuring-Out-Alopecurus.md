@@ -4,9 +4,9 @@
 
 Structural annotation of blackgrass (species code **AloMy**) with the v3 pipeline. There are two independent chromosome-level assemblies, from **BASF** and from **Bayer**. Each one is annotated **separately**, with the same evidence and the same settings.
 
-**Status (2026-12-05)**
+**Status (2026-12-08)**
 - Both annotations finished (B6): BASF 62,526 genes, BUSCO proteins C 95.5 %; BAYER 60,481 genes, C 97.5 % (poales_odb12).
-- Final files in `$AL/{BASF,BAYER}/final_outputs/AloMy.v3.*`. Not yet delivered.
+- Final files in `$AL/{BASF,BAYER}/final_outputs/AloMy.v3.*`; delivered to `/mnt/research/Weed_lab/Alopecurus_myosuroides/AloMy_{BASF,BAYER}/annotation_v3/`.
 
 ---
 
@@ -201,11 +201,11 @@ Outputs per assembly: `final_outputs/AloMy.v3.{gff3,proteins.fa,longest.proteins
 |---|---|
 | BASF annotation run | done (B6) |
 | BAYER annotation run | done (B6) |
-| Delivery to Weed_lab (README, md5sums, group permissions) | to do |
+| Delivery to Weed_lab (README, md5sums, group permissions) | done (2026-12-08) |
 | Two assemblies with the same species code share temp names | fixed for BAYER by `tmpdir`; a different `species_abbreviation` per assembly would avoid it |
 | Other BRAKER4 steps with many files (GeneMark-ETP, ProtHint) | GeneMark-ETP reached ~93k files per run, then cleaned up; no fix needed |
 | Ask ICER for a higher scratch file limit ("initial limit" 1M) | to consider |
-| Species code / release names for the two assemblies | to confirm (both `AloMy` now) |
+| Species code / release names for the two assemblies | files delivered as `AloMy_BASF.v3.*` and `AloMy_BAYER.v3.*`; gene IDs keep `AloMy` |
 | Free space in `/mnt/home` (over quota) | to do |
 
 ---
@@ -228,3 +228,6 @@ Outputs per assembly: `final_outputs/AloMy.v3.{gff3,proteins.fa,longest.proteins
 
 **2026-12-05**
 - BAYER finished at 03:46 (B6). Results of both runs recorded.
+
+**2026-12-08**
+- Delivered both annotations to `/mnt/research/Weed_lab/Alopecurus_myosuroides/AloMy_{BASF,BAYER}/annotation_v3/` (copies identical to scratch; genomes there identical to the annotated ones).
