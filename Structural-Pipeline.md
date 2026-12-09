@@ -203,6 +203,34 @@ Chr01A  Helixer  three_prime_UTR  ...   ID=<mRNA>:three_prime_utr  Helixer model
 
 ***A. palmeri* (Run 2 + Helixer):** mRNAs with both UTRs 61.8 % with BRAKER UTRs only, **73.8 %** with BRAKER + Helixer (v1 MAKER: 55.4 %). Helixer alone predicts both UTRs on 100 % of its transcripts; where BRAKER also has a UTR, the ends are a median ~60 bp apart. Details: [Figuring out: Helixer, H5](Figuring-Out-Helixer#h5-utrs-from-braker-and-helixer-labelled-by-source).
 
+## 5c. Optional ncRNA genes: `ncrna_*`
+
+With `ncrna: true`, the pipeline also writes `final_outputs/<SP>.v3.with_ncRNA.gff3`. It uses the tools and settings of BRAKER4's `run_ncrna`, but runs them as steps of this Snakefile, so they work with either predictor and with `braker4_results`:
+
+| Rule | Tool (image) | Predicts |
+|---|---|---|
+| `ncrna_trnascan` | tRNAscan-SE 2.0.12 `-E` (`trnascan-se.sif`) | tRNA; tRNAscan-SE pseudogenes are left out |
+| `ncrna_barrnap` | pybarrnap 0.5.1 `--kingdom euk` (`pybarrnap.sif`) | 5S, 5.8S, 18S, 28S rRNA (partial genes keep `Note=aligned only N percent`) |
+| `ncrna_cmscan` | Infernal 1.1.5 `cmscan --cut_ga --rfam --nohmmonly --clanin --fmt 2` against Rfam (`infernal.sif`); the genome is split into `ncrna_cmscan_chunks` files scanned in parallel, with `-Z` set to the whole genome so E-values match a single run | snRNA, snoRNA, scaRNA, miRNA precursors, other Rfam genes |
+| `ncrna_transcripts` → `ncrna_feelnc` (`ncrna_lncrna: true`) | StringTie 3.0.3 `-L` on the Iso-Seq alignment (or `ncrna_transcripts`), FEELnc 0.2 (`feelnc.sif`) | lncRNA |
+| `ncrna_merge` | [`scripts/add_ncrna.py`](https://github.com/danifilho/IWGC_annotation_v3/blob/main/structural/scripts/add_ncrna.py) | the merged GFF3 + `<SP>.v3.ncRNA_summary.tsv` |
+
+`add_ncrna.py`:
+- keeps only Infernal hits that pass the gathering threshold (`!`) and win the clan competition; the class comes from the Rfam family type (`family.txt`). Rfam `tRNA` hits are left out (tRNAscan-SE predicts tRNAs), and so are `Cis-reg` and `Intron` families, which are not genes;
+- as BRAKER4, drops an ncRNA with more than half of its length on exons of protein-coding genes (either strand);
+- at a locus found by two tools (same strand, more than half covered), keeps one, in BRAKER4's order: barrnap > tRNAscan-SE > Infernal > FEELnc;
+- writes every protein-coding line unchanged and in the same order (the lines of `<SP>.v3.gff3` are identical). ncRNA genes are placed by position and numbered like the coding genes, with `n` in place of `g`:
+
+```
+Chr17A  tRNAscan-SE  ncRNA_gene  ...  ID=AmaPaChr17An000010;Name=...;biotype=tRNA
+Chr17A  tRNAscan-SE  tRNA        ...  ID=AmaPaChr17An000010-tRNA-1;Parent=AmaPaChr17An000010;product=tRNA-Tyr(GTA);anticodon=GTA;isotype=Tyr
+Chr17A  tRNAscan-SE  exon        ...  ID=AmaPaChr17An000010-tRNA-1:1;Parent=AmaPaChr17An000010-tRNA-1
+```
+
+Transcript types (column 3): `tRNA`, `rRNA`, `snRNA`, `snoRNA`, `scaRNA`, `pre_miRNA`, `lnc_RNA`, `ribozyme`, `antisense_RNA`, `SRP_RNA`, `ncRNA` (other Rfam genes). Infernal lines carry `Dbxref=RFAM:RFxxxxx` and the Rfam type.
+
+Proteins, CDS, statistics and BUSCO come from `<SP>.v3.gff3` and do not change. Rfam: `setup.sh --ncrna` downloads `Rfam.cm`, `Rfam.clanin` and `family.txt` from `ftp.ebi.ac.uk/pub/databases/Rfam/CURRENT/` and indexes `Rfam.cm` with `cmpress`. *A. palmeri* test: 6,347 ncRNA genes (3,701 rRNA, 988 tRNA, 447 snoRNA, 141 snRNA, 79 pre_miRNA, 970 lncRNA, 21 other) next to 25,364 coding genes; cmscan 3 h 49 min in 10 chunks. Details: [Figuring out: ncRNA](Figuring-Out-ncRNA).
+
 ## 6. Sequences and statistics: `extract_sequences`
 
 `gffread -S -x -y` (gffread 0.12.7) extracts sequences. Then `postprocess_proteins.sh` strips the terminal `*` and builds the longest-isoform set, and `gene_set_stats.sh` writes the statistics.

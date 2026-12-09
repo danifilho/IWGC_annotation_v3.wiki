@@ -15,6 +15,7 @@
 - **Optional Helixer genes** (`helixer: true`): Helixer runs on the unmasked genome (GPU if the node has one, else CPU), TSEBRA scores its models with BRAKER's hints, and only supported Helixer genes at loci with no BRAKER gene are added, labelled `Helixer` in column 2. `helixer_gff` reuses a Helixer run.
 - **Optional UTRs** (`add_utrs: true`): 5′/3′ UTRs from BRAKER's `braker_utr.gtf` (artefacts removed), else from the Helixer model with the identical CDS; each UTR line has its source in column 2. CDS and proteins are unchanged.
 - `finalize_gff3.py`: a stop codon (or part of one) after an intron is kept as its own CDS segment instead of being dropped.
+- **Optional ncRNA genes** (`ncrna: true`, `setup.sh --ncrna`): the tools of BRAKER4's `run_ncrna` (tRNAscan-SE, pybarrnap, Infernal/Rfam; FEELnc lncRNAs with `ncrna_lncrna`) run as steps of the Snakefile, and `add_ncrna.py` writes a second GFF3, `<SP>.v3.with_ncRNA.gff3`, with ncRNA genes (`AmaPaChr01An000010`). `<SP>.v3.gff3` does not change.
 
 **Portability (any Linux machine or SLURM cluster)**
 - **`setup.sh`** prepares a project: conda environment (`environment.yml`), module folders, inputs, images, public databases, BRAKER4, both `config.yaml`, then a dry run ([Installation and setup](Installation-and-Setup#0-quick-start-setupsh)).

@@ -77,6 +77,18 @@ All images go in `images/` inside each working directory, **with the file names 
 | `EDTA.sif` (masking) | `singularity build --fakeroot EDTA.sif structural/containers/EDTA_1.9.6.def` (lab copy: `Weed_lab/projects/Run_EDTA/images/EDTA_1.9.6.sif`) | EDTA 1.9.6 (`quay.io/biocontainers/edta:1.9.6` + GNU grep/sed/gawk/findutils; the plain biocontainers image has busybox grep and fails) |
 | `bedtools.sif` (masking) | `singularity pull bedtools.sif docker://quay.io/biocontainers/bedtools:2.31.1--h13024bc_3` | bedtools 2.31.1 |
 
+**ncRNA** (optional, `ncrna: true`; the BRAKER4 `run_ncrna` images):
+
+| File in `images/` | Pull command | Notes |
+|---|---|---|
+| `trnascan-se.sif` | `singularity pull trnascan-se.sif docker://quay.io/biocontainers/trnascan-se:2.0.12--pl5321h031d066_0` | tRNAscan-SE 2.0.12 |
+| `pybarrnap.sif` | `singularity pull pybarrnap.sif docker://quay.io/biocontainers/pybarrnap:0.5.1--pyhdfd78af_0` | pybarrnap 0.5.1 |
+| `infernal.sif` | `singularity pull infernal.sif docker://quay.io/biocontainers/infernal:1.1.5--pl5321h031d066_2` | Infernal 1.1.5 (cmscan, cmpress) |
+| `feelnc.sif` (`ncrna_lncrna`) | `singularity pull feelnc.sif docker://quay.io/biocontainers/feelnc:0.2--pl526_0` | FEELnc 0.2 |
+| `stringtie.sif` (`ncrna_lncrna`, Iso-Seq) | `singularity pull stringtie.sif docker://quay.io/biocontainers/stringtie:3.0.3--h29c0135_0` | StringTie 3.0.3 |
+
+Rfam (in `rfam_dir`): `Rfam.cm.gz`, `Rfam.clanin` and `database_files/family.txt.gz` from `https://ftp.ebi.ac.uk/pub/databases/Rfam/CURRENT/`, gunzipped, then `singularity exec images/infernal.sif cmpress -F rfam/Rfam.cm`. `setup.sh --ncrna` does all of this.
+
 **BRAKER4** (`predictor: braker4`) is not one image: clone [Gaius-Augustus/BRAKER4](https://github.com/Gaius-Augustus/BRAKER4), install its Snakemake 8.18.2 + `snakemake-executor-plugin-slurm` in a separate environment, and make a SLURM profile; BRAKER4 pulls its own per-tool containers. Setup notes for MSU HPCC: [Figuring out: *A. palmeri*](Figuring-Out-Amaranthus-BRAKER4#installing-braker4).
 
 **Helixer** (optional, `helixer: true`):

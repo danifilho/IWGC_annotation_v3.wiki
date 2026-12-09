@@ -45,6 +45,14 @@ Every key of the two `config.yaml` files. Paths are relative to `volume_name` un
 | `helixer_extra_args` | other `Helixer.py` options | `""` |
 | `helixer_intron_support` | fraction of a Helixer model's introns that BRAKER's hints must support (TSEBRA `intron_support`; BRAKER uses 1.0) | 0.5 |
 | `add_utrs` | `true`: add 5′/3′ UTRs, BRAKER's first, else Helixer's on an identical CDS, labelled by source in column 2 ([5b](Structural-Pipeline#5b-optional-utrs-add_utrs)) | `false` |
+| `ncrna` | `true`: also write `<SP>.v3.with_ncRNA.gff3` = the final GFF3 + ncRNA genes from tRNAscan-SE, pybarrnap and Infernal/Rfam (BRAKER4 `run_ncrna` tools); `<SP>.v3.gff3` is unchanged ([5c](Structural-Pipeline#5c-optional-ncrna-genes-ncrna_)) | `false` |
+| `rfam_dir` | folder with `Rfam.cm` (cmpress-indexed), `Rfam.clanin`, `family.txt` (setup.sh downloads them) | `rfam` |
+| `ncrna_threads` | threads of tRNAscan-SE, pybarrnap, FEELnc | 16 |
+| `ncrna_cmscan_chunks` | cmscan: the genome is split into this many files of about equal size, scanned as parallel jobs | 10 |
+| `ncrna_cmscan_threads` | threads per cmscan job (cmscan memory grows with threads) | 8 |
+| `ncrna_max_coding_overlap` | an ncRNA with more than this fraction of its length on coding exons is dropped (BRAKER4: 0.5) | 0.5 |
+| `ncrna_lncrna` | `true`: + FEELnc lncRNAs (filter, codpot shuffle mode, classifier) | `false` |
+| `ncrna_transcripts` | transcript GTF in `inputs/` for FEELnc; `""` = StringTie `-L` on the Iso-Seq alignment | `""` |
 | `busco_lineage` | local lineage directory | `busco_downloads/lineages/poales_odb10` |
 | `busco_image` | BUSCO image; `*_odb12` lineages need BUSCO 6 | `images/busco.sif` |
 | `busco_max_protein_length` | longer proteins are excluded from BUSCO | 10000 |

@@ -53,6 +53,9 @@ Always keep `--rerun-triggers mtime`, as `run.sh` does. Without it, a small code
 | `final_outputs/<SP>.v3.proteins.fa`, `<SP>.v3.cds.fa` | all isoforms, same IDs as the GFF3 |
 | `final_outputs/<SP>.v3.longest.proteins.fa` | one protein per gene |
 | `final_outputs/<SP>.v3.stats.txt` | gene-set statistics and sanity checks |
+| `final_outputs/<SP>.v3.with_ncRNA.gff3` (`ncrna: true`) | the final annotation + ncRNA genes (`ncRNA_gene` → `tRNA` / `rRNA` / `snoRNA` / ... → `exon`) |
+| `final_outputs/<SP>.v3.ncRNA_summary.tsv` (`ncrna: true`) | ncRNAs per tool and class: predicted, dropped (coding exons / other ncRNA), kept, genes |
+| `ncrna_outputs/` (`ncrna: true`) | raw tRNAscan-SE (`tRNAscan.gff3`, `.txt`), pybarrnap, cmscan `infernal.tblout`; with `ncrna_lncrna`: `transcripts.gtf`, `lncRNA.gtf`, `feelnc_classifier.txt` |
 | `final_outputs/<SP>.v3.excluded_internal_stop.txt` | BRAKER transcripts dropped for internal stop codons |
 | `busco_outputs/<SP>.v3.busco_summary.txt` | BUSCO summary (+ `busco_<SP>.tar.gz`) |
 | `braker_outputs/` | full BRAKER run (`braker.gtf`, `braker.log`, hints, GeneMark-ETP, AUGUSTUS) |
