@@ -4,31 +4,52 @@ Everything needed before the first run: software, container images (with verifie
 
 ## 0. Quick start: `setup.sh`
 
-`setup.sh` (repository root) does sections 1 to 4 on any Linux machine with conda and Singularity/Apptainer, a workstation as well as a SLURM cluster:
+`setup.sh` (repository root) does sections 1 to 4 on any Linux machine with conda and Singularity/Apptainer, a workstation as well as a SLURM cluster. The cloned repository is the project: put the inputs in their folders (or write their paths in `structural/config.yaml`), set the species code and options in `structural/config.yaml`, and run it with no options.
 
 ```bash
-git clone https://github.com/danifilho/IWGC_annotation_v3.git && cd IWGC_annotation_v3
-./setup.sh --project /path/to/MySp_v3 --species MySp --genome genome.fa \
-    --proteins relative.fa [--rnaseq-dir trimmed/] [--isoseq flnc.bam] [--helixer] [--utrs] \
-    --busco-lineage eudicots_odb10 --iwgc-db /path/to/IWGC_functional_databases \
-    --signalp-targetp /path/to/dtu_downloads [--executor slurm --slurm-account A --slurm-partition P]
-cd /path/to/MySp_v3/structural && ./run.sh        # local; on SLURM: ./submit_slurm.sh
+git clone https://github.com/danifilho/IWGC_annotation_v3.git MySp_v3 && cd MySp_v3
+# inputs: structural/inputs/{genome,proteins,rnaseq,isoseq,softmasked}/   (see structural/inputs/README.md)
+#         functional/databases/{current,herb_res_prots}/, functional/inputs/signalp_targetp/
+# structural/config.yaml: species_abbreviation, helixer, add_utrs, ncrna, busco_lineage
+./setup.sh --check          # only show what it finds
+./setup.sh                  # show, ask, then download and write the configs
+cd structural && ./run.sh   # local; on SLURM: ./submit_slurm.sh
 cd ../functional && ./run.sh
 ```
 
+**Where each input comes from** (first match): a `setup.sh` option → a path in `structural/config.yaml` (relative to `inputs/`, or absolute: then linked into its folder) → the file(s) in its folder. Folders that symlinked inputs point to are added to `extra_binds`.
+
+| Input | Folder | Config key | Option | Found how |
+|---|---|---|---|---|
+| species code | | `species_abbreviation` | `--species` | required; setup.sh stops without it |
+| genome | `inputs/genome/` | `fasta_file` | `--genome` | one FASTA; `.gz` is decompressed; a protein FASTA is refused |
+| soft-masked genome | `inputs/softmasked/` | `softmasked_genome` | `--softmasked-genome` | one FASTA; EDTA is then skipped |
+| proteins | `inputs/proteins/` | `protein_files` | `--proteins` | every FASTA; OrthoDB Viridiplantae is downloaded and added unless a `Viridiplantae*` file is there |
+| Iso-Seq | `inputs/isoseq/` | `isoseq_reads` | `--isoseq` | one file (`.bam`, `.fa`, `.fq`, `.gz`) |
+| RNA-seq | `inputs/rnaseq/` | `rnaseq_dir`, `rnaseq_r1/r2` | `--rnaseq-dir` | pairs `<lib>_R1`/`_R2` (also `.R1`, `_1`); the pattern is found |
+| predictor | | `predictor` | `--predictor` | `""` = BRAKER4 with RNA-seq, else BRAKER3 |
+| options | | `helixer`, `add_utrs`, `ncrna`, `ncrna_lncrna` | `--helixer`, `--no-helixer`, `--utrs`, `--ncrna`, `--lncrna`, ... | |
+| IWGC databases | `functional/databases/` | | `--iwgc-db` | else the lab copy, if the machine has `Weed_lab/software/IWGC_functional_databases` |
+| SignalP/TargetP | `functional/inputs/signalp_targetp/` | | `--signalp-targetp` | DTU downloads, built into `sigtarp.sif` |
+| executor | | | `--executor` | SLURM when `sbatch` is on PATH; account = your SLURM default account; partition = the cluster's default |
+
+Two inputs in one folder (e.g. two genome files), a missing species code or a missing genome stop setup.sh with a message saying what to put where. `--yes` does not ask (for scripts or a SLURM job). `--project DIR` puts the project in another folder (the module files are copied there, as before).
+
 | Step | What `setup.sh` does |
 |---|---|
-| checks | Linux, conda, `singularity` or `apptainer`, git, wget/curl (and `sbatch` for `--executor slurm`) |
-| environment | `conda env create -f environment.yml` (name `iwgc`, versions pinned) |
-| module folders | `structural/` and `functional/` with Snakefile, scripts, `config.yaml`, `run.sh`, `run_settings.sh`; for SLURM also `profiles/slurm/config.yaml` and `submit_slurm.sh` |
-| inputs | genome, proteins, Iso-Seq reads are hard-linked (or copied) into `inputs/`; the RNA-seq folder is bound (`extra_binds`) |
+| checks | Linux, conda, `singularity` or `apptainer`, git, wget/curl (and `sbatch` for SLURM) |
+| environment | `conda env create -f environment.yml` (name `iwgc`, versions pinned); its own python is used, not a cluster module's |
+| inputs | found and shown as above; asks before going on |
+| module folders | `run.sh`, `run_settings.sh`; for SLURM also `profiles/slurm/config.yaml` and `submit_slurm.sh` |
 | images | public images are pulled (table in section 2); EDTA, MultiLoc2 and SignalP/TargetP are built from the recipes in `*/containers/` |
-| data | OrthoDB Viridiplantae (v12 by default), BUSCO lineage, Helixer `land_plant` model, UniRef50, Pfam-A, InterProScan 5.77-108.0 data; the two IWGC databases from `--iwgc-db` |
-| BRAKER4 | clone (commit `6a5ee16`), its Snakemake 8.18.2 environment and a local or SLURM profile |
-| config | both `config.yaml` (paths, species, options, threads capped at `--cores`) |
+| data | OrthoDB Viridiplantae (v12 by default), BUSCO lineage, Helixer `land_plant` model, Rfam (`ncrna`), UniRef50, Pfam-A, InterProScan 5.77-108.0 data; the two IWGC databases |
+| BRAKER4 | clone (commit `6a5ee16`), its Snakemake 8.18.2 environment (installed without the cluster's `PYTHONPATH`) and a local or SLURM profile |
+| config | both `config.yaml` (inputs, species, options, threads: local capped at the cores of the machine, SLURM per step) |
 | check | dry run of both modules; list of anything still missing |
 
-- **Caches:** container caches and temporary files go to `<project>/tmp`, never to `$HOME`.
+**Test on *A. palmeri* (2026-12-10, MSU HPCC):** a fresh clone with the genome given as an absolute path in `config.yaml`, the soft-masked genome, OrthoDB, Iso-Seq BAM and 21 RNA-seq pairs (symlinks) in the folders, and `helixer`, `add_utrs`, `ncrna` set in `config.yaml`. `setup.sh --yes --species AmaPa` (SLURM job) found all of them, linked the genome, added the three outside folders to `extra_binds`, took the IWGC databases from the lab copy, and the dry run planned BRAKER4 dual mode + Helixer + UTRs + ncRNA without EDTA (28 jobs). A second run read everything back from `config.yaml`. `git status` of the clone lists no input or output files.
+
+- **Caches:** container caches and temporary files go to `<project>/tmp`, never to `$HOME`. conda itself still writes to `$HOME` (`~/.conda`, package cache): with a full home, set `CONDA_PKGS_DIRS` to another folder.
 - **Re-running `setup.sh`:** it skips what is already there.
 - **Reusing images and databases:** `--images-from DIR` symlinks existing images, and `--databases-from DIR` hard-links an existing `databases/` folder.
 
