@@ -27,7 +27,7 @@ With BRAKER4 the UTRs come from BRAKER4 (`braker_utr.gtf`), as for *A. palmeri*.
 Each species is a fresh clone of the repository (`e746791`) set up by `setup.sh`, as anyone would do:
 
 ```bash
-# P. minor: John's EDTA soft-masked genome is reused (--softmasked-genome skips EDTA)
+# P. minor: the existing EDTA soft-masked genome is reused (--softmasked-genome skips EDTA)
 ./setup.sh --yes --species PhaMi --genome <Weed_lab>/Phalaris_minor/genome/phalaris_swapped.fasta \
   --softmasked-genome <Weed_lab>/Phalaris_minor/genome/PhaMi.softmasked.fa \
   --proteins <Weed_lab>/Phalaris_minor/evidence/Lolium_rigidum_APGP_CSIRO_protein.fa \
