@@ -13,7 +13,7 @@ genome.fasta ──► [helixer] ───────────────�
 ```
 `[...]` = optional: `helixer: true` adds `helixer`, `braker_hints`, `helixer_merge` ([4b](#4b-optional-helixer-genes-helixer--braker_hints--helixer_merge)); `add_utrs: true` adds `add_utrs` ([5b](#5b-optional-utrs-add_utrs)).
 
-`predictor` chooses the gene predictor: **`braker3`** (proteins + Iso-Seq reads, one `braker.pl` run on one node) or **`braker4`** (proteins + trimmed Illumina RNA-seq, optionally + Iso-Seq reads = **dual mode**, the BRAKER4 Snakemake workflow on SLURM). The Illumina reads are trimmed beforehand by [Pre-processing](Pre-processing).
+`predictor` chooses the gene predictor: **`braker4`** (the BRAKER4 Snakemake workflow on SLURM) with proteins + trimmed Illumina RNA-seq, proteins + Iso-Seq reads (**IsoSeq mode**), or both (**dual mode**); or **`braker3`** (one `braker.pl` run on one node). Left empty, it is `braker4` whenever there is RNA-seq or Iso-Seq, and `braker3` for proteins only (since `e746791`; before, Iso-Seq without Illumina went to BRAKER3). The Illumina reads are trimmed beforehand by [Pre-processing](Pre-processing).
 
 Two options work with either predictor: **`helixer`** adds Helixer gene models at loci where BRAKER has no gene, and **`add_utrs`** adds 5′/3′ UTRs. Column 2 of each GFF3 line then says whether it comes from BRAKER or Helixer.
 
@@ -69,6 +69,7 @@ Concatenates every file in `protein_files` and keeps only the first word of each
 | `minimap2` | `minimap2 -ax splice:hq -uf -I 16G` (2.26) → `samtools sort` (1.19) | `braker_inputs/isoseq.minimap2.bam` (+ `.bai`, or `.csi` for very large chromosomes), `isoseq.flagstat.txt` |
 
 With **`braker4`** the `minimap2` rule does not run. The FASTA goes into BRAKER4's `samples.csv` (`isoseq_fastq`), and BRAKER4 aligns it itself with the same `splice:hq` preset.
+- Without Illumina, this is BRAKER4's **IsoSeq mode**: GeneMark-ETP (`teambraker/braker3:isoseq` container) with the long-read StringTie assembly + proteins. The UTRs come from that StringTie assembly (`stringtie2utr.py`, `braker_utr.gtf`), as in dual mode.
 - With Illumina also present, this is BRAKER4's **dual mode**: one GeneMark-ETP run with the short-read BAMs and the Iso-Seq BAM (`--long_bam`, StringTie `--mix`).
 - *A. palmeri*: transcripts with UTRs on both ends rose from 52.6 % to 63.7 % (v1 MAKER: 55.4 %). BUSCO was unchanged at 98.7 % ([Figuring out, test 13](Figuring-Out-Amaranthus-BRAKER4#test-13-run-2-end-to-end-snakefile-edta--braker4-dual)).
 

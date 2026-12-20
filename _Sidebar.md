@@ -21,5 +21,6 @@
 - [Overview](Figuring-Out)
 - [*A. palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4)
 - [*A. myosuroides* (blackgrass)](Figuring-Out-Alopecurus)
+- [*P. minor* and *C. arvensis*: BRAKER4 v3](Figuring-Out-PhaMi-ConAr)
 - [Helixer](Figuring-Out-Helixer)
 - [ncRNA genes](Figuring-Out-ncRNA)

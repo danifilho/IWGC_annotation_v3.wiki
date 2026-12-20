@@ -1,0 +1,59 @@
+# Figuring out: *Phalaris minor* and *Convolvulus arvensis* with BRAKER4
+
+**Goal.** Both species lacked a GFF3 with UTRs and a functional GFF3 in the IWGC v1 layout:
+- *P. minor* v3 (October 2026) was made with BRAKER3 + Iso-Seq: no UTRs.
+- *C. arvensis* v2 was made with MAKER: it has MAKER UTRs, but no functional GFF3.
+
+The annotations must be reproducible with the pipeline as it is on GitHub, so both species are re-annotated **from scratch** with it (structural + functional), not patched by hand.
+
+## P1: Why not patch the existing annotations (2026-12-20)
+
+Two shortcuts were started and dropped, because nobody could get the same files by running the pipeline:
+- *P. minor*: UTRs from `stringtie2utr.py` (BRAKER4's script) on the GeneMark-ETP StringTie assembly of the October BRAKER3 run. In the pipeline, BRAKER3 + `add_utrs` only gives Helixer UTRs.
+- The raw InterProScan TSVs of both species were no longer in scratch (the functional GFF3 needs them for the domain name in `Note`). A standalone InterProScan job for *C. arvensis* was submitted and cancelled.
+
+## P2: BRAKER4 without Illumina (`e746791`)
+
+BRAKER4 has an **IsoSeq mode** (Iso-Seq + proteins, no short reads), but the pipeline only ran BRAKER4 with Illumina RNA-seq, so Iso-Seq-only species fell back to BRAKER3. Changes:
+- `structural/Snakefile`: `predictor: ""` = `braker4` with RNA-seq **or** Iso-Seq (or `braker4_results`), else `braker3`; BRAKER4 accepts Iso-Seq without RNA-seq; `--r1/--r2` are passed only when there are libraries.
+- `structural/scripts/braker4_setup.py`: `--r1/--r2` optional; stops if there is neither RNA-seq nor Iso-Seq.
+- `common/detect_inputs.py` (used by `setup.sh`): same default; shows `braker4 (IsoSeq mode: Iso-Seq + proteins)`.
+- `config.yaml`, `setup.sh --help`, README: text.
+
+With BRAKER4 the UTRs come from BRAKER4 (`braker_utr.gtf`), as for *A. palmeri*.
+
+## P3: Set-up and runs (2026-12-20)
+
+Each species is a fresh clone of the repository (`e746791`) set up by `setup.sh`, as anyone would do:
+
+```bash
+# P. minor: John's EDTA soft-masked genome is reused (--softmasked-genome skips EDTA)
+./setup.sh --yes --species PhaMi --genome <Weed_lab>/Phalaris_minor/genome/phalaris_swapped.fasta \
+  --softmasked-genome <Weed_lab>/Phalaris_minor/genome/PhaMi.softmasked.fa \
+  --proteins <Weed_lab>/Phalaris_minor/evidence/Lolium_rigidum_APGP_CSIRO_protein.fa \
+  --isoseq <Weed_lab>/Phalaris_minor/evidence/isoseq_v3/PhaMi.flnc.bam \
+  --helixer --utrs --busco-lineage embryophyta_odb12 --executor slurm --slurm-gpu-partition general-long-gpu \
+  --images-from <Weed_lab>/software/IWGC_images --databases-from <AmaPa functional>/databases
+# C. arvensis: EDTA from scratch (edta_threads 32)
+./setup.sh --yes --species ConAr --genome <Weed_lab>/Convolvulus_arvensis/genome/ConAr_ref.fasta \
+  --proteins <Weed_lab>/Convolvulus_arvensis/evidence/Convolvulus_Prots.fasta \
+  --isoseq <Weed_lab>/Convolvulus_arvensis/evidence/Convolvulus_arvensis_Isoseq.bay.syn.cor.AR1850001.clustered.hq.fasta \
+  --helixer --utrs --busco-lineage embryophyta_odb12 --executor slurm --slurm-gpu-partition general-long-gpu \
+  --images-from <Weed_lab>/software/IWGC_images --databases-from <AmaPa functional>/databases
+cd structural && ./submit_slurm.sh     # then functional/ after structural
+```
+
+| | *P. minor* | *C. arvensis* |
+|---|---|---|
+| Folder (scratch) | `IWGC_annotation/Phalaris_minor/v3_braker4/` | `IWGC_annotation/Convolvulus_arvensis/v3_braker4/` |
+| Iso-Seq | 4.1 M FLNC reads | 440,121 clustered HQ transcripts (no FLNC reads available) |
+| Proteins | *L. rigidum* + OrthoDB 12 Viridiplantae | Convolvulaceae (NCBI) + OrthoDB 12 Viridiplantae |
+| Masking | existing EDTA soft-masked genome | EDTA |
+| Structural job | 23363058 | 23363057 |
+
+Both dry runs passed. This is also the first run of the BRAKER4 IsoSeq mode through the pipeline.
+
+**Planned names in Weed_lab:** `Convolvulus_arvensis/ConAr_v3/`; the October BRAKER3 *P. minor* v3 becomes `PhaMi_v3_braker3/` and the new one `PhaMi_v3/`.
+
+## Log
+- 2026-12-20: P1–P3; structural runs submitted.
