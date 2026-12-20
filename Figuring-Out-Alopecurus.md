@@ -195,6 +195,30 @@ Outputs per assembly: `final_outputs/AloMy.v3.{gff3,proteins.fa,longest.proteins
 
 ---
 
+## B7: Functional annotation of both assemblies
+
+**Why.** The structural v3 annotations are delivered; the functional part (TSV + IWGC functional GFF3) is next.
+
+**How.** One workdir per assembly, made with the portable `setup.sh` (functional module only), from a fresh clone of `main` (`0abc812`) in `$AL/iwgc_repo/`:
+```bash
+bash iwgc_repo/setup.sh --project $AL/functional_<ASM> --species AloMy_<ASM> --modules functional \
+   --genome $AL/<ASM>/inputs/<genome>.fasta --databases-from <AmaPa functional>/databases \
+   --images-from $AL/functional_images --executor local --cores 48 --yes
+```
+- `functional_images/` links the images of the AmaPa functional run (same tools and versions).
+- Inputs (hard links): `<ASM>/final_outputs/AloMy.v3.gff3` → `functional/inputs/AloMy_<ASM>.v3.gff3`, and the genome.
+- Settings: `interproscan_threads: 64`, `mmseqs_threads: 26`, `hmmer_threads: 8`, `multiloc_jobs: 40`, `CORES=80` (one 80-CPU node each, 250 GB).
+- `ncbi_geneid_previous_gffs`: both earlier releases (`AloMy_Chr.v2.gff`: 21,945 genes with a GeneID; `AloMy_v01.0.gff`: 20,622).
+- The run found two `setup.sh` bugs with `--modules functional`: `--genome` was not placed in `functional/inputs/` (`fasta_file` empty), and the dry run also tried the structural module. Fixed and tested (`main`, after `0abc812`).
+
+| | BASF | BAYER |
+|---|---|---|
+| Workdir | `$AL/functional_BASF/functional/` | `$AL/functional_BAYER/functional/` |
+| Job | `23339419` | `23339422` |
+| Status | submitted 2026-12-20 | submitted 2026-12-20 |
+
+---
+
 ## Open items
 
 | Item | Status |
@@ -202,6 +226,7 @@ Outputs per assembly: `final_outputs/AloMy.v3.{gff3,proteins.fa,longest.proteins
 | BASF annotation run | done (B6) |
 | BAYER annotation run | done (B6) |
 | Delivery to Weed_lab (README, md5sums, group permissions) | done (2026-12-08) |
+| Functional annotation (B7) | running (jobs `23339419`, `23339422`) |
 | Two assemblies with the same species code share temp names | fixed for BAYER by `tmpdir`; a different `species_abbreviation` per assembly would avoid it |
 | Other BRAKER4 steps with many files (GeneMark-ETP, ProtHint) | GeneMark-ETP reached ~93k files per run, then cleaned up; no fix needed |
 | Ask ICER for a higher scratch file limit ("initial limit" 1M) | to consider |
@@ -234,3 +259,4 @@ Outputs per assembly: `final_outputs/AloMy.v3.{gff3,proteins.fa,longest.proteins
 
 **2026-12-20**
 - Weed_lab folders standardized: in each assembly folder `genome/` (assembly, soft-masked, EDTA), `AloMy_<asm>_v3/` (`structural/`, `busco/`, `helixer/`, README, md5sums) and the previous annotation in `AloMy_BASF_v2/` / `AloMy_BAYER_v1/`. Old file names are links. BASF `EDTA_out/` and `scaffold_rename/` are not group-writable: they stay and are linked from `genome/`.
+- B7: functional annotation of BASF (`23339419`) and BAYER (`23339422`) submitted, 80 CPUs each.
