@@ -6,7 +6,7 @@ Structural annotation of blackgrass (species code **AloMy**) with the v3 pipelin
 
 **Status (2026-12-08)**
 - Both annotations finished (B6): BASF 62,526 genes, BUSCO proteins C 95.5 %; BAYER 60,481 genes, C 97.5 % (poales_odb12).
-- Final files in `$AL/{BASF,BAYER}/final_outputs/AloMy.v3.*`; delivered to `/mnt/research/Weed_lab/Alopecurus_myosuroides/AloMy_{BASF,BAYER}/annotation_v3/`.
+- Final files in `$AL/{BASF,BAYER}/final_outputs/AloMy.v3.*`; delivered to `/mnt/research/Weed_lab/Alopecurus_myosuroides/AloMy_{BASF,BAYER}/AloMy_{BASF,BAYER}_v3/` (`structural/`, `busco/`, `helixer/`; `annotation_v3` is a link to `structural/` since the 2026-12-20 reorganization).
 
 ---
 
@@ -231,3 +231,6 @@ Outputs per assembly: `final_outputs/AloMy.v3.{gff3,proteins.fa,longest.proteins
 
 **2026-12-08**
 - Delivered both annotations to `/mnt/research/Weed_lab/Alopecurus_myosuroides/AloMy_{BASF,BAYER}/annotation_v3/` (copies identical to scratch; genomes there identical to the annotated ones).
+
+**2026-12-20**
+- Weed_lab folders standardized: in each assembly folder `genome/` (assembly, soft-masked, EDTA), `AloMy_<asm>_v3/` (`structural/`, `busco/`, `helixer/`, README, md5sums) and the previous annotation in `AloMy_BASF_v2/` / `AloMy_BAYER_v1/`. Old file names are links. BASF `EDTA_out/` and `scaffold_rename/` are not group-writable: they stay and are linked from `genome/`.

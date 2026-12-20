@@ -5,7 +5,7 @@
 Re-annotation of *Amaranthus palmeri* (species code **AmaPa**) with **BRAKER4**, using Illumina RNA-seq, PacBio Iso-Seq and proteins. This page records what was tried, why, the exact commands, where the files are, and the results.
 
 **Status (2026-11-23)**
-- **Final version:** `Weed_lab/Amaranthus/AmaPa_v3_final/`: Run 2 + UTRs + 671 Helixer genes (25,364 genes, 73.8 % of mRNAs with both UTRs, BUSCO 98.8 %). Column 2 of each line says `BRAKER4` or `Helixer`.
+- **Final version:** `Weed_lab/Amaranthus/AmaPa_v3/` (was `AmaPa_v3_final/`, now a link): Run 2 + UTRs + 671 Helixer genes (25,364 genes, 73.8 % of mRNAs with both UTRs, BUSCO 98.8 %). Column 2 of each line says `BRAKER4` or `Helixer`.
 - **Delivered earlier:** `AmaPa.v3.gff3` from **Run 1** (Illumina + proteins), in `Weed_lab/Amaranthus/AmaPa_v3_braker4_out/`.
 - **Done:** **Run 2** (Illumina + Iso-Seq + proteins, new EDTA mask). It is the first end-to-end run of the v3 Snakefile. In `Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/`.
 - **Pipeline:** `main` (`4c02be0`) runs EDTA → bedtools soft-mask → BRAKER4, with Iso-Seq optional (dual mode) → IWGC GFF3 → BUSCO.
@@ -61,11 +61,11 @@ Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checke
 | `illumina_data/` | 72 GB. 21 libraries `AZ7650001`–`AZ7650021`, each with `-pairsR1.fq.gz`, `-pairsR2.fq.gz` and `-singles.fq.gz`. Read names look like `@AZ7650001:0` (no `/1` `/2`); HISAT2 pairs reads by file position, so this is fine. |
 | `isoseq_data/` | 4.6 GB. `Amaranthus_palmeri_AP351_IsoSeq_m64371e_230311_195251.ccs.bam` + `.pbi` (raw CCS) |
 | `EDTA_out/` | EDTA TE annotation. The first run (2026-10-24) was replaced by a re-run on 2026-10-27. |
-| `AmaPa_maker_out/` | v1 MAKER annotation `AmaPa_v01.0.gff`: 26,353 genes, of which 24,873 protein-coding and 1,480 tRNA. Also proteins and CDS. |
+| `AmaPa_v1/` (was `AmaPa_maker_out/`) | v1 MAKER annotation `AmaPa_v01.0.gff`: 26,353 genes, of which 24,873 protein-coding and 1,480 tRNA. Also proteins and CDS. |
 
 **Deliverables in Weed_lab** (each with `README.md` + `md5sums.txt`):
 
-`Weed_lab/Amaranthus/AmaPa_v3_braker4_out/` (Run 1, 556 MB):
+`Weed_lab/Amaranthus/intermediate/AmaPa_v3_run1_braker4_illumina/` (Run 1, 556 MB; was `AmaPa_v3_braker4_out/`):
 
 | Folder | Content |
 |---|---|
@@ -78,7 +78,7 @@ Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checke
 | `reports/` | `trimming_summary.tsv` (21 libraries), MultiQC raw/trimmed, fastp JSON, alignment test A vs B |
 | `run_config/` | v3 `config.yaml`, BRAKER4 `samples.csv` + `config.ini` + profile, submit scripts, orchestrator log |
 
-`Weed_lab/Amaranthus/AmaPa_v3_final/` (**final AmaPa v3**, 2026-11-23, 57 MB): BRAKER4 Run 2 with `add_utrs: true` and `helixer: true` (pipeline `444231e`; [Helixer H4/H5](Figuring-Out-Helixer)).
+`Weed_lab/Amaranthus/AmaPa_v3/` (**final AmaPa v3**, 2026-11-23; named `AmaPa_v3_final/` until 2026-12-20): BRAKER4 Run 2 with `add_utrs: true` and `helixer: true` (pipeline `444231e`; [Helixer H4/H5](Figuring-Out-Helixer)).
 
 | Folder | Content |
 |---|---|
@@ -90,7 +90,7 @@ Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checke
 
 - BRAKER4 models identical to Run 2 (same CDS and proteins); gene IDs renumbered because the Helixer genes are now in the counter. `braker_id=` gives the BRAKER or Helixer ID.
 
-`Weed_lab/Amaranthus/AmaPa_v3_braker4_isoseq_out/` (Run 2, test 13, 407 MB; GFF3 **without UTRs**, the BRAKER4 run the final version is built from): same layout as Run 1 (`annotation/`, `busco/`, `braker4_raw/`, `augustus_model/`, `genome/`, `run_config/`), plus:
+`Weed_lab/Amaranthus/intermediate/AmaPa_v3_run2_braker4_isoseq/` (Run 2, test 13, 407 MB, was `AmaPa_v3_braker4_isoseq_out/`; GFF3 **without UTRs**, the BRAKER4 run the final version is built from): same layout as Run 1 (`annotation/`, `busco/`, `braker4_raw/`, `augustus_model/`, `genome/`, `run_config/`), plus:
 
 | Folder | Content |
 |---|---|
@@ -100,7 +100,7 @@ Work is done in **scratch** (`$A`). `Weed_lab` holds the inputs and, once checke
 | `analyses/run1_vs_run2/` | `compare_models.py` + `compare_models.tsv`, `busco_status_changes.tsv` (test 13) |
 | `run_config/logs/` | EDTA, BRAKER4, minimap2 and orchestrator logs |
 
-`Weed_lab/Amaranthus/AmaPa_isoseq_flnc/` (test 12, 4.1 GB):
+`Weed_lab/Amaranthus/evidence/AmaPa_isoseq_flnc/` (test 12, 4.1 GB):
 
 | File / folder | Content |
 |---|---|
@@ -1012,3 +1012,6 @@ Functional GFF3 compared with the v1 release `AmaPa_v01.0.gff` (MAKER; its 26,35
 
 **2026-12-08**
 - `AmaPa_v3_final/annotation/` renamed to `structural/`, next to `functional/` (READMEs and md5sums updated).
+
+**2026-12-20**
+- Weed_lab folder standardized (same layout for every species): `AmaPa_v3_final/` → `AmaPa_v3/`, `AmaPa_maker_out/` → `AmaPa_v1/`, Run 1/Run 2 → `intermediate/`, genome → `genome/`, reads and FLNC → `evidence/`. Old names are links; `EDTA_out/` stays (not group-writable) and is linked from `genome/`. READMEs and md5sums updated; no file lost (checked by size + name).

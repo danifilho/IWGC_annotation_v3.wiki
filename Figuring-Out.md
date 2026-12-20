@@ -8,9 +8,10 @@ Each entry says what we tried, why, the exact commands, where the files are, and
 
 | Topic | Started | Status |
 |---|---|---|
-| [*Amaranthus palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | 13 tests. **Final AmaPa v3 in `Weed_lab/Amaranthus/AmaPa_v3_final/`**: Run 2 (Iso-Seq) + UTRs + 671 Helixer genes, 25,364 genes, BUSCO 98.8 %, 73.8 % of mRNAs with both UTRs. Functional annotation done (test 14): 96.6 % of proteins named, functional GFF3 in the v1 layout. Next: STAR |
+| [*Amaranthus palmeri*: BRAKER4](Figuring-Out-Amaranthus-BRAKER4) | 2026-10-23 | 13 tests. **Final AmaPa v3 in `Weed_lab/Amaranthus/AmaPa_v3/`**: Run 2 (Iso-Seq) + UTRs + 671 Helixer genes, 25,364 genes, BUSCO 98.8 %, 73.8 % of mRNAs with both UTRs. Functional annotation done (test 14): 96.6 % of proteins named, functional GFF3 in the v1 layout. Next: STAR |
 | [*Alopecurus myosuroides* (blackgrass)](Figuring-Out-Alopecurus) | 2026-12-02 | BASF and BAYER assemblies annotated separately (BRAKER4 dual + Helixer + UTRs). RNA-seq trimmed; both runs submitted |
 | Portable setup (`setup.sh`) | 2026-12-04 | End-to-end test passed (see below). Sylabs Cloud gone → public images + recipes |
+| Weed_lab layout | 2026-12-20 | Done: AmaPa, AloMy BASF/BAYER, PhaMi, ConAr in one layout (`genome/`, `evidence/`, `<SP>_v<N>/`, `intermediate/`); table on [Home](Home) |
 | [ncRNA genes](Figuring-Out-ncRNA) | 2026-12-09 | Optional `ncrna: true` (BRAKER4 `run_ncrna` tools) writes `<SP>.v3.with_ncRNA.gff3`; `<SP>.v3.gff3` unchanged. AmaPa: 6,347 ncRNA genes (3,701 rRNA, 988 tRNA, 447 snoRNA, 141 snRNA, 79 pre_miRNA, 970 lncRNA, 21 other); coding lines identical, valid GFF3. On `main` (`3cb59ef`) |
 | [Helixer](Figuring-Out-Helixer) | 2026-11-05 | 4 tests. Runs on CPU too (identical models, ~2.3× slower than a V100S). TSEBRA adds 392–671 supported Helixer genes to AmaPa Run 2 (+1–2 BUSCOs). Optional `helixer: true` branch in the Snakefile: end-to-end test passed (25,364 genes, BUSCO 98.8 %). `add_utrs`: BRAKER + Helixer UTRs labelled by source in column 2 (73.8 % of mRNAs with both UTRs). On `main` (`444231e`) |
 

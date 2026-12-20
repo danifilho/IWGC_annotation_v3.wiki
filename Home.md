@@ -25,6 +25,18 @@ The short how-to is in the [README](https://github.com/danifilho/IWGC_annotation
 | [Changelog](Changelog) | what changed from v2 (MAKER, IWGC_Funcional) |
 | [**Figuring out**](Figuring-Out) | lab notebook: tests and work in progress (currently *Amaranthus palmeri* with BRAKER4) |
 
+## Annotations delivered (MSU HPCC, `/mnt/research/Weed_lab/`)
+
+Every species folder has the same layout (README in each): `genome/` (assembly, soft-masked genome, EDTA), `evidence/` (RNA-seq, Iso-Seq, proteins), one folder per annotation version `<SP>_v<N>/` with `structural/`, `functional/`, `busco/`, `run_config/`, README and md5sums, and `intermediate/` (working folders of earlier runs). Blackgrass has one such folder per assembly. Old paths are kept as links (reorganized 2026-12-20).
+
+| Species | Current annotation | Structural | Functional | Older versions |
+|---|---|---|---|---|
+| *Amaranthus palmeri* | `Amaranthus/AmaPa_v3/` | BRAKER4 (Illumina + Iso-Seq) + Helixer + UTRs; 25,364 genes, BUSCO 98.8 % | ✅ functional GFF3 + TSV | `AmaPa_v1/` (MAKER) |
+| *Alopecurus myosuroides*, BASF | `Alopecurus_myosuroides/AloMy_BASF/AloMy_BASF_v3/` | BRAKER4 + Helixer + UTRs; 62,526 genes, BUSCO 95.5 % | not yet | `AloMy_BASF_v2/` |
+| *Alopecurus myosuroides*, Bayer | `Alopecurus_myosuroides/AloMy_BAYER/AloMy_BAYER_v3/` | BRAKER4 + Helixer + UTRs; 60,481 genes, BUSCO 97.5 % | not yet | `AloMy_BAYER_v1/` |
+| *Phalaris minor* | `Phalaris_minor/PhaMi_v3/` | BRAKER3 + Iso-Seq; 44,965 genes, BUSCO 95.9 % | ✅ functional GFF3 + TSV | `PhaMi_v2/` (MAKER) |
+| *Convolvulus arvensis* | `Convolvulus_arvensis/ConAr_v2/` | MAKER (v2 pipeline); 60,168 genes | TSV only | — |
+
 ## Related repositories
 - [IWGC_Structural](https://github.com/danifilho/IWGC_Structural): MAKER-based v2 structural pipeline
 - [IWGC_Funcional](https://github.com/danifilho/IWGC_Funcional): v2 functional pipeline
