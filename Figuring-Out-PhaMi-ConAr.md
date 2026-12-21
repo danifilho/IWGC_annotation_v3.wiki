@@ -49,11 +49,24 @@ cd structural && ./submit_slurm.sh     # then functional/ after structural
 | Iso-Seq | 4.1 M FLNC reads | 440,121 clustered HQ transcripts (no FLNC reads available) |
 | Proteins | *L. rigidum* + OrthoDB 12 Viridiplantae | Convolvulaceae (NCBI) + OrthoDB 12 Viridiplantae |
 | Masking | existing EDTA soft-masked genome | EDTA |
-| Structural job | 23363058 | 23363057 |
+| Structural job | 23371723 (see P4) | 23363057 |
 
 Both dry runs passed. This is also the first run of the BRAKER4 IsoSeq mode through the pipeline.
 
 **Planned names in Weed_lab:** `Convolvulus_arvensis/ConAr_v3/`; the October BRAKER3 *P. minor* v3 becomes `PhaMi_v3_braker3/` and the new one `PhaMi_v3/`.
 
+## P4: Three set-up bugs found on the first runs (2026-12-20)
+
+These runs are the first time `setup.sh` set up BRAKER4 on SLURM (the *A. palmeri* and blackgrass runs used a hand-written BRAKER4 profile). Fixed on `main`; both projects were updated with `git pull` and the same change:
+
+| Problem | Cause | Fix |
+|---|---|---|
+| BRAKER4's Snakemake crashed on start (`No module named 'snakemake.io.flags'`) | `snakemake-executor-plugin-slurm-jobstep` 0.6.2 (new) needs a newer Snakemake than 8.18.2; `setup.sh` did not pin it | `ef0c425`: the BRAKER4 environment pins slurm-jobstep 0.6.1, interface-common 1.24.0, interface-executor-plugins 9.4.0 (the versions of the working *A. palmeri* environment) |
+| BRAKER4 jobs got 2 CPUs instead of 48 | the generated BRAKER4 SLURM profile had no `cores:`, so Snakemake capped threads at the 2 CPUs of the orchestrator job | `2e8ded4`: `cores: <--cores>` in the profile |
+| The resume stopped with `IncompleteFilesException` | a stopped BRAKER4 run leaves incomplete files | `9e6207f`: the `braker` rule runs BRAKER4 with `--rerun-incomplete` |
+
+The *P. minor* run was restarted three times for these (orchestrators 23363058 → 23367734 → 23370556 → **23371723**); the Helixer job was restarted with it. One of the restarts was a submission from a shell that had BRAKER4's environment active, not a pipeline bug. The *C. arvensis* run (EDTA) did not need a restart.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
+- 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
