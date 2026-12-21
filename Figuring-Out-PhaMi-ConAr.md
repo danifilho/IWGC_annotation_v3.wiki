@@ -49,7 +49,7 @@ cd structural && ./submit_slurm.sh     # then functional/ after structural
 | Iso-Seq | 4.1 M FLNC reads | 440,121 clustered HQ transcripts (no FLNC reads available) |
 | Proteins | *L. rigidum* + OrthoDB 12 Viridiplantae | Convolvulaceae (NCBI) + OrthoDB 12 Viridiplantae |
 | Masking | existing EDTA soft-masked genome | EDTA |
-| Structural job | 23371723 (see P4) | 23363057 |
+| Structural job | 23371723 (see P4), then **23426674** (P5) | 23363057, then **23426690** (P5) |
 
 Both dry runs passed. This is also the first run of the BRAKER4 IsoSeq mode through the pipeline.
 
@@ -67,6 +67,20 @@ These runs are the first time `setup.sh` set up BRAKER4 on SLURM (the *A. palmer
 
 The *P. minor* run was restarted three times for these (orchestrators 23363058 → 23367734 → 23370556 → **23371723**); the Helixer job was restarted with it. One of the restarts was a submission from a shell that had BRAKER4's environment active, not a pipeline bug. The *C. arvensis* run (EDTA) did not need a restart.
 
+## P5: Both runs ran out of memory (2026-12-21)
+
+Both structural runs failed on 2026-12-21 with SLURM `OUT_OF_MEMORY`, about 20 h in.
+
+| Run | Where | Cause | Fix |
+|---|---|---|---|
+| *P. minor* | BRAKER4 `normalize_cds` (step 22 of 35, after AUGUSTUS, TSEBRA and the compleasm selection) | BRAKER4 gives its one-thread rules `mem_of_node / cpus_per_task` = 180,000 / 48 = 3,750 MB. `normalize_cds` loads the whole 4.9 Gb genome in Python. `extract_final_sequences` and `get_longest_isoform`, still to come, load it too. The *A. palmeri* genome is small enough to fit. | `50bea99`: the `braker` rule adds `--set-resources` for these three rules with 4x the genome size (min 8 GB; 20 GB for *P. minor*), in the same flag as `braker4_extra_args` (user entries come after and win) |
+| *C. arvensis* | EDTA, Helitron step (after LTR 8 h and TIR 6.5 h) | the SLURM profile from `setup.sh` gave EDTA a fixed 46 GB; HelitronScanner's memory grows with threads and this run used 32 (`edta_threads` raised from the default 8) | `50bea99` + `83b49ba`: EDTA's memory is `max(46 GB, 4 GB x edta_threads)` (128 GB here), set in the Snakefile, overridable with `edta_mem_mb`; the fixed value was removed from the profile |
+
+`50bea99` also runs EDTA with `--overwrite 0` (new key `edta_overwrite`, default 0). EDTA then keeps each raw step whose output is non-empty, so the *C. arvensis* rerun reuses the LTR and TIR results (about 14 h) and redoes only the Helitron step, whose output from the failed attempt is empty.
+
+Both projects were updated with `git pull` (the local `config.yaml` written by `setup.sh` was stashed and restored; the *C. arvensis* EDTA profile line was removed as the new `setup.sh` writes it). Dry runs: *P. minor* passes the three rules at 20,076 MB, *C. arvensis* EDTA at 128,000 MB. Resubmitted: *P. minor* **23426674** (BRAKER4 resumes at `normalize_cds`), *C. arvensis* **23426690**.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
+- 2026-12-21: P5; both runs failed out of memory, fixed in the pipeline, resubmitted.
