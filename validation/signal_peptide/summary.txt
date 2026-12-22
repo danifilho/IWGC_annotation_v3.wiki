@@ -1,0 +1,68 @@
+TargetP ours vs GitHub: identical as written 2956 ; after renaming the classes 7635 of 7635
+answered: set 7635 SignalP 7635 TargetP 7635 DeepSig 7635
+
+== plant / all: 314 SP, 3757 non-SP (transit 411)
+method	found%	false+%	FP	MCC	95%CI	cleavage exact%
+SignalP 5	96.5	0.16	6	0.970	0.956-0.984	81.8
+TargetP 2	99.0	0.21	8	0.981	0.971-0.991	84.6
+TargetP 2 p>=0.8	96.2	0.11	4	0.972	0.960-0.984	84.4
+DeepSig	81.2	0.21	8	0.879	0.850-0.905	76.1
+TargetP and DeepSig	81.2	0.13	5	0.885	0.856-0.911	84.3
+TargetP or DeepSig	99.0	0.29	11	0.976	0.963-0.988	84.6
+2 of 3	96.5	0.13	5	0.972	0.960-0.985	84.5
+3 of 3	81.2	0.13	5	0.885	0.856-0.911	84.3
+
+== plant / unseen: 31 SP, 1441 non-SP (transit 21)
+method	found%	false+%	FP	MCC	95%CI	cleavage exact%
+SignalP 5	100.0	0.42	6	0.913	0.846-0.969	67.7
+TargetP 2	100.0	0.56	8	0.889	0.826-0.954	67.7
+TargetP 2 p>=0.8	100.0	0.28	4	0.940	0.878-0.984	67.7
+DeepSig	93.5	0.35	5	0.891	0.809-0.954	55.2
+TargetP and DeepSig	93.5	0.35	5	0.891	0.809-0.954	65.5
+TargetP or DeepSig	100.0	0.56	8	0.889	0.826-0.954	67.7
+2 of 3	100.0	0.35	5	0.926	0.856-0.984	67.7
+3 of 3	93.5	0.35	5	0.891	0.809-0.954	65.5
+
+== plant / strict: 10 SP, 552 non-SP (transit 5)
+method	found%	false+%	FP	MCC	95%CI	cleavage exact%
+SignalP 5	100.0	0.18	1	0.953	0.875-1.000	50.0
+TargetP 2	100.0	0.54	3	0.875	0.762-1.000	50.0
+TargetP 2 p>=0.8	100.0	0.00	0	1.000	1.000-1.000	50.0
+DeepSig	90.0	0.00	0	0.948	0.834-1.000	22.2
+TargetP and DeepSig	90.0	0.00	0	0.948	0.834-1.000	44.4
+TargetP or DeepSig	100.0	0.54	3	0.875	0.762-1.000	50.0
+2 of 3	100.0	0.00	0	1.000	1.000-1.000	50.0
+3 of 3	90.0	0.00	0	0.948	0.834-1.000	44.4
+
+== other / all: 2657 SP, 907 non-SP (transit 0)
+method	found%	false+%	FP	MCC	95%CI	cleavage exact%
+SignalP 5	98.7	0.00	0	0.975	0.966-0.983	86.6
+TargetP 2	99.2	0.22	2	0.982	0.975-0.989	85.6
+TargetP 2 p>=0.8	97.3	0.11	1	0.949	0.938-0.960	85.8
+DeepSig	93.5	0.00	0	0.885	0.871-0.900	79.8
+TargetP and DeepSig	93.3	0.00	0	0.883	0.868-0.896	85.5
+TargetP or DeepSig	99.4	0.22	2	0.986	0.980-0.992	85.5
+2 of 3	98.6	0.00	0	0.974	0.966-0.982	85.5
+3 of 3	93.2	0.00	0	0.881	0.866-0.896	85.5
+
+== other / unseen: 264 SP, 907 non-SP (transit 0)
+method	found%	false+%	FP	MCC	95%CI	cleavage exact%
+SignalP 5	97.0	0.00	0	0.980	0.966-0.993	78.1
+TargetP 2	97.0	0.22	2	0.975	0.958-0.990	77.0
+TargetP 2 p>=0.8	96.6	0.11	1	0.975	0.958-0.990	77.3
+DeepSig	89.0	0.00	0	0.929	0.906-0.953	73.6
+TargetP and DeepSig	88.6	0.00	0	0.926	0.904-0.948	77.4
+TargetP or DeepSig	97.3	0.22	2	0.978	0.963-0.993	76.7
+2 of 3	96.6	0.00	0	0.978	0.966-0.990	77.3
+3 of 3	88.6	0.00	0	0.926	0.904-0.948	77.4
+
+== other / strict: 136 SP, 588 non-SP (transit 0)
+method	found%	false+%	FP	MCC	95%CI	cleavage exact%
+SignalP 5	95.6	0.00	0	0.973	0.954-0.991	76.9
+TargetP 2	96.3	0.34	2	0.968	0.945-0.991	73.3
+TargetP 2 p>=0.8	95.6	0.17	1	0.968	0.941-0.986	73.8
+DeepSig	86.0	0.00	0	0.913	0.875-0.950	76.9
+TargetP and DeepSig	85.3	0.00	0	0.908	0.871-0.950	74.1
+TargetP or DeepSig	97.1	0.34	2	0.973	0.950-0.991	72.7
+2 of 3	95.6	0.00	0	0.973	0.954-0.991	73.8
+3 of 3	85.3	0.00	0	0.908	0.871-0.950	74.1

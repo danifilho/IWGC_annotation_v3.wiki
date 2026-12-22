@@ -24,3 +24,4 @@
 - [*P. minor* and *C. arvensis*: BRAKER4 v3](Figuring-Out-PhaMi-ConAr)
 - [Helixer](Figuring-Out-Helixer)
 - [ncRNA genes](Figuring-Out-ncRNA)
+- [SignalP and TargetP](Figuring-Out-SignalP-TargetP)
