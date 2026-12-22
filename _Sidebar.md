@@ -25,3 +25,4 @@
 - [Helixer](Figuring-Out-Helixer)
 - [ncRNA genes](Figuring-Out-ncRNA)
 - [SignalP and TargetP](Figuring-Out-SignalP-TargetP)
+- [Adding the lncRNA pipeline](Figuring-Out-lncRNA)
