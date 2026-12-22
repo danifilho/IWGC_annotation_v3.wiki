@@ -53,7 +53,7 @@ Folder: `/mnt/gs21/scratch/dasilvaf/iwgc_lncRNA_v2/`
 | PRJNA494179 | inflorescence, leaf, silique | 2 each | R-stranded | paired |
 | PRJNA435737 | seedling | 2 | unstranded | single |
 
-Only the first 20 million reads (or read pairs) of each run are used, streamed from ENA. The read count of every file is checked against ENA.
+Only the first 20 million reads (or read pairs) of each run are used. The files come from the public AWS copy of SRA (`download_sra.sb`): resumable download, `vdb-validate`, then `fastq-dump --split-3`, with the number of reads and pairs checked. The first attempt streamed the FASTQ files from ENA, but the connections were cut and most files were incomplete after three tries.
 
 **Reference files.** Genome and annotation: NCBI `GCF_000001735.4` (TAIR10.1), prepared with the author's `datasets_cleanup.sb`. TEs: EDTA 2.2.2 (`--species others --step all --anno 1 --sensitive 0`).
 
@@ -61,13 +61,16 @@ Only the first 20 million reads (or read pairs) of each run are used, streamed f
 
 | Job | What | Result |
 |---|---|---|
-| 23476293 | 14 public images | running |
-| 23476381 | images built from the author's recipes | SortMeRNA and PlantLncBoost OK; CPAT failed (see issue 2); R tools and LncFinder running |
-| 23476380 | download, 20 runs | running |
+| 23476293 | 14 public images | OK |
+| 23476381 | images built from the author's recipes | SortMeRNA, PlantLncBoost and R tools OK; CPAT and LncFinder failed (issues 2 and 6) |
+| 23476510 | reference preparation | OK |
+| 23476709 | DIAMOND database, Swiss-Prot | OK |
+| 23476380 | download from ENA | failed, replaced by 23479164 |
+| 23476511 | `driver.sb`, first submission | cancelled by SLURM before starting, because a job it depended on failed |
 | 23476382 | EDTA | running |
-| 23476510 | reference preparation | waiting for the images |
-| 23476709 | DIAMOND database, Swiss-Prot | waiting for the images |
-| 23476511 | `driver.sb`, the four phases | waiting for the jobs above |
+| 23479164 | download from SRA, 20 runs | submitted |
+| 23479165 | LncFinder image, second build | submitted |
+| 23479166 | `driver.sb`, the four phases | waiting for the two jobs above |
 
 Changes to the scripts: only the paths in `config.sh` and `datasets_cleanup.sb`, and the paths of the R scripts in the image recipes.
 
@@ -80,6 +83,7 @@ Changes to the scripts: only the paths in `config.sh` and `datasets_cleanup.sb`,
 | 3 | Steps 11, 12 and 14 read `CANDIDATES_FASTA`; `config.sh` says they read `MODEL_FASTA` | In the default mode, CPAT, PlantLncBoost and DIAMOND run on all candidates instead of the FEELnc survivors. By the code, the final set is the same, only slower | Left as is in L1; to fix in the port |
 | 4 | The README puts strandedness in column 4 of the metadata; the scripts read column 5 | A table made from the README stops phase 2 | Column 5 |
 | 5 | Steps 02 and 03 load the cluster modules `CD-HIT` and `pigz` | Not portable | Left as is in L1; containers in the port |
+| 6 | The test at the end of `lncfinder.def` stops the build: it retrains a model on random sequences and `make_frequencies` fails (`object 'freq.res' not found`) | No LncFinder image, although the installation is complete | Build with `--notest`, then test the prediction with the retrained plant model on 30 annotated lncRNAs and 30 mRNAs |
 
 ## Open questions
 
