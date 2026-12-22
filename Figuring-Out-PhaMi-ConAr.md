@@ -80,7 +80,22 @@ Both structural runs failed on 2026-12-21 with SLURM `OUT_OF_MEMORY`, about 20 h
 
 Both projects were updated with `git pull` (the local `config.yaml` written by `setup.sh` was stashed and restored; the *C. arvensis* EDTA profile line was removed as the new `setup.sh` writes it). Dry runs: *P. minor* passes the three rules at 20,076 MB, *C. arvensis* EDTA at 128,000 MB. Resubmitted: *P. minor* **23426674** (BRAKER4 resumes at `normalize_cds`), *C. arvensis* **23426690**.
 
+## P6: *P. minor* structural result (2026-12-21)
+
+Job 23426674 finished in 2 h after the resume (BRAKER4 from `normalize_cds` to the end, then the Helixer merge, UTRs, BUSCO).
+
+| | *P. minor* v3 (BRAKER4 IsoSeq + Helixer) |
+|---|---|
+| Genes / mRNAs | 49,564 / 54,090 (45,159 BRAKER4 genes; Helixer added 4,405 at new loci, dropped 3,064 alternatives at BRAKER loci) |
+| UTRs | 71.0% of mRNAs have both; 5': 16,128 from BRAKER4 (Iso-Seq), 22,297 from Helixer; 3': 16,925 BRAKER4, 21,742 Helixer |
+| Internal stops / excluded models | 0 / 0 |
+| BUSCO proteins (embryophyta_odb12, n=2026) | C:96.3% [S:10.7%, D:85.6%], F:1.8%, M:1.9% (high D: B and C subgenomes) |
+| AUGUSTUS after optimization | exon Sn 85.7% Sp 82.2% |
+
+The October BRAKER3 v3 had 44,965 genes and no UTRs. Functional module submitted: **23432620** (pipeline defaults).
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
 - 2026-12-21: P5; both runs failed out of memory, fixed in the pipeline, resubmitted.
+- 2026-12-21: P6; *P. minor* structural done, functional submitted; *C. arvensis* EDTA in the Helitron step.
