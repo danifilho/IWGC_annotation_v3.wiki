@@ -49,7 +49,7 @@ cd structural && ./submit_slurm.sh     # then functional/ after structural
 | Iso-Seq | 4.1 M FLNC reads | 440,121 clustered HQ transcripts (no FLNC reads available) |
 | Proteins | *L. rigidum* + OrthoDB 12 Viridiplantae | Convolvulaceae (NCBI) + OrthoDB 12 Viridiplantae |
 | Masking | existing EDTA soft-masked genome | EDTA |
-| Structural job | 23371723 (see P4), then **23426674** (P5) | 23363057, then **23426690** (P5) |
+| Structural job | 23371723 (see P4), then **23426674** (P5) | 23363057, then 23426690 (P5), then **23460176** (P7) |
 
 Both dry runs passed. This is also the first run of the BRAKER4 IsoSeq mode through the pipeline.
 
@@ -94,8 +94,26 @@ Job 23426674 finished in 2 h after the resume (BRAKER4 from `normalize_cds` to t
 
 The October BRAKER3 v3 had 44,965 genes and no UTRs. Functional module submitted: **23432620** (pipeline defaults).
 
+## P7: *C. arvensis* EDTA ran out of memory again (2026-12-22)
+
+Job 23426690 failed after 10.5 h, at the same Helitron step, with 128 GB. The cause given in P5 was wrong: HelitronScanner itself finished. The memory goes to the next step, EDTA's `flanking_filter.pl`, which runs one `blastn` per thread (word size 7, no low-complexity filter) with the 60 bp around each candidate's ends.
+
+Measured on the *C. arvensis* genome (1.25 Gb), one query each:
+
+| Query | Hits | Time | Peak memory |
+|---|---|---|---|
+| ordinary flank | 23 | 4 s | 0.25 GB |
+| flank ending in (TA)n | 2,846,902 | 96 s | 6.6 GB |
+
+32 such searches at once need about 210 GB, plus the hits that the Perl script keeps in memory.
+
+**Fix** (`a857689`, `ebdd844`): EDTA's memory is `edta_threads x (2 GB + 5.3 GB per Gb of genome)`, at least 46 GB; `edta_mem_mb` still overrides it. For *C. arvensis* on 32 threads: 286 GB. The 2 GB per thread for Perl is an estimate, not a measurement.
+
+Resubmitted as **23460176**. LTR and TIR results are reused again; HelitronScanner (about 10 h) runs again because EDTA resumes only from finished steps.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
 - 2026-12-21: P5; both runs failed out of memory, fixed in the pipeline, resubmitted.
 - 2026-12-21: P6; *P. minor* structural done, functional submitted; *C. arvensis* EDTA in the Helitron step.
+- 2026-12-22: P7; *C. arvensis* EDTA out of memory again, real cause measured, fixed, resubmitted. *P. minor* functional at 8 of 19 steps.

@@ -215,7 +215,23 @@ bash iwgc_repo/setup.sh --project $AL/functional_<ASM> --species AloMy_<ASM> --m
 |---|---|---|
 | Workdir | `$AL/functional_BASF/functional/` | `$AL/functional_BAYER/functional/` |
 | Job | `23339419` | `23339422` |
-| Status | submitted 2026-12-20 | submitted 2026-12-20 |
+| Status | done 2026-12-21 (36 h 34 min) | done 2026-12-21 (35 h 41 min) |
+
+**Results** (GFF3 gene lines; UniRef50 and Pfam from the TSV):
+
+| | BASF | BAYER |
+|---|---|---|
+| Genes / proteins annotated | 62,526 / 62,508 | 60,481 / 60,451 |
+| NCBI hit | 56,708 (90.7 %) | 55,315 (91.5 %) |
+| ... with a GeneID | 54,837 | 53,576 |
+| UniRef50 hit | 57,209 | 55,648 |
+| Pfam domain | 52,819 | 51,667 |
+| GO terms | 35,146 | 34,427 |
+| `Unknown Protein` | 5,818 | 5,166 |
+
+Checks: 19 of 19 steps, every InterProScan block has a result, columns 1-8 of the functional GFF3 identical to the delivered structural GFF3.
+
+Delivered 2026-12-22 to `Weed_lab/Alopecurus_myosuroides/AloMy_<ASM>/AloMy_<ASM>_v3/functional/` (GFF3, TSVs, `tool_outputs/`, `run_config/`, README, md5sums).
 
 ---
 
@@ -226,7 +242,7 @@ bash iwgc_repo/setup.sh --project $AL/functional_<ASM> --species AloMy_<ASM> --m
 | BASF annotation run | done (B6) |
 | BAYER annotation run | done (B6) |
 | Delivery to Weed_lab (README, md5sums, group permissions) | done (2026-12-08) |
-| Functional annotation (B7) | running (jobs `23339419`, `23339422`) |
+| Functional annotation (B7) | done and delivered (2026-12-22) |
 | Two assemblies with the same species code share temp names | fixed for BAYER by `tmpdir`; a different `species_abbreviation` per assembly would avoid it |
 | Other BRAKER4 steps with many files (GeneMark-ETP, ProtHint) | GeneMark-ETP reached ~93k files per run, then cleaned up; no fix needed |
 | Ask ICER for a higher scratch file limit ("initial limit" 1M) | to consider |
@@ -260,3 +276,6 @@ bash iwgc_repo/setup.sh --project $AL/functional_<ASM> --species AloMy_<ASM> --m
 **2026-12-20**
 - Weed_lab folders standardized: in each assembly folder `genome/` (assembly, soft-masked, EDTA), `AloMy_<asm>_v3/` (`structural/`, `busco/`, `helixer/`, README, md5sums) and the previous annotation in `AloMy_BASF_v2/` / `AloMy_BAYER_v1/`. Old file names are links. BASF `EDTA_out/` and `scaffold_rename/` are not group-writable: they stay and are linked from `genome/`.
 - B7: functional annotation of BASF (`23339419`) and BAYER (`23339422`) submitted, 80 CPUs each.
+
+**2026-12-22**
+- B7 finished for both assemblies; checked and delivered to Weed_lab.
