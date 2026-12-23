@@ -49,7 +49,7 @@ cd structural && ./submit_slurm.sh     # then functional/ after structural
 | Iso-Seq | 4.1 M FLNC reads | 440,121 clustered HQ transcripts (no FLNC reads available) |
 | Proteins | *L. rigidum* + OrthoDB 12 Viridiplantae | Convolvulaceae (NCBI) + OrthoDB 12 Viridiplantae |
 | Masking | existing EDTA soft-masked genome | EDTA |
-| Structural job | 23371723 (see P4), then **23426674** (P5) | 23363057, then 23426690 (P5), then **23460176** (P7) |
+| Structural job | 23371723 (see P4), then **23426674** (P5) | 23363057, then 23426690 (P5), then 23460176 (P7), then **23543745** (P8) |
 
 Both dry runs passed. This is also the first run of the BRAKER4 IsoSeq mode through the pipeline.
 
@@ -110,6 +110,18 @@ Measured on the *C. arvensis* genome (1.25 Gb), one query each:
 **Fix** (`a857689`, `ebdd844`): EDTA's memory is `edta_threads x (2 GB + 5.3 GB per Gb of genome)`, at least 46 GB; `edta_mem_mb` still overrides it. For *C. arvensis* on 32 threads: 286 GB. The 2 GB per thread for Perl is an estimate, not a measurement.
 
 Resubmitted as **23460176**. LTR and TIR results are reused again; HelitronScanner (about 10 h) runs again because EDTA resumes only from finished steps.
+
+## P8: *C. arvensis* EDTA done; the soft-masking step was stuck (2026-12-23)
+
+**EDTA:** job 23460334 completed in 26 h with the memory from P7 (peak seen before the final annotation: 142 GB of 286 GB). TEs: 70.34% of the genome.
+
+**Soft-masking:** the next rule, `softmask`, was still running after 6 h. `bedtools maskfasta` had finished in 5 min; the command after it, an `awk` `gsub` that only counts the masked bases for the log, was still running. Its time grows with the square of the line length, and this genome has long sequences on single lines (1 Mb took 1.5 s, 0.5 Mb 0.5 s).
+
+**Fix** (`700bce7`): the bases are counted with `tr`. Whole genome in 20 s: 922,479,793 of 1,310,320,161 bp soft-masked (70.4%, as EDTA reports). The masked genome itself is not affected. Tested on a two-sequence toy genome in the rule's container.
+
+The orchestrator was stopped and resubmitted as **23543745**; the dry run keeps the EDTA and Helixer results and starts at `softmask`.
+
+***P. minor* functional:** InterProScan and MultiLoc2 done. TargetP is slow on the single CPU that the `sigtarp` rule gets: 20 models at about 1 h 26 min each.
 
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
