@@ -4,11 +4,11 @@
 
 The functional pipeline runs SignalP 5.0b and TargetP 2.0 from one image, `sigtarp.sif`. The SignalP licence does not let us distribute that image, so a new user has to get the program on their own. This page records the problem, how other pipelines handle it, and a test of what we would lose (or gain) with tools that can be downloaded freely.
 
-**Status (2026-12-22): tested, nothing changed in the pipeline yet.**
+**Status (2026-12-23): implemented and tested on the branch `signalp-optional`, not on `main` yet ([S9](#s9-implementation-branch-signalp-optional)).**
 - **TargetP 2.0 can be downloaded automatically.** Its authors publish the Linux program on GitHub (CC BY-NC-SA 4.0). It gives the same result as our copy on 7,635 of 7,635 proteins, except for the class names ([S4](#s4-is-the-github-targetp-the-same-as-ours)).
 - **TargetP does the job of SignalP.** On plant proteins with experimental evidence it finds 99.0 % of the signal peptides (SignalP: 96.5 %) ([S5](#s5-which-tool-is-right)).
 - **DeepSig (GPL) is not a good replacement for plants:** it finds 81.2 %.
-- **Proposal:** TargetP by default, SignalP optional ([S7](#s7-proposal)).
+- **Decision:** TargetP by default, SignalP optional ([S7](#s7-proposal)). The lab keeps running both.
 
 ## Contents
 
@@ -20,6 +20,7 @@ The functional pipeline runs SignalP 5.0b and TargetP 2.0 from one image, `sigta
 - [S6. Agreement on our genomes](#s6-agreement-on-our-genomes)
 - [S7. Proposal](#s7-proposal)
 - [S8. How to repeat the test](#s8-how-to-repeat-the-test)
+- [S9. Implementation: branch signalp-optional](#s9-implementation-branch-signalp-optional)
 
 ---
 
@@ -138,7 +139,7 @@ Proteins with a signal peptide in the delivered v3 annotations:
 
 ## S7. Proposal
 
-Not implemented yet.
+Items 1, 2, 5 and the digests of item 6 are on the branch (S9). Without SignalP the column says `not run`, not `N/A`, because `N/A` already means "no signal peptide".
 
 1. **TargetP by default**, downloaded by `setup.sh` from the authors' repository, checked by sha256, classes renamed. With a note that it is for non-commercial use, and a switch to turn it off.
 2. **SignalP optional**, for users with their own copy. Without it, its column is `N/A`; the signal peptide is in the TargetP column.
@@ -168,3 +169,33 @@ python3 evaluate.py set.tsv results/
 | 23464133, 23464461 | Images and the GitHub TargetP | First stopped on `DEEPSIG_ROOT`; second fetched everything and ended on the difference between the two TargetP copies (S4) |
 | 23464616, 23464831 | SignalP, DeepSig, MMseqs2; TargetP in one piece | SignalP failed when called by `singularity exec … signalp` (looks for its models in the wrong folder), fine in the second job |
 | 23466547 | TargetP, both copies, 8 parts each | Done; used in S4 and S5 |
+
+---
+
+## S9. Implementation: branch `signalp-optional`
+
+**What changes**
+- `setup.sh` downloads TargetP from its authors' repository and checks the sha256 (`--no-targetp` turns it off). The class names are translated.
+- SignalP runs only with your own copy: `functional/inputs/signalp/` or `--signalp DIR` (`--no-signalp` turns it off).
+- There is no `sigtarp.sif` any more. Both programs run from `functional/tools/` inside a public Debian image, so there is no image to build for them.
+- TargetP runs in parallel parts, joined in the input order.
+- All images that `setup.sh` pulls, and the base images of EDTA and MultiLoc2, are fixed by digest (`CONTAINERS.md`). `braker3:latest`, used for BRAKER3 without Iso-Seq, became `v3.1.1`. The images that BRAKER4 pulls itself are still fixed by tag.
+
+**Test on *A. palmeri*** (2026-12-22, job 23480181, 32 cores). The finished results of the long steps (MMseqs2, InterProScan, Pfam, MultiLoc2) were copied from the delivered run; SignalP, TargetP, the table and the GFF3 were made again.
+
+| | Table (25,356 proteins) | Functional GFF3 |
+|---|---|---|
+| With SignalP | identical to the delivered file | identical, except the date line |
+| Without SignalP | only the SignalP column differs: `not run` | identical, except the date line |
+
+This part of the workflow took 39 min.
+
+**What failed on the way**
+
+| Job | Problem | Fix |
+|---|---|---|
+| 23478653 | `build --fakeroot` refused on node `skl-138` (no `/etc/subuid` entry, and no `--ignore-fakeroot-command` there) | no image to build for these two tools. EDTA and MultiLoc2 still need a build and can hit this |
+| 23478653, 23479507 | the lab image `sigtarp.sif` opens, but SignalP is "not found" or "Permission denied" on some nodes (`skl-138`, `amr-005`): its folders inside are readable by the owner only (`drwxr-x---`) | `setup.sh` gives read permission to everything in `tools/` |
+| 23479507 | TargetP: `asset: open targetp: no such file` | TargetP finds its models only when called by its full path, SignalP only when called by its name |
+
+**Not tested yet:** a SignalP `.tar.gz` as downloaded from DTU (the test used the unpacked folder), a complete run from raw inputs, and pulling every image by digest (done for gffread, samtools and Debian).
