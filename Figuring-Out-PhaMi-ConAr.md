@@ -177,6 +177,20 @@ Job 23576199 finished in 31 min (UniRef50 search, tables, GFF3). The functional 
 
 **Delivered** (job 23577850): `Weed_lab/Phalaris_minor/PhaMi_v3/`. The October BRAKER3 annotation is now `PhaMi_v3_braker3/`. `Weed_lab/PhaMi_v3.functional.gff3` points to the new GFF3.
 
+## P13: *C. arvensis* structural result (2026-12-24)
+
+Job 23575034 finished in 2 h 27 min after the resume at TSEBRA.
+
+| | *C. arvensis* v3 (BRAKER4 IsoSeq + Helixer) |
+|---|---|
+| Genes / mRNAs | 59,093 / 68,053 (55,801 BRAKER4 genes; Helixer added 3,292) |
+| UTRs | 69.7% of mRNAs have both; 5': 31,902 from BRAKER4 (Iso-Seq), 15,730 from Helixer; 3': 31,646 BRAKER4, 15,986 Helixer |
+| Internal stops / excluded models | 0 / 0 |
+| BUSCO proteins (embryophyta_odb12, n=2026) | C:99.7% [S:2.7%, D:97.0%], F:0.1%, M:0.1% |
+| AUGUSTUS after optimization | exon Sn 89.0% Sp 85.9% |
+
+The v2 (MAKER) had 60,168 genes. Functional module submitted: **23587437**, with 20 CPUs for SignalP/TargetP (`a29d254`, `sigtarp_threads`): on one CPU TargetP took 29 h for *P. minor*.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
@@ -188,3 +202,4 @@ Job 23576199 finished in 31 min (UniRef50 search, tables, GFF3). The functional 
 - 2026-12-24: P10; TSEBRA out of memory, fixed, resubmitted.
 - 2026-12-24: P11; *P. minor* UniRef50 search out of memory, fixed, resubmitted.
 - 2026-12-24: P12; *P. minor* functional done, v3 delivered to Weed_lab; e-value columns fixed.
+- 2026-12-24: P13; *C. arvensis* structural done, functional submitted.
