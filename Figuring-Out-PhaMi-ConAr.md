@@ -123,9 +123,33 @@ The orchestrator was stopped and resubmitted as **23543745**; the dry run keeps 
 
 ***P. minor* functional:** InterProScan and MultiLoc2 done. TargetP is slow on the single CPU that the `sigtarp` rule gets: 20 models at about 1 h 26 min each.
 
+## P9: BUSCO server down: BRAKER4 lost its BUSCO hints without an error (2026-12-23/24)
+
+`busco-data.ezlab.org` stopped answering (also from the login node). BRAKER4 downloads its lineages from there during the run, and two steps of *C. arvensis* failed:
+
+| Step | What happened |
+|---|---|
+| `busco_genome` | failed after 19 min of retries, so BRAKER4 stops after the running step (GeneMark-ETP) |
+| `run_compleasm` | failed **without an error**: BRAKER4 ignores its exit code and continues with **0 hints** for AUGUSTUS. The only trace is a `[WARNING]` in `logs/<SP>/compleasm/compleasm.log` |
+
+The other v3 runs are not affected. BUSCO hints: *A. palmeri* 15,916; blackgrass BASF 49,348 and BAYER 46,792; *P. minor* 29,616.
+
+compleasm 0.2.8 also fails with the lineages already on disk. It is written to fall back to them, but it catches its own `URLError` class, not the one from `urllib`.
+
+**Fix** (`1c378f5`):
+- `setup.sh` downloads the compleasm lineages once, next to the BUSCO lineage, and BRAKER4 reads both from there (`paths.busco_download_path`).
+- `setup.sh` makes a copy of `compleasm.py` that catches the network error (`except OSError`), mounted over the original in the BRAKER4 containers.
+- The `braker` rule stops with an error if compleasm gave 0 hints, and a rerun repeats that step.
+
+**Test** with the server down, on the first 15 Mb of the genome: BUSCO ran offline; compleasm failed without the corrected copy, and gave 845 hints with it (job 23561117). The new download step of `setup.sh` could not be tested while the server is down.
+
+*C. arvensis* gets the lineages that the *P. minor* run had downloaded. Job 23563296 (`resume.sb`) starts when 23543745 ends, prepares the project as the new `setup.sh` does, and submits the structural module again.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
 - 2026-12-21: P5; both runs failed out of memory, fixed in the pipeline, resubmitted.
 - 2026-12-21: P6; *P. minor* structural done, functional submitted; *C. arvensis* EDTA in the Helitron step.
 - 2026-12-22: P7; *C. arvensis* EDTA out of memory again, real cause measured, fixed, resubmitted. *P. minor* functional at 8 of 19 steps.
+- 2026-12-23: P8; *C. arvensis* EDTA done, soft-masking count fixed.
+- 2026-12-24: P9; BUSCO server down, BRAKER4 made independent of it; *C. arvensis* resumes after GeneMark-ETP.
