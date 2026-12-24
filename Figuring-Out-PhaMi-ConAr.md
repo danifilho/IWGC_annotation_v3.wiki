@@ -145,6 +145,12 @@ compleasm 0.2.8 also fails with the lineages already on disk. It is written to f
 
 *C. arvensis* gets the lineages that the *P. minor* run had downloaded. Job 23563296 (`resume.sb`) starts when 23543745 ends, prepares the project as the new `setup.sh` does, and submits the structural module again.
 
+## P10: *C. arvensis* TSEBRA out of memory (2026-12-24)
+
+The resume (23563296 → structural job 23567122) worked: compleasm gave **32,087** hints from the local lineages, BUSCO ran offline, AUGUSTUS was trained (exon Sn 89.0%, Sp 85.9%) and run. BRAKER4 then stopped at step 16 of 32: `run_tsebra` needs more than the 3.75 GB that BRAKER4 gives its one-thread rules (1.8 M hint lines here).
+
+**Fix** (`3b2f049`): besides the three rules that load the genome (P5), the rules that load all hints or whole gene sets get a fixed amount: 32 GB for TSEBRA, 16 GB for the others (`merge_hints`, `both_agree_rescue`, `fix_gtf`, `gene_support_summary`, ...). The real peak of TSEBRA is not known yet. Resubmitted; the dry run starts at `run_tsebra`.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
@@ -153,3 +159,4 @@ compleasm 0.2.8 also fails with the lineages already on disk. It is written to f
 - 2026-12-22: P7; *C. arvensis* EDTA out of memory again, real cause measured, fixed, resubmitted. *P. minor* functional at 8 of 19 steps.
 - 2026-12-23: P8; *C. arvensis* EDTA done, soft-masking count fixed.
 - 2026-12-24: P9; BUSCO server down, BRAKER4 made independent of it; *C. arvensis* resumes after GeneMark-ETP.
+- 2026-12-24: P10; TSEBRA out of memory, fixed, resubmitted.
