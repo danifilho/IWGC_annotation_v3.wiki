@@ -173,7 +173,7 @@ Job 23576199 finished in 31 min (UniRef50 search, tables, GFF3). The functional 
 | InterPro domain / GO terms | 42,622 / 34,029 |
 | `Unknown Protein` | 2,438 |
 
-**Bug found in the check:** in `functional_annotation.tsv`, the "E-value; Bit score" of the UniRef50 and herbicide-resistance hits were the identity and the alignment length (`functional_merge.py` read columns 3 and 4 of the MMseqs2 output instead of 11 and 12). The hits themselves, the NCBI columns and the GFF3 are right. Fixed in `5046c7b`; the *P. minor* table was made again (job 23577815) and every value compared with the MMseqs2 output. The blackgrass BASF table delivered on 2026-12-21 has the wrong values; BAYER and *A. palmeri* were made with the same script. Not corrected yet.
+**Bug found in the check:** in `functional_annotation.tsv`, the "E-value; Bit score" of the UniRef50 and herbicide-resistance hits were the identity and the alignment length (`functional_merge.py` read columns 3 and 4 of the MMseqs2 output instead of 11 and 12). The hits themselves, the NCBI columns and the GFF3 are right. Fixed in `5046c7b`; the *P. minor* table was made again (job 23577815) and every value compared with the MMseqs2 output. The delivered tables of *A. palmeri*, blackgrass BASF and BAYER had the same error. They were corrected in Weed_lab on 2026-12-24 (only those two columns, from the delivered `tool_outputs/*_best_hit.out`; the same replacement on the old *P. minor* table gives exactly the file made by the pipeline). READMEs and md5sums updated.
 
 **Delivered** (job 23577850): `Weed_lab/Phalaris_minor/PhaMi_v3/`. The October BRAKER3 annotation is now `PhaMi_v3_braker3/`. `Weed_lab/PhaMi_v3.functional.gff3` points to the new GFF3.
 
