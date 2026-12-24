@@ -151,6 +151,16 @@ The resume (23563296 → structural job 23567122) worked: compleasm gave **32,08
 
 **Fix** (`3b2f049`): besides the three rules that load the genome (P5), the rules that load all hints or whole gene sets get a fixed amount: 32 GB for TSEBRA, 16 GB for the others (`merge_hints`, `both_agree_rescue`, `fix_gtf`, `gene_support_summary`, ...). The real peak of TSEBRA is not known yet. Resubmitted; the dry run starts at `run_tsebra`.
 
+## P11: *P. minor* functional: the UniRef50 search ran out of memory (2026-12-24)
+
+Job 23432620 ended as FAILED with 13 of 19 steps done. The cause was the MMseqs2 search against UniRef50, which had failed on 2026-12-21, 2 min after it started (job 23433350, `OUT_OF_MEMORY` at 64 GB). The workflow runs with `--keep-going`, so the other steps continued, and the error was only noticed at the end. Check `grep "Error in rule"` in the Snakemake log during a run, not only the count of steps.
+
+The blackgrass runs had 250 GB for the whole module. The SLURM profile from `setup.sh` gave each search 64 GB, and MMseqs2 plans for the memory of the node, not of the job.
+
+**Fix** (`06397c1`): each search gets 20x the size of its database, between 64 and 250 GB (UniRef50: 245 GB; `mmseqs_mem_mb` overrides it), and `--split-memory-limit` is 80% of that, or of the machine's memory if smaller. The fixed value was removed from the profile. The dry run repeats only this search and the four steps after it.
+
+*C. arvensis*: TSEBRA passed with the memory from P10.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
@@ -160,3 +170,4 @@ The resume (23563296 → structural job 23567122) worked: compleasm gave **32,08
 - 2026-12-23: P8; *C. arvensis* EDTA done, soft-masking count fixed.
 - 2026-12-24: P9; BUSCO server down, BRAKER4 made independent of it; *C. arvensis* resumes after GeneMark-ETP.
 - 2026-12-24: P10; TSEBRA out of memory, fixed, resubmitted.
+- 2026-12-24: P11; *P. minor* UniRef50 search out of memory, fixed, resubmitted.
