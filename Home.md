@@ -34,7 +34,7 @@ Every species folder has the same layout (README in each): `genome/` (assembly, 
 | *Amaranthus palmeri* | `Amaranthus/AmaPa_v3/` | BRAKER4 (Illumina + Iso-Seq) + Helixer + UTRs; 25,364 genes, BUSCO 98.8 % | ✅ functional GFF3 + TSV | `AmaPa_v1/` (MAKER) |
 | *Alopecurus myosuroides*, BASF | `Alopecurus_myosuroides/AloMy_BASF/AloMy_BASF_v3/` | BRAKER4 + Helixer + UTRs; 62,526 genes, BUSCO 95.5 % | ✅ functional GFF3 + TSV | `AloMy_BASF_v2/` |
 | *Alopecurus myosuroides*, Bayer | `Alopecurus_myosuroides/AloMy_BAYER/AloMy_BAYER_v3/` | BRAKER4 + Helixer + UTRs; 60,481 genes, BUSCO 97.5 % | ✅ functional GFF3 + TSV | `AloMy_BAYER_v1/` |
-| *Phalaris minor* | `Phalaris_minor/PhaMi_v3/` | BRAKER3 + Iso-Seq; 44,965 genes, BUSCO 95.9 % | ✅ functional GFF3 + TSV | `PhaMi_v2/` (MAKER) |
+| *Phalaris minor* | `Phalaris_minor/PhaMi_v3/` | BRAKER4 (Iso-Seq) + Helixer + UTRs; 49,564 genes, BUSCO 96.3 % | ✅ functional GFF3 + TSV | `PhaMi_v3_braker3/`, `PhaMi_v2/` (MAKER) |
 | *Convolvulus arvensis* | `Convolvulus_arvensis/ConAr_v2/` | MAKER (v2 pipeline); 60,168 genes | TSV only | — |
 
 ## Related repositories

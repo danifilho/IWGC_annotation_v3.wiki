@@ -161,6 +161,22 @@ The blackgrass runs had 250 GB for the whole module. The SLURM profile from `set
 
 *C. arvensis*: TSEBRA passed with the memory from P10.
 
+## P12: *P. minor* functional result and delivery (2026-12-24)
+
+Job 23576199 finished in 31 min (UniRef50 search, tables, GFF3). The functional GFF3 has the 790,012 lines of the structural one, with the same columns 1-8 and IDs.
+
+| Genes | n |
+|---|---|
+| Total / in the table | 49,564 / 49,559 (5 have an incomplete CDS; gffread `-J` drops them; `Unknown Protein` in the GFF3) |
+| NCBI hit / with GeneID | 47,602 (96.0%) / 46,301 |
+| UniRef50 hit | 47,746 |
+| InterPro domain / GO terms | 42,622 / 34,029 |
+| `Unknown Protein` | 2,438 |
+
+**Bug found in the check:** in `functional_annotation.tsv`, the "E-value; Bit score" of the UniRef50 and herbicide-resistance hits were the identity and the alignment length (`functional_merge.py` read columns 3 and 4 of the MMseqs2 output instead of 11 and 12). The hits themselves, the NCBI columns and the GFF3 are right. Fixed in `5046c7b`; the *P. minor* table was made again (job 23577815) and every value compared with the MMseqs2 output. The blackgrass BASF table delivered on 2026-12-21 has the wrong values; BAYER and *A. palmeri* were made with the same script. Not corrected yet.
+
+**Delivered** (job 23577850): `Weed_lab/Phalaris_minor/PhaMi_v3/`. The October BRAKER3 annotation is now `PhaMi_v3_braker3/`. `Weed_lab/PhaMi_v3.functional.gff3` points to the new GFF3.
+
 ## Log
 - 2026-12-20: P1–P3; structural runs submitted.
 - 2026-12-20: P4; *P. minor* BRAKER4 running (minimap2 on 48 CPUs), *C. arvensis* in EDTA.
@@ -171,3 +187,4 @@ The blackgrass runs had 250 GB for the whole module. The SLURM profile from `set
 - 2026-12-24: P9; BUSCO server down, BRAKER4 made independent of it; *C. arvensis* resumes after GeneMark-ETP.
 - 2026-12-24: P10; TSEBRA out of memory, fixed, resubmitted.
 - 2026-12-24: P11; *P. minor* UniRef50 search out of memory, fixed, resubmitted.
+- 2026-12-24: P12; *P. minor* functional done, v3 delivered to Weed_lab; e-value columns fixed.
