@@ -4,9 +4,10 @@
 
 The lncRNAs of `ncrna_lncrna: true` come from FEELnc `codpot`, the weakest part of the [ncRNA genes](Figuring-Out-ncRNA) step. This page adds a dedicated lncRNA pipeline, [IWGC_lncRNA_pipeline](https://github.com/JohnLemas/IWGC_lncRNA_pipeline), to the IWGC annotation pipeline as an option. It assembles transcripts from RNA-seq and keeps those that a filter, three coding-potential models and a protein search all call non-coding.
 
-**Status (2026-12-23)**
+**Status (2026-12-25)**
 - **L1, original scripts on *A. thaliana*:** done. 557 lncRNA transcripts in 411 loci from 20 libraries; 75% overlap a lncRNA of the author's 375-library run on the same strand.
-- **Integration (a rule set behind a flag such as `--lncrna`):** not started. L1 is the reference for the port.
+- **L2, Snakemake port:** done, as a separate module `lncrna/` that `setup.sh --lncrna` sets up. From the raw reads it gives **the same 557 transcripts and 411 loci as L1**. It is on the branch `lncrna-module`, which is not on GitHub yet.
+- **To decide before *A. palmeri*:** what to do with single-exon transcripts. FEELnc drops all of those from stranded libraries and keeps all of those from unstranded ones (issue 10).
 
 ## Contents
 
@@ -14,6 +15,7 @@ The lncRNAs of `ncrna_lncrna: true` come from FEELnc `codpot`, the weakest part 
 - [What the pipeline runs](#what-the-pipeline-runs)
 - [L1. Original scripts, *A. thaliana*, 20 libraries](#l1-original-scripts-a-thaliana-20-libraries)
 - [L1 results](#l1-results)
+- [L2. Snakemake port](#l2-snakemake-port)
 - [Issues found in the original scripts](#issues-found-in-the-original-scripts)
 - [Open questions](#open-questions)
 
@@ -23,7 +25,7 @@ The lncRNAs of `ncrna_lncrna: true` come from FEELnc `codpot`, the weakest part 
 
 1. **L1.** Run the original SLURM scripts, unchanged, on a small public dataset.
 2. **L2.** Port them to Snakemake rules and check that the port gives the same lncRNAs as L1.
-3. **L3.** Turn the rules into an option of the structural pipeline and run it on *A. palmeri*. Compare with the 970 FEELnc `codpot` genes.
+3. **L3.** Run it on *A. palmeri*, after the structural pipeline. Compare with the 970 FEELnc `codpot` genes.
 
 ## What the pipeline runs
 
@@ -33,7 +35,7 @@ Version `61f2cce` (2026-12-15). It is based on Plant-LncRNA-pipeline-v2 (Tian et
 |---|---|
 | 1. Reads to alignment | fastp → SortMeRNA (default database + rRNAs that barrnap finds in the genome) → STAR (maximum intron length taken from the annotation) |
 | 2. Transcripts | StringTie per library → merge → transcripts absent from the annotation (`MSTRG`) are the candidates → TPM matrix, tissue of each candidate (gffcompare) |
-| 3. Prediction | FEELnc filter (≥ 200 nt, no overlap with coding exons; single-exon antisense transcripts only from stranded libraries) → CPAT, PlantLncBoost and no DIAMOND hit in Swiss-Prot → LncFinder with secondary structure |
+| 3. Prediction | FEELnc filter (≥ 200 nt, no overlap with exons of the annotation on the same strand; single-exon transcripts: see issue 10) → CPAT, PlantLncBoost and no DIAMOND hit in Swiss-Prot → LncFinder with secondary structure |
 | 4. Final set | transcripts that pass everything → position relative to genes (FEELnc classifier) → overlap with TEs (EDTA) → GTF, FASTA and tables, all isoforms and longest per locus |
 
 Inputs: genome, mRNA GTF, EDTA GFF3, reads, and a metadata table with one line per library (run ID, name, tissue, condition, strandedness).
@@ -101,23 +103,61 @@ Position of the 557 relative to the nearest gene: 106 antisense exonic, 89 upstr
 
 **Cost:** about 390 core-hours, 336 of them in SortMeRNA (16 CPUs per library, up to 4.5 h). All the other steps take less than 1 h each.
 
+## L2. Snakemake port
+
+Module `lncrna/` of the IWGC pipeline, next to `structural/` and `functional/`: its own Snakefile, `config.yaml`, `inputs/` and scripts. It runs after the structural pipeline with one command (`run.sh`, or `submit_slurm.sh` on a cluster) and takes the genome, the final GFF3 and the EDTA annotation from it. The user adds the raw reads and a table of the libraries.
+
+| `setup.sh` option | Effect |
+|---|---|
+| `--lncrna [on\|off]` | set up the module (default: off) |
+| `--lncrna-samples FILE`, `--lncrna-reads DIR` | table of the libraries, folder of the raw reads |
+| `--feelnc-lncrna` | the FEELnc `codpot` lncRNAs of the structural module; this was `--lncrna` before. The config key is still `ncrna_lncrna` |
+
+**Differences from the original scripts**
+- CPAT, PlantLncBoost and DIAMOND read the FEELnc survivors, as `config.sh` describes (issue 3).
+- No cluster modules: CD-HIT and compression come from containers (issue 5).
+- `Classification` and `classification` are both accepted in the TE file (issue 7). The tables of step 17 are built as in our L1 copy (issue 8).
+- Only the default `funnel` mode. The rRNA reads and the trimmed reads are not kept.
+
+**Tests** (`iwgc_lncRNA_v2/port/`)
+
+| Job | Data | Result |
+|---|---|---|
+| 23576496 | 4 libraries, 1.5 million reads or pairs each, starting from the GFF3 | 60 of 60 steps; 147 lncRNAs in 133 loci. The mRNA GTF, the STAR index and the rRNA database are byte-identical to L1 |
+| 23588175 | the same, filters repeated | final files identical |
+| 23579921 | the 20 libraries of L1, from the raw reads and the mRNA GTF of L1 | 140 of 140 steps, 8.5 h, 370 core-hours (320 in SortMeRNA) |
+
+**Port against L1, 20 libraries**
+
+| | L1 | Port |
+|---|---|---|
+| Candidates | 13,199 | 13,199, same exons and IDs |
+| Pass the FEELnc filter | 1,130 | 1,130, same exons and IDs |
+| Final transcripts / loci | 557 / 411 | 557 / 411, same exons and IDs |
+
+GTF, FASTA and expression tables are byte-identical. The annotation table differs in one of 557 rows: `MSTRG.15323.4` is at distance 0 from two genes, and the FEELnc classifier picks one of them. The two runs list the same candidates and picked a different one.
+
+**Not tested yet:** `setup.sh` downloading and building every image and database from zero. The tests used the images and databases of L1.
+
 ## Issues found in the original scripts
 
 | # | Issue | Effect | What we did |
 |---|---|---|---|
 | 1 | The SortMeRNA database link in the README gives 404: the `v6.0.2` release has no `smr_v6.0.2_default_db` | No database | Same file name from release `v7.1.0` |
 | 2 | `cpat_plant.def` (Ubuntu 18.04) does not build without root on the cluster: `apt` cannot call `setgroups` | No CPAT image | Public image `biocontainers/cpat:1.2.4--pyh24bf2e0_1`, same version. It loads the plant model and gives probabilities |
-| 3 | Steps 11, 12 and 14 read `CANDIDATES_FASTA`; `config.sh` says they read `MODEL_FASTA` | In the default mode, CPAT, PlantLncBoost and DIAMOND run on all candidates instead of the FEELnc survivors. By the code, the final set is the same, only slower | Left as is in L1; to fix in the port |
+| 3 | Steps 11, 12 and 14 read `CANDIDATES_FASTA`; `config.sh` says they read `MODEL_FASTA` | In the default mode, CPAT, PlantLncBoost and DIAMOND run on all candidates instead of the FEELnc survivors. By the code, the final set is the same, only slower | Left as is in L1; fixed in the port, which gives the same final set |
 | 4 | The README puts strandedness in column 4 of the metadata; the scripts read column 5 | A table made from the README stops phase 2 | Column 5 |
-| 5 | Steps 02 and 03 load the cluster modules `CD-HIT` and `pigz` | Not portable | Left as is in L1; containers in the port |
+| 5 | Steps 02 and 03 load the cluster modules `CD-HIT` and `pigz` | Not portable | Left as is in L1; the port uses containers |
 | 6 | The test at the end of `lncfinder.def` stops the build: it retrains a model on random sequences and `make_frequencies` fails (`object 'freq.res' not found`) | No LncFinder image, although the installation is complete | Build with `--notest`, then test the prediction with the retrained plant model on 30 annotated lncRNAs and 30 mRNAs |
 | 7 | `intersect_lncRNA_TE.R` reads the attribute `Classification` (EDTA 1.9.6). EDTA 2.2.2 writes `classification` | Step 17 stops | Renamed the attribute in the TE file. The IWGC pipeline uses EDTA 1.9.6, so its files work as they are |
 | 8 | `17_finalize.sb` calls `build_final_annotation.R` with `--expr_out`, `--tpm_matrix`, `--tpm_summary` and `--min_stranded_samples`; the published R file has none of them | Step 17 stops. The published R file is older than the script | In our copy, call it with the options it has (`--tpm`) and build the expression table with `awk`. The strand-support information of the newer version is missing |
-| 9 | In `intersect_lncRNA_TE.R`, `pintersect` takes the strand into account while the search ignores it | The `Overlap` column is 0 when the lncRNA and the TE are on opposite strands. Only in the intermediate file, not in the final tables | Left as is in L1; to fix in the port |
+| 9 | In `intersect_lncRNA_TE.R`, `pintersect` takes the strand into account while the search ignores it | The `Overlap` column is 0 when the lncRNA and the TE are on opposite strands. Only in the intermediate file, not in the final tables | Left as is |
+| 10 | FEELnc: `--monoex=-1` should keep single-exon transcripts that are antisense to a gene. In `Intersect.pm`, `getOverlapping` marks the transcript for removal again when it reaches the next gene that does not overlap it, so it is removed anyway | **All** single-exon candidates from stranded libraries are lost: 667 in L1, 176 of them antisense to an exon and without overlap on the same strand. Those seen only in unstranded libraries are all kept (`--monoex=1`): 126 candidates, 81 in the final set, 72 of them without a strand | Left as is in L1 and in the port, to compare like with like. To decide with the author of the pipeline |
 
 ## Open questions
 
-- **Strandedness of our Illumina libraries.** *A. palmeri* and blackgrass have no library metadata. Strandedness can be measured from the alignments (RSeQC `infer_experiment.py`); tissue cannot. If the libraries are unstranded, all single-exon candidates are dropped.
-- **Relation to `ncrna_lncrna`.** Whether the new step replaces FEELnc `codpot` or both stay available.
+- **Strandedness of our Illumina libraries.** *A. palmeri* and blackgrass have no library metadata. Strandedness can be measured from the alignments (RSeQC `infer_experiment.py`); tissue cannot. If all the libraries are unstranded, every single-exon candidate goes on to the coding-potential filters, most of them without a strand (issue 10). An earlier version of this page said that they are dropped; that was wrong.
+- **Single-exon transcripts.** Fix FEELnc so that antisense ones from stranded libraries are kept, and whether to keep those from unstranded libraries (issue 10).
+- **Relation to `ncrna_lncrna`.** Both are available for now (`--lncrna` and `--feelnc-lncrna`). To decide after the comparison on *A. palmeri*.
 - **Newer R file.** Whether there is a newer `build_final_annotation.R` (issue 8). The port should use it.
 - **SortMeRNA.** It is 86% of the compute time. To decide whether it can be optional for poly-A libraries.
